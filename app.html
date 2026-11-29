@@ -4819,7 +4819,7 @@ function spkListHTML(){
   if(!SPKL.length)return'<p class="mu">Belum ada paket soal. Buka tab Bank soal, lalu klik "Impor ke ujian" pada berkas Word.</p>';
   const L=spkVisible();
   if(!L.length)return'<p class="mu">Tidak ada paket soal yang cocok dengan filter.</p>';
-  return'<div id="spk-bar">'+spkBarHTML()+'</div><div class="spk">'+L.map(spkCard).join('')+'</div>';
+  return'<div id="spk-bar">'+spkBarHTML()+'</div><div class="spk">'+L.map(x=>spkCard(x,false)).join('')+'</div>';
 }
 /* ===== Pilih paket & aksi massal (buka / tutup / hapus) ===== */
 let SPKS={},SPKM=false;
