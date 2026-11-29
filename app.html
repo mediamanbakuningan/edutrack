@@ -2567,7 +2567,7 @@ function vInbox(){
   return`<div class="card"><div class="bt" style="flex-wrap:wrap"><div><h2>Kritik/Saran/Usulan masuk</h2></div>${perSel()}</div>`+
   (isMob()
     ?`<div class="mcl" style="margin-top:12px">`+(list.map((u,i)=>mcard(`inboxDet(${i})`,
-      `<div class="mc-h"><span class="tag">${esc(u.t)}</span><span class="mu nw">${esc(u.at)}</span></div><div class="mc-sub">${esc(trunc(u.i,90))}</div><div class="mc-more" style="text-align:right;margin-top:8px">Lihat detail ›</div>`)).join('')||'<div class="mcard"><span class="mu">Belum ada Kritik/Saran/Usulan untuk tugas Anda pada periode ini.</span></div>')+`</div>`
+      `<div class="mc-h"><span class="tag">${esc(u.t)}</span><span class="mu nw">${esc(u.at)}</span></div><div class="mc-sub">${esc(trunc(u.i,90))}</div><div class="mc-more" style="text-align:right;margin-top:8px">Buka</div>`)).join('')||'<div class="mcard"><span class="mu">Belum ada Kritik/Saran/Usulan untuk tugas Anda pada periode ini.</span></div>')+`</div>`
     :`<div class="tw" style="margin-top:12px"><table><thead><tr><th>Tugas tujuan<th>Isi usulan<th>Tanggal</thead><tbody>`+
   (list.map(u=>`<tr><td><span class="tag">${esc(u.t)}</span><td>${esc(u.i)}<td class="nw">${esc(u.at)}`).join('')||'<tr><td colspan="3" class="mu">Belum ada Kritik/Saran/Usulan untuk tugas Anda pada periode ini.</tr>')+
   `</tbody></table></div>`)+`</div>`;
@@ -2602,7 +2602,7 @@ function vForm(){
   if(!t){S.view='dash';return vGuru();}
   const g=S.user.id,l=L[K(S.vp,g,t.id)],d=l?.d||{},ro=locked(S.vp,g),dis=ro?'disabled':'',fs=tp(t);
   const f=fs.length?fs.map(x=>fld(x,d[x.key],dis,ro)).join(''):'<div class="note">Template isian untuk tugas ini belum diatur. Hubungi admin kurikulum.</div>';
-  return `<button class="btn ghost" onclick="leaveForm()">← Kembali</button>`+
+  return `<button type="button" class="btn ghost ib" onclick="leaveForm()" title="Kembali" aria-label="Kembali">${ico('back')}</button>`+
     `<div class="card"><div class="bt" style="flex-wrap:wrap"><h2>${esc(t.n)} · ${esc(per().l)}</h2>${bd(st(S.vp,g,t.id))}</div>`+
     (l?.c?`<div class="note">Catatan revisi dari admin: ${esc(l.c)}</div>`:'')+
     (ro?'<div class="note">Formulir terkunci, hanya bisa dilihat.</div>':'')+
@@ -2782,9 +2782,9 @@ function ampuCardsInner(view){
   const fk2=ampuKf(view),fm2=String(S[ampuMKey(view)]||''),fg2=S.user.r==='GURU'?'':String(S[ampuGKey(view)]||''),crow=fg2?cascRows(view):null;
   if(fk2&&!AMPC.some(c=>c.k===fk2))return`<div class="note">Tidak ada mata pelajaran untuk kelas ${esc(fk2)}.</div>`;
   const cardsHtml=AMPC.map((c,i)=>(fk2&&c.k!==fk2)||(fm2&&c.m!==fm2)||(crow&&!crow.some(r=>r.m===c.m&&r.k===c.k&&r.g===fg2))?'':(()=>{
-    let sub='Kelas '+esc(c.k),bdg='';const gn=ampuGurus(c.m,c.k).join(', ');if(gn)sub+=' \u00b7 '+esc(gn);
-    if(isSoal){const t=sqsGet(c.m,c.k),ok=t.u>0;sub+=' · '+t.u+' unggahan';bdg=`<span class="badge ${ok?'b-ok':'b-er'}">${ok?'Sudah':'Belum'}</span>`;}
-    return`<div class="mcard tap" role="button" tabindex="0" onclick="ampuGo('${view}',${i})"><div class="mc-h"><div><b>${esc(c.m)}</b><div class="mc-sub">${sub}</div></div>${bdg}<div class="mc-more">${view==='perangkat'?'Buka folder ›':view==='ujian'?'Buka ujian ›':'Buka unggahan ›'}</div></div></div>`;})()).join('');
+    let sub='Kelas '+esc(c.k),bdg='';
+    if(isSoal){const t=sqsGet(c.m,c.k),ok=t.u>0;bdg=`<span class="badge ${ok?'b-ok':'b-er'}">${ok?'Sudah':'Belum'}</span>`;}
+    return`<div class="mcard tap" role="button" tabindex="0" onclick="ampuGo('${view}',${i})"><div class="mc-h"><div><b>${esc(c.m)}</b><div class="mc-sub">${sub}</div></div>${bdg}<div class="mc-more">Buka</div></div></div>`;})()).join('');
   if(!cardsHtml)return`<div class="note">Tidak ada data yang cocok dengan filter.</div>`;
   return`<div class="mcl">${cardsHtml}</div>`;
 }
@@ -2821,16 +2821,16 @@ function paFoldersHTML(){
   (PJL||[]).forEach(j=>{if(nama.indexOf(j.n)<0)nama.push(j.n);});
   Object.keys(counts).forEach(j=>{if(nama.indexOf(j)<0)nama.push(j);});
   PAJN=nama;
-  const folders=nama.length?`<div class="mcl">${nama.map((j,i)=>`<div class="mcard tap" role="button" tabindex="0" onclick="paOpenJ(${i})"><div class="mc-h"><div><b>${ico('box')} ${esc(j)}</b><div class="mc-sub">${counts[j]||0} dokumen</div></div><div class="mc-more">Buka ›</div></div></div>`).join('')}</div>`
+  const folders=nama.length?`<div class="mcl">${nama.map((j,i)=>`<div class="mcard tap" role="button" tabindex="0" onclick="paOpenJ(${i})"><div class="mc-h"><div><b>${ico('box')} ${esc(j)}</b><div class="mc-sub">${counts[j]||0} dokumen</div></div><div class="mc-more">Buka</div></div></div>`).join('')}</div>`
     :`<div class="card mu">${adm?'Belum ada jenis perangkat ajar. Klik "Kelola jenis" untuk menambahkannya.':'Belum ada jenis perangkat ajar. Minta Admin menambahkan jenis melalui menu Perangkat ajar (Kelola jenis).'}</div>`;
-  return`<button class="btn ghost" onclick="ampuBack('perangkat')">← Mapel & kelas lain</button>`+
+  return`<button type="button" class="btn ghost ib" onclick="ampuBack('perangkat')" title="Mapel &amp; kelas lain" aria-label="Mapel &amp; kelas lain">${ico('back')}</button>`+
     `<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Perangkat ajar: ${esc(S.pm)} · Kelas ${esc(S.pk)}${S.pg?' · '+esc(gname(S.pg)):''}</h2></div>`+
     `<div class="row">${ampuSwSel('perangkat')}${paGuruFilterHTML()}${adm?`<button class="btn ghost" onclick="jenisM()">Kelola jenis</button>`:''}</div></div>`+folders;
 }
 const paOpenJ=i=>{const j=PAJN[i];if(j===undefined)return;S.pj=j;S.paq='';render();};
 function paFolderList(){
   if(PAL===null&&!PALB)paLoad();
-  return`<button class="btn ghost" onclick="S.pj='';render(true)">← Semua folder jenis</button>`+
+  return`<button type="button" class="btn ghost ib" onclick="S.pj='';render(true)" title="Semua folder jenis" aria-label="Semua folder jenis">${ico('back')}</button>`+
     `<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>${esc(S.pj)}: ${esc(S.pm)} · Kelas ${esc(S.pk)}${S.pg?' · '+esc(gname(S.pg)):''}</h2></div>`+
     `<div class="row">${ampuSwSel('perangkat')}${paGuruFilterHTML()}${S.user.r==='GURU'?`<button class="btn pri" onclick="paM()">+ Unggah perangkat ajar</button>`:''}</div></div>`+
     `<div class="row" style="margin-bottom:10px"><input class="in" style="max-width:220px" placeholder="Cari judul/keterangan" aria-label="Cari perangkat ajar" value="${esc(S.paq||'')}" oninput="S.paq=this.value;paRefreshList()"></div>`+
@@ -2954,7 +2954,7 @@ function paDl(pid,fid){
   }).catch(e=>toast(e.message,'er'));
 }
 
-const jenisListHTML=()=>(PJL||[]).map(j=>`<div class="att-i"><span class="tag" style="min-width:36px;text-align:center">#${esc(j.rt||'-')}</span><span class="att-n" title="${esc(j.n)}">${esc(j.n)}</span><span class="acts"><button type="button" class="btn ghost sm" onclick="jenisFill('${esc(j.id)}')">Ubah</button><button type="button" class="btn ghost sm" style="color:var(--er)" onclick="jenisDel('${esc(j.id)}')">Hapus</button></span></div>`).join('')||'<p class="mu">Belum ada jenis. Tambahkan jenis pertama di bawah.</p>';
+const jenisListHTML=()=>(PJL||[]).map(j=>`<div class="att-i"><span class="tag" style="min-width:36px;text-align:center">#${esc(j.rt||'-')}</span><span class="att-n" title="${esc(j.n)}">${esc(j.n)}</span><span class="acts">${ib('',`jenisFill('${esc(j.id)}')`,'edit','Ubah')}<button type="button" class="btn ghost sm" style="color:var(--er)" onclick="jenisDel('${esc(j.id)}')">Hapus</button></span></div>`).join('')||'<p class="mu">Belum ada jenis. Tambahkan jenis pertama di bawah.</p>';
 const jenisRefresh=()=>{const e=$('pj-list');if(e)e.innerHTML=jenisListHTML();};
 function jenisM(){
   PJED='';jenisReload();
@@ -3019,7 +3019,7 @@ function vSoal(){
     sqsLoad();
     return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Bank soal</h2></div><div class="row">${ampuFilters('soal')}${isPAAdm()?`<button class="btn ghost" onclick="rkPick('so')">Pilih &amp; unduh</button>`:''}</div></div>`+ampuCards('soal');
   }
-  const ctx=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Bank soal: ${esc(S.sm)} · Kelas ${esc(S.sk)}</h2></div><div class="row">${ampuSwSel('soal')}<button class="btn ghost" onclick="ampuBack('soal')">← Mapel & kelas lain</button></div></div>`;
+  const ctx=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Bank soal: ${esc(S.sm)} · Kelas ${esc(S.sk)}</h2></div><div class="row">${ampuSwSel('soal')}<button type="button" class="btn ghost ib" onclick="ampuBack('soal')" title="Mapel &amp; kelas lain" aria-label="Mapel &amp; kelas lain">${ico('back')}</button></div></div>`;
   return ctx+vSoalUnggah();
 }
 function vSoalUnggah(){
@@ -3164,7 +3164,7 @@ function suDl(pid,fid){
     setTimeout(()=>URL.revokeObjectURL(url),4000);
   }).catch(e=>toast(e.message,'er'));
 }
-const sjListHTML=()=>(SJL||[]).map(j=>`<div class="att-i"><span class="tag" style="min-width:36px;text-align:center">#${esc(j.rt||'-')}</span><span class="att-n" title="${esc(j.n)}">${esc(j.n)}</span><span class="acts"><button type="button" class="btn ghost sm" onclick="sjFill('${esc(j.id)}')">Ubah</button><button type="button" class="btn ghost sm" style="color:var(--er)" onclick="sjDel('${esc(j.id)}')">Hapus</button></span></div>`).join('')||'<p class="mu">Belum ada jenis. Tambahkan jenis pertama di bawah.</p>';
+const sjListHTML=()=>(SJL||[]).map(j=>`<div class="att-i"><span class="tag" style="min-width:36px;text-align:center">#${esc(j.rt||'-')}</span><span class="att-n" title="${esc(j.n)}">${esc(j.n)}</span><span class="acts">${ib('',`sjFill('${esc(j.id)}')`,'edit','Ubah')}<button type="button" class="btn ghost sm" style="color:var(--er)" onclick="sjDel('${esc(j.id)}')">Hapus</button></span></div>`).join('')||'<p class="mu">Belum ada jenis. Tambahkan jenis pertama di bawah.</p>';
 const sjRefresh=()=>{const e=$('sj-list');if(e)e.innerHTML=sjListHTML();};
 function sjM(){
   SJJED='';sjReload();
@@ -3221,7 +3221,7 @@ function vAbsMapel(){
   if(!S.ami||!S.ak)return absMapelCards();
   const mp=MP.find(x=>x.id===S.ami),ro=!absCan();
   const tabs=`<div class="dnav" style="margin:12px 0"><button class="btn ${S.at!=='rekap'?'pri':'ghost'}" onclick="S.at='isi';render(true)">Isi absensi</button><button class="btn ${S.at==='rekap'?'pri':'ghost'}" onclick="S.at='rekap';render(true)">Rekap bulanan</button></div>`;
-  return`<button class="btn ghost" onclick="absBack()">← Mapel &amp; kelas lain</button>`+
+  return`<button type="button" class="btn ghost ib" onclick="absBack()" title="Mapel &amp; kelas lain" aria-label="Mapel &amp; kelas lain">${ico('back')}</button>`+
     `<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Absensi siswa: ${esc(S.am)} · Kelas ${esc(S.ak)}</h2></div></div>`+tabs+
     (S.at==='rekap'?absRekapBody():absIsiBody(ro));
 }
@@ -3250,7 +3250,7 @@ function absMapelCards(){
   const head=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Absensi per mapel</h2></div></div>`;
   const day=`<div class="card" style="padding:14px 20px"><div class="bt" style="flex-wrap:wrap"><div class="dnav"><button class="btn ghost ib" onclick="absShiftD(-1)" aria-label="Hari sebelumnya">‹</button><input type="date" class="in" value="${S.amd}" max="${t0}" aria-label="Tanggal absensi" onchange="absSetTglD(this.value)"><button class="btn ghost ib" onclick="absShiftD(1)" aria-label="Hari berikutnya">›</button></div><span class="mu"><b>${esc(tglL(S.amd))}</b></span></div></div>`;
   if(AMK===null)return head+day+`<div class="card mu">${lbar('Memuat jadwal…')}</div>`;
-  const kartuBtn=c=>`<div class="mcard tap" role="button" tabindex="0" onclick="absGo(${AMPC.indexOf(c)})"><div class="mc-h"><div><b>${esc(c.m)}</b><div class="mc-sub">Kelas ${esc(c.k)}${c.j?' · '+esc(jamLbl(c.j)):''}${c.t?' ('+esc(c.t)+')':''}${c.gn?' · '+esc(c.gn):''}</div></div><div class="mc-more">Buka absensi ›</div></div></div>`;
+  const kartuBtn=c=>`<div class="mcard tap" role="button" tabindex="0" onclick="absGo(${AMPC.indexOf(c)})"><div class="mc-h"><div><b>${esc(c.m)}</b><div class="mc-sub">Kelas ${esc(c.k)}</div></div><div class="mc-more">Buka</div></div></div>`;
   if(AMK.mode==='jadwal'){
     if(!AMK.kartu.length){
       const msg=(S.user.r==='GURU'&&!AMK.nmine)
@@ -3338,7 +3338,7 @@ function absRekapBody(){
   const oleh=dts.map(t=>t.slice(8,10)+': '+esc(AMR.oleh[t]||'-')).join(', ');
   if(isMob()){
     return head+`<div class="mcl" style="margin-top:12px">${AMR.rows.map((x,i)=>mcard(`absRekapDet(${i})`,
-      `<div class="mc-h"><div><b>${esc(x.n)}</b><div class="mc-sub">Hadir ${x.c.Hadir} · Izin ${x.c.Izin} · Sakit ${x.c.Sakit} · Alpa ${x.c.Alpa} dari ${x.tot} pertemuan terisi</div></div><b>${x.pct===null?'-':x.pct+'%'}</b></div><div class="mc-more" style="text-align:right;margin-top:8px">Detail ›</div>`)).join('')}</div>`+
+      `<div class="mc-h"><div><b>${esc(x.n)}</b><div class="mc-sub">Hadir ${x.c.Hadir} · Izin ${x.c.Izin} · Sakit ${x.c.Sakit} · Alpa ${x.c.Alpa} dari ${x.tot} pertemuan terisi</div></div><b>${x.pct===null?'-':x.pct+'%'}</b></div><div class="mc-more" style="text-align:right;margin-top:8px">Buka</div>`)).join('')}</div>`+
       `<p class="mu mt">Diisi oleh (tanggal: guru): ${oleh}.</p>`;
   }
   return head+`<div class="card tw" style="margin-top:12px"><table><thead><tr><th>No<th>Siswa${dts.map(t=>`<th class="ctr">${+t.slice(8,10)}`).join('')}<th class="ctr">H<th class="ctr">I<th class="ctr">S<th class="ctr">A<th class="ctr">%</thead><tbody>`+
@@ -3383,7 +3383,7 @@ function vAbsEkskul(){
   if(!e){S.ae='';return absEkskulCards();}
   const can=absEkskulCan(e);
   const tabs=`<div class="dnav" style="margin:12px 0"><button class="btn ${S.aet!=='rekap'?'pri':'ghost'}" onclick="S.aet='isi';render(true)">Isi absensi</button><button class="btn ${S.aet==='rekap'?'pri':'ghost'}" onclick="S.aet='rekap';render(true)">Riwayat &amp; rekap</button></div>`;
-  return`<button class="btn ghost" onclick="axBack()">← Ekstrakurikuler lain</button>`+
+  return`<button type="button" class="btn ghost ib" onclick="axBack()" title="Ekstrakurikuler lain" aria-label="Ekstrakurikuler lain">${ico('back')}</button>`+
     `<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Absensi ekskul: ${esc(e.n)}</h2><p class="mu">${e.h?esc(hariNm(e.h))+(e.j?' · '+esc(e.j):''):'Jadwal belum diatur'} · ${(e.agi||[]).length} anggota${S.user.r!=='GURU'?' · pembina: '+esc((e.ph||[]).map(id=>gname(id)).filter(Boolean).join(', ')||'-'):''}${can?'':' · Anda hanya dapat melihat'}</p></div>`+
     (can?`<button class="btn ghost" onclick="ekAnggotaM('${esc(e.id)}')">Kelola anggota</button>`:'')+`</div>`+tabs+
     (S.aet==='rekap'?axeRekapBody():axeIsiBody(can));
@@ -3401,7 +3401,7 @@ function absEkskulCards(){
   return head+`<div class="mcl">${AXS.map(x=>{
     const can=absEkskulCan(x),ph=S.user.r!=='GURU'?((x.ph||[]).map(id=>gname(id)).filter(Boolean).join(', ')||'-'):'';
     return`<div class="mcard">${mzone(`axGo('${esc(x.id)}')`,
-      `<div class="mc-h"><div><b>${esc(x.n)}</b>${x.a?'':' <span class="badge b-wa">Nonaktif</span>'}<div class="mc-sub">${x.h?esc(hariNm(x.h))+(x.j?' · '+esc(x.j):''):'Jadwal belum diatur'} · ${(x.agi||[]).length} anggota${ph?' · pembina: '+esc(ph):''}</div></div><div class="mc-more">Buka absensi ›</div></div>`)}<div class="mc-f" style="justify-content:flex-end"><span class="acts">${can&&!adm?ib('',`ekAnggotaM('${esc(x.id)}')`,'user','Kelola anggota'):''}${adm?ib('',`ekM('${esc(x.id)}')`,'edit','Ubah ekskul')+ib('del',`ekDel('${esc(x.id)}')`,'trash','Hapus ekskul'):''}</span></div></div>`;
+      `<div class="mc-h"><div><b>${esc(x.n)}</b>${x.a?'':' <span class="badge b-wa">Nonaktif</span>'}<div class="mc-sub">${x.h?esc(hariNm(x.h))+(x.j?' · '+esc(x.j):''):'Jadwal belum diatur'} · ${(x.agi||[]).length} anggota${ph?' · pembina: '+esc(ph):''}</div></div><div class="mc-more">Buka</div></div>`)}<div class="mc-f" style="justify-content:flex-end"><span class="acts">${can&&!adm?ib('',`ekAnggotaM('${esc(x.id)}')`,'user','Kelola anggota'):''}${adm?ib('',`ekM('${esc(x.id)}')`,'edit','Ubah ekskul')+ib('del',`ekDel('${esc(x.id)}')`,'trash','Hapus ekskul'):''}</span></div></div>`;
   }).join('')}</div>`;
 }
 function axGo(id){const e=(AXS||[]).find(x=>x.id===id);if(!e)return;S.ae=id;S.aet='isi';S.aed=today();render();}
@@ -3477,7 +3477,7 @@ function axeRekapBody(){
   const oleh=dts.map(t=>t.slice(8,10)+': '+esc(AXR.oleh[t]||'-')).join(', ');
   if(isMob()){
     return head+`<div class="mcl" style="margin-top:12px">${AXR.rows.map((x,i)=>mcard(`axRekapDet(${i})`,
-      `<div class="mc-h"><div><b>${esc(x.n)}</b><div class="mc-sub">${esc(x.k||'-')} · Hadir ${x.c.Hadir} · Izin ${x.c.Izin} · Sakit ${x.c.Sakit} · Alpa ${x.c.Alpa} dari ${x.tot} pertemuan terisi</div></div><b>${x.pct===null?'-':x.pct+'%'}</b></div><div class="mc-more" style="text-align:right;margin-top:8px">Detail ›</div>`)).join('')}</div>`+
+      `<div class="mc-h"><div><b>${esc(x.n)}</b><div class="mc-sub">${esc(x.k||'-')} · Hadir ${x.c.Hadir} · Izin ${x.c.Izin} · Sakit ${x.c.Sakit} · Alpa ${x.c.Alpa} dari ${x.tot} pertemuan terisi</div></div><b>${x.pct===null?'-':x.pct+'%'}</b></div><div class="mc-more" style="text-align:right;margin-top:8px">Buka</div>`)).join('')}</div>`+
       `<p class="mu mt">Diisi oleh (tanggal: guru): ${oleh}.</p>`;
   }
   return head+`<div class="card tw" style="margin-top:12px"><table><thead><tr><th>No<th>Anggota<th>Kelas${dts.map(t=>`<th class="ctr">${+t.slice(8,10)}`).join('')}<th class="ctr">H<th class="ctr">I<th class="ctr">S<th class="ctr">A<th class="ctr">%</thead><tbody>`+
@@ -3579,7 +3579,7 @@ function thMateriList(){
     return`<div class="mcard">${mzone(`thGo('${esc(m.id)}')`,
       `<div class="mc-h"><div><b>${esc(m.n)}</b><div class="mc-sub">${pg?'Pengampu: '+esc(pg):'Pengampu belum diatur'}${m.ket?' · '+esc(m.ket):''}</div><div class="mc-sub">${m.s} dari ${N} siswa sudah tercatat</div>`+
       `<div style="height:6px;border-radius:99px;background:var(--bd);overflow:hidden;margin-top:8px"><div style="height:100%;width:${bar}%;background:var(--ok)"></div></div></div>`+
-      `<div class="mc-more">${thCan(m)?'Catat setoran':'Lihat setoran'} ›</div></div>`)}`+
+      `<div class="mc-more">Buka</div></div>`)}`+
       (mgr?`<div class="mc-f" style="justify-content:flex-end"><span class="acts">${ib('',`thMateriM('${esc(m.id)}')`,'edit','Ubah materi')}${ib('del',`thMateriDel('${esc(m.id)}')`,'trash','Hapus materi')}</span></div>`:'')+`</div>`;
   }).join('')}</div>`;
 }
@@ -3587,7 +3587,7 @@ function thGo(id){S.thm=id;THL=null;S.thtg=today();render();}
 function thBack(){S.thm='';THL=null;render();}
 function thMateriView(m){
   const mgr=thCan(m),pg=thPg(m);
-  const back=`<button class="btn ghost" onclick="thBack()">← Materi kelas ${esc(m.k)}</button>`;
+  const back=`<button type="button" class="btn ghost ib" onclick="thBack()" title="Materi kelas ${esc(m.k)}" aria-label="Materi kelas ${esc(m.k)}">${ico('back')}</button>`;
   if(!THL||THL.id!==m.id){if(!THLB)thLoadM(m.id);return back+`<div class="card mu" style="margin-top:12px">${lbar('Memuat…')}</div>`;}
   const rows=THL.rows;
   const hdr=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>${esc(m.n)} · Kelas ${esc(m.k)}</h2></div>${mgr&&rows.length?`<button class="btn pri" onclick="thSave()">Simpan setoran</button>`:''}</div>`;
@@ -3780,7 +3780,7 @@ function absKelasCards(){
   const wk=S.user.r==='GURU'||S.user.r==='WALIKELAS';
   const head=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Absensi kelas</h2></div></div>`;
   if(!AKL.length)return head+`<div class="note">${wk?'Belum ada kelas siswa.':'Belum ada kelas siswa. Tambahkan data kelas &amp; siswa terlebih dahulu di menu Pengaturan → Daftar siswa.'}</div>`;
-  return head+`<div class="mcl">${AKL.map((k,i)=>`<div class="mcard tap" role="button" tabindex="0" onclick="absKelasGo(${i})"><div class="mc-h"><div><b>Kelas ${esc(k)}</b></div><div class="mc-more">Buka rekap ›</div></div></div>`).join('')}</div>`;
+  return head+`<div class="mcl">${AKL.map((k,i)=>`<div class="mcard tap" role="button" tabindex="0" onclick="absKelasGo(${i})"><div class="mc-h"><div><b>Kelas ${esc(k)}</b></div><div class="mc-more">Buka</div></div></div>`).join('')}</div>`;
 }
 let AKP=null,AKPB=false,AKPM='';
 let AGR=null,AGRB=false,AGRM='';
@@ -4099,7 +4099,7 @@ function absKelasBody(){
   if(!S.akb)S.akb=YM();
   if(AKR&&(AKR.key!==akrKey()))AKR=null;
   if(AKR===null&&!AKRB)akrLoad();
-  const head=`<button class="btn ghost" onclick="absKelasBack()">← Kelas lain</button>`+
+  const head=`<button type="button" class="btn ghost ib" onclick="absKelasBack()" title="Kelas lain" aria-label="Kelas lain">${ico('back')}</button>`+
     `<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Absensi kelas: ${esc(S.akc)}</h2></div></div>`;
   const bar=`<div class="card"><div class="bt" style="flex-wrap:wrap"><div class="row"><input type="month" class="in" style="width:auto" value="${S.akb}" max="${YM()}" aria-label="Bulan rekap" onchange="absKelasSetBulan(this.value)">${canDbdPdf()?'<button class="btn ghost" onclick="absKelasPdf()">Unduh absensi kelas</button>':''}</div><span class="mu">Klik tanggal di bawah untuk detail per siswa · .=Hadir, B=Bolos, A=Alpa, -=belum dinilai.</span></div></div>`;
   if(AKR===null)return head+bar+`<div class="card mu">${lbar('Memuat rekap…')}</div>`;
@@ -4109,7 +4109,7 @@ function absKelasBody(){
   const chips=`<p class="mu mt">Ringkasan per tanggal: ${dts.map(t=>`<span class="tag" style="cursor:pointer" role="button" tabindex="0" onclick="absKelasTgl('${t}')">${+t.slice(8,10)}: ${(g=>g.A||g.B?[g.A?g.A+' alpa':'',g.B?g.B+' bolos':''].filter(Boolean).join(', '):'aman')(akrTgl(t))}</span>`).join(' ')}</p>`;
   const tbl=isMob()
     ?`<div class="mcl" style="margin-top:12px">${AKR.rows.map((x,i)=>mcard(`absKelasSiswa(${i})`,
-      `<div class="mc-h"><div><b>${esc(x.n)}</b><div class="mc-sub">Hadir ${x.k.H} · Bolos ${x.k.B} · Alpa ${x.k.A} dari ${x.k.tot} hari terisi</div></div><b>${x.k.pct===null?'-':x.k.pct+'%'}</b></div><div class="mc-more" style="text-align:right;margin-top:8px">Detail ›</div>`)).join('')}</div>`
+      `<div class="mc-h"><div><b>${esc(x.n)}</b><div class="mc-sub">Hadir ${x.k.H} · Bolos ${x.k.B} · Alpa ${x.k.A} dari ${x.k.tot} hari terisi</div></div><b>${x.k.pct===null?'-':x.k.pct+'%'}</b></div><div class="mc-more" style="text-align:right;margin-top:8px">Buka</div>`)).join('')}</div>`
     :`<div class="card tw" style="margin-top:12px"><table><thead><tr><th class="ctr">No<th class="ctr">Siswa${dts.map(t=>`<th class="ctr">${+t.slice(8,10)}`).join('')}<th class="ctr">H / I / S<th class="ctr">B<th class="ctr">A<th class="ctr">%</thead><tbody>`+
       AKR.rows.map((x,i)=>`<tr><td class="ctr">${i+1}<td class="nw"><b>${esc(x.n)}</b></td>${dts.map(t=>`<td class="ctr">${absKCell(x.cells[t])}</td>`).join('')}<td class="ctr">${x.k.H}</td><td class="ctr">${x.k.B}</td><td class="ctr">${x.k.A}</td><td class="ctr"><b>${x.k.pct===null?'-':x.k.pct+'%'}</b></td></tr>`).join('')+
       `</tbody></table></div><p class="mu mt">Kolom tanggal = tanggal ${esc(bulanL(S.akb))}. .=Hadir, B=Bolos, A=Alpa, -=belum dinilai. H / I / S = jumlah hari Hadir (termasuk Izin &amp; Sakit).</p>`;
@@ -5095,7 +5095,7 @@ function spkCard(x,hs){
   const chips=SPK_JN.filter(j=>jn[j[0]]).map(j=>`<span class="spk-ch">${j[1]} <b>${jn[j[0]]}</b></span>`).join('')+(x.gb?`<span class="spk-ch g">Bergambar <b>${x.gb}</b></span>`:'');
   const btn=(t,f,c,w)=>`<button type="button" class="btn ${c||'ghost'} sm${w?' w':''}" onclick="${f}">${t}</button>`;
   let acts='';
-  if(can)acts=hs?btn('Buka Hasil &amp; Nilai',`spkHasil('${id}')`,'pri'):(x.fu?btn('Edit ujian',`spkOpen('${id}')`,'pri'):btn('Buat Ujian',`spkUjian('${id}')`,'pri')+btn('Edit ujian',`spkOpen('${id}')`));
+  if(can)acts=hs?btn('Buka Hasil &amp; Nilai',`spkHasil('${id}')`,'pri'):(x.fu?ib('',`spkOpen('${id}')`,'edit','Edit ujian'):btn('Buat Ujian',`spkUjian('${id}')`,'pri')+ib('',`spkOpen('${id}')`,'edit','Edit ujian'));
   const meta=`${x.mp?`<span>${esc(x.mp)}</span>`:''}${x.mt?`<span>Materi: ${esc(x.mt)}</span>`:''}${x.kl?`<span>Kelas ${esc(x.kl)}</span>`:''}<span>${x.n} soal</span><span>Skor ${x.sk!=null?x.sk:'-'}</span>${x.fu?`<span>${x.fd?x.fd+' menit':'Tanpa batas waktu'}</span><span>${x.fb?'Maks. keluar '+x.fb+'×':'Tanpa batas keluar'}</span>`:''}${S.user.r!=='GURU'?`<span>${esc(x.gn)}</span>`:''}<span>${timeShow(x.u)}</span>`;
   const ck=can&&SPKM&&!hs?`<input type="checkbox" aria-label="Pilih paket ${esc(x.nm)}" ${SPKS[x.id]?'checked':''} onchange="spkPick('${id}',this.checked,this)">`:'';
   return`<div class="spk-c${SPKS[x.id]?' sel':''}"><div class="spk-i"><div class="spk-h"><div class="spk-k">${ck}<div class="spk-t" title="${esc(x.nm)}">${esc(x.nm)}</div></div>${x.fu?bd(x.fs||'BUKA'):''}</div></div>${acts?`<div class="spk-a">${acts}</div>`:''}</div>`;
@@ -5515,7 +5515,7 @@ function rows(){
   const list=G.filter(g=>hasR(g,'GURU')&&g.n.toLowerCase().includes(q)).map(g=>({g,x:gs(S.vp,g.id),k:!!KC[K(S.vp,g.id)]})).filter(o=>!S.fs||(S.fs==='DITUTUP'?o.k:o.x.s===S.fs));
   if(isMob()){
     tb.innerHTML=list.map(o=>`<div class="mcard">${mzone(`detail('${o.g.id}')`,
-      `<div class="mc-h"><div><b>${esc(o.g.n)}</b><div class="mc-sub">${esc(o.g.u)} · ${o.x.n}/${o.x.tot} tugas terkirim</div></div>${bd(o.x.s)}</div><div class="prog sm" style="margin:10px 0 0"><i style="width:${o.x.tot?o.x.n/o.x.tot*100:0}%"></i></div><div class="mc-more" style="text-align:right;margin-top:6px">Detail ›</div>`)}<div class="mc-f">${o.k?bd('DITUTUP'):'<span class="mu">Terbuka</span>'}${pim?'':`<button class="btn ghost sm" onclick="togK('${o.g.id}')">${o.k?'Buka kunci':'Kunci'}</button>`}</div></div>`).join('')||'<div class="mcard"><span class="mu">Tidak ada guru yang cocok dengan filter.</span></div>';
+      `<div class="mc-h"><div><b>${esc(o.g.n)}</b><div class="mc-sub">${esc(o.g.u)} · ${o.x.n}/${o.x.tot} tugas terkirim</div></div>${bd(o.x.s)}</div><div class="prog sm" style="margin:10px 0 0"><i style="width:${o.x.tot?o.x.n/o.x.tot*100:0}%"></i></div><div class="mc-more" style="text-align:right;margin-top:6px">Buka</div>`)}<div class="mc-f">${o.k?bd('DITUTUP'):'<span class="mu">Terbuka</span>'}${pim?'':`<button class="btn ghost sm" onclick="togK('${o.g.id}')">${o.k?'Buka kunci':'Kunci'}</button>`}</div></div>`).join('')||'<div class="mcard"><span class="mu">Tidak ada guru yang cocok dengan filter.</span></div>';
     return;
   }
   tb.innerHTML=list.map(o=>`<tr><td><b>${esc(o.g.n)}</b><div class="mu">${esc(o.g.u)}</div><td><div class="prog sm"><i style="width:${o.x.tot?o.x.n/o.x.tot*100:0}%"></i></div>${o.x.n}/${o.x.tot} tugas<td>${bd(o.x.s)}<td>${o.k?bd('DITUTUP'):'<span class="mu">Terbuka</span>'}<td class="nw"><button class="btn ghost sm" onclick="detail('${o.g.id}')">Detail</button>${pim?'':` <button class="btn ghost sm" onclick="togK('${o.g.id}')">${o.k?'Buka kunci':'Kunci'}</button>`}`).join('')||'<tr><td colspan="5" class="mu">Tidak ada guru yang cocok dengan filter.</tr>';
@@ -5637,7 +5637,7 @@ function aUsulan(){
   ``+
   (isMob()
     ?`<div class="mcl">`+(l.map((u,i)=>mcard(`usulanDet(${i})`,
-      `<div class="mc-h"><div>${usulanTujuanHTML(u)}</div><span class="mu nw">${esc(u.at)}</span></div><div class="mc-sub">${esc(trunc(u.i,90))}</div><div class="mc-more" style="text-align:right;margin-top:8px">Lihat detail ›</div>`)).join('')||'<div class="mcard"><span class="mu">Belum ada usulan pada periode ini.</span></div>')+`</div>`
+      `<div class="mc-h"><div>${usulanTujuanHTML(u)}</div><span class="mu nw">${esc(u.at)}</span></div><div class="mc-sub">${esc(trunc(u.i,90))}</div><div class="mc-more" style="text-align:right;margin-top:8px">Buka</div>`)).join('')||'<div class="mcard"><span class="mu">Belum ada usulan pada periode ini.</span></div>')+`</div>`
     :`<div class="card tw"><table><thead><tr><th>Tujuan<th>Isi usulan<th>Tanggal</thead><tbody>`+
   (l.map(u=>`<tr><td>${usulanTujuanHTML(u)}<td>${esc(u.i)}<td class="nw">${esc(u.at)}`).join('')||'<tr><td colspan="3" class="mu">Belum ada usulan pada periode ini.</tr>')+
   `</tbody></table></div>`);
@@ -5666,10 +5666,11 @@ function filterTugas(v){
   document.querySelectorAll('#tg-list details[data-n]').forEach(d=>{tot++;const ok=d.dataset.n.indexOf(q)>=0;d.hidden=!ok;if(ok)n++;});
   const e=$('tg-empty');if(e)e.hidden=n>0||!tot;
 }
+function tglG(d){if(d.open)document.querySelectorAll('#tg-list details[data-n]').forEach(x=>{if(x!==d&&x.open)x.open=false;});}
 function guruCardHTML(g,open){
   const gTasks=T.filter(t=>t.g.includes(g.id));
   const key=(g.n+' '+g.u).toLowerCase(),q=S.qt.trim().toLowerCase();
-  return`<details class="card gd" id="card-g-${g.id}" data-n="${esc(key)}" ${open?'open':''} ${key.indexOf(q)>=0?'':'hidden'}>`+
+  return`<details class="card gd" id="card-g-${g.id}" data-n="${esc(key)}" ontoggle="tglG(this)" ${open?'open':''} ${key.indexOf(q)>=0?'':'hidden'}>`+
     `<summary><div><b>${esc(g.n)}</b><div class="mu">${esc(g.u)} · ${gTasks.length} tugas</div></div></summary>`+
     `<div class="gb"><div class="row" style="justify-content:flex-end"><button class="btn pri sm" onclick="saveGuruTugas('${g.id}')">Simpan tugas guru ini</button></div>`+
     `<div class="mt" id="gt-list-${g.id}">`+
@@ -5746,7 +5747,7 @@ function aUser(){
   `</div>`+
   (isMob()
     ?`<div class="mcl">`+(G.map(g=>`<div class="mcard">${mzone(`uDet('${g.id}')`,
-      `<div class="mc-h"><div><b>${esc(g.n)}</b><div class="mc-sub">${esc(g.u)}</div></div>${sdBadge(g)}</div><div class="mc-more" style="text-align:right;margin-top:6px">Detail ›</div>`)}<div class="mc-f"><span class="row" style="gap:4px">${roleBadge(rsOf(g).join(','))}</span><span class="acts">${ib('',`uModal('${g.id}')`,'edit','Ubah user')}${ib('',`resetUn('${g.id}')`,'idreset','Reset username')}${hasR(g,'ADMIN')?'':ib('',`resetPw('${g.id}')`,'key','Reset sandi')+ib('del',`delU('${g.id}')`,'trash','Hapus user')}</span></div></div>`).join('')||'<div class="mcard"><span class="mu">Belum ada user.</span></div>')+`</div>`
+      `<div class="mc-h"><div><b>${esc(g.n)}</b><div class="mc-sub">${esc(g.u)}</div></div>${sdBadge(g)}</div><div class="mc-more" style="text-align:right;margin-top:6px">Buka</div>`)}<div class="mc-f"><span class="row" style="gap:4px">${roleBadge(rsOf(g).join(','))}</span><span class="acts">${ib('',`uModal('${g.id}')`,'edit','Ubah user')}${ib('',`resetUn('${g.id}')`,'idreset','Reset username')}${hasR(g,'ADMIN')?'':ib('',`resetPw('${g.id}')`,'key','Reset sandi')+ib('del',`delU('${g.id}')`,'trash','Hapus user')}</span></div></div>`).join('')||'<div class="mcard"><span class="mu">Belum ada user.</span></div>')+`</div>`
     :`<div class="card tw"><table class="tu"><thead><tr><th>Username<th>Nama<th class="hm2">Peran<th class="hm">Tugas aktif<th>Status sandi<th>Aksi</thead><tbody>`+
   (G.map(g=>`<tr><td><b>${esc(g.u)}</b><td>${esc(g.n)}<td class="hm2">${roleBadge(rsOf(g).join(','))}<td class="hm">${hasR(g,'GURU')?units(g.id).length:'—'}<td>${sdBadge(g)}<td><div class="acts">${ib('',`uModal('${g.id}')`,'edit','Ubah user')}${ib('',`resetUn('${g.id}')`,'idreset','Reset username')}${hasR(g,'ADMIN')?'':ib('',`resetPw('${g.id}')`,'key','Reset sandi')+ib('del',`delU('${g.id}')`,'trash','Hapus user')}</div>`).join('')||'<tr><td colspan="6" class="mu">Belum ada user.</tr>')+
   `</tbody></table></div>`);
@@ -5923,7 +5924,7 @@ function filterTpl(v){
   document.querySelectorAll('#tp-list details[data-n]').forEach(d=>{tot++;const ok=d.dataset.n.indexOf(q)>=0;d.hidden=!ok;if(ok)n++;});
   const e=$('tp-empty');if(e)e.hidden=n>0||!tot;
 }
-function tglT(d){if(d.open)S.openT=d.dataset.k;else if(S.openT===d.dataset.k)S.openT='';}
+function tglT(d){if(d.open){S.openT=d.dataset.k;document.querySelectorAll('#tp-list details[data-k]').forEach(x=>{if(x!==d&&x.open)x.open=false;});}else if(S.openT===d.dataset.k)S.openT='';}
 function tplCardHTML(ci,open){
   const k=tk(ci),fl=TPL[k]||[],q=S.qk.trim().toLowerCase(),key=(k+' '+JLABEL(TJ[k])).toLowerCase();
   const op=open===undefined?S.openT===k:open;
@@ -5999,7 +6000,7 @@ function recapG(g){
 function recapTable(gr){
   if(isMob()){
     return`<div class="mcl">`+(gr.map(g=>{const r=recapG(g);return mcard(`rekapDet('${g.id}')`,
-      `<div class="mc-h"><div><b>${esc(g.n)}</b><div class="mc-sub">Hadir ${r.c.Hadir} dari ${r.n} hari terjadwal</div></div><b>${r.pc===null?'-':r.pc+'%'}</b></div><div class="mc-more" style="text-align:right;margin-top:8px">Detail ›</div>`);}).join('')||'<div class="mcard"><span class="mu">Belum ada guru.</span></div>')+`</div>`;
+      `<div class="mc-h"><div><b>${esc(g.n)}</b><div class="mc-sub">Hadir ${r.c.Hadir} dari ${r.n} hari terjadwal</div></div><b>${r.pc===null?'-':r.pc+'%'}</b></div><div class="mc-more" style="text-align:right;margin-top:8px">Buka</div>`);}).join('')||'<div class="mcard"><span class="mu">Belum ada guru.</span></div>')+`</div>`;
   }
   return`<div class="card tw"><table class="tu"><thead><tr><th>Guru<th class="ctr hm">Wajib<th class="ctr">Hadir<th class="ctr">Izin<th class="ctr">Sakit<th class="ctr">Alpa<th class="ctr">%</thead><tbody>`+
   (gr.map(g=>{const r=recapG(g);return`<tr><td><b>${esc(g.n)}</b><div class="mu">${esc(jdL(JD[g.id]))}</div><td class="ctr hm">${r.n}<td class="ctr">${r.c.Hadir}<td class="ctr">${r.c.Izin}<td class="ctr">${r.c.Sakit}<td class="ctr">${r.c.Alpa}<td class="ctr"><b>${r.pc===null?'-':r.pc+'%'}</b>`;}).join('')||'<tr><td colspan="7" class="mu">Belum ada guru.</tr>')+
@@ -6067,7 +6068,7 @@ function ragTable(gr){
   const pc=x=>x===null?'-':x+'%';
   if(isMob()){
     return`<div class="mcl">`+(gr.map((g,i)=>mcard(`ragDet(${i})`,
-      `<div class="mc-h"><div><b>${esc(g.n)}</b><div class="mc-sub">Hadir ${g.h} dari ${g.w} hari terjadwal</div></div><b>${pc(g.pc)}</b></div><div class="mc-more" style="text-align:right;margin-top:8px">Detail ›</div>`)).join('')||'<div class="mcard"><span class="mu">Belum ada guru.</span></div>')+`</div>`;
+      `<div class="mc-h"><div><b>${esc(g.n)}</b><div class="mc-sub">Hadir ${g.h} dari ${g.w} hari terjadwal</div></div><b>${pc(g.pc)}</b></div><div class="mc-more" style="text-align:right;margin-top:8px">Buka</div>`)).join('')||'<div class="mcard"><span class="mu">Belum ada guru.</span></div>')+`</div>`;
   }
   return`<div class="card tw"><table class="tu"><thead><tr><th>Guru<th class="ctr hm">Wajib<th class="ctr">Hadir<th class="ctr">Izin<th class="ctr">Sakit<th class="ctr">Alpa<th class="ctr">%</thead><tbody>`+
   (gr.map(g=>`<tr><td><b>${esc(g.n)}</b><div class="mu">${esc(jdL(g.jd))}</div><td class="ctr hm">${g.w}<td class="ctr">${g.h}<td class="ctr">${g.i}<td class="ctr">${g.s}<td class="ctr">${g.a}<td class="ctr"><b>${pc(g.pc)}</b>`).join('')||'<tr><td colspan="7" class="mu">Belum ada guru.</tr>')+
@@ -6113,7 +6114,7 @@ function aJadwal(){
   return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Jadwal masuk guru</h2></div>${isMob()?'':'<button class="btn pri" onclick="saveJadwal()">Simpan jadwal</button>'}</div>`+
   (isMob()
     ?`<div class="mcl">`+(gr.map(g=>{const j=(JD[g.id]||[]).slice().sort((a,b)=>a-b);return mcard(`jadwalDet('${g.id}')`,
-      `<div class="mc-h"><div><b>${esc(g.n)}</b><div class="mc-sub">${j.length?j.length+'× per minggu':'Belum diatur'}</div></div></div>`+(j.length?`<div class="mc-chips">${j.map(n=>`<span class="tag">${HR3[n-1]}</span>`).join('')}</div>`:'')+`<div class="mc-more" style="text-align:right;margin-top:8px">Atur ›</div>`);}).join('')||'<div class="mcard"><span class="mu">Belum ada guru. Tambahkan guru di menu Master user.</span></div>')+`</div>`
+      `<div class="mc-h"><div><b>${esc(g.n)}</b><div class="mc-sub">${j.length?j.length+'× per minggu':'Belum diatur'}</div></div></div>`+(j.length?`<div class="mc-chips">${j.map(n=>`<span class="tag">${HR3[n-1]}</span>`).join('')}</div>`:'')+`<div class="mc-more" style="text-align:right;margin-top:8px" title="Atur" aria-label="Atur">${ico('edit')}</div>`);}).join('')||'<div class="mcard"><span class="mu">Belum ada guru. Tambahkan guru di menu Master user.</span></div>')+`</div>`
     :`<div class="card tw"><table class="tu"><thead><tr><th>Guru${HR3.map(h=>`<th class="ctr">${h}`).join('')}<th class="ctr">Hari</thead><tbody>`+
   (gr.map(g=>{const j=JD[g.id]||[];return`<tr><td><b>${esc(g.n)}</b>${HR3.map((h,i)=>`<td class="ctr"><input type="checkbox" data-g="${g.id}" data-d="${i+1}" ${j.indexOf(i+1)>=0?'checked':''} aria-label="${esc(g.n)} ${h}" onchange="updJm(this)">`).join('')}<td class="ctr jm"><b>${j.length}</b>×`;}).join('')||'<tr><td colspan="9" class="mu">Belum ada guru. Tambahkan guru di menu Master user.</tr>')+
   `</tbody></table></div>`);
@@ -6681,11 +6682,11 @@ function vSarInven(){
   if(!list.length)return head+fil+`<div class="card mu">Belum ada sarana pada kategori ini.${canSar()?' Klik "+ Tambah sarana" untuk menambahkan.':''}</div>`;
   if(isMob())return head+fil+`<div class="mcl">${list.map(sarItemCard).join('')}</div>`;
   return head+fil+`<div class="card tw"><table><thead><tr><th>Sarana<th>Kategori<th>Lokasi<th class="ctr">Jumlah<th>Kondisi<th>Keterangan<th>Aksi</thead><tbody>`+
-    list.map(x=>`<tr><td><b>${esc(x.n)}</b><td><span class="tag">${esc(x.kt)}</span><td>${esc(x.lk||'-')}<td class="ctr">${esc(x.j||'-')}<td>${sarKonBadge(x.kd)}<td>${esc(trunc(x.ke||'',60))}<td class="nw">${canSar()?`<button class="btn ghost sm" onclick="sarItemM('${esc(x.id)}')">Ubah</button> <button class="btn dng sm" onclick="sarItemDelF('${esc(x.id)}')">Hapus</button>`:`<button class="btn ghost sm" onclick="sarItemDet('${esc(x.id)}')">Detail</button>`}</tr>`).join('')+
+    list.map(x=>`<tr><td><b>${esc(x.n)}</b><td><span class="tag">${esc(x.kt)}</span><td>${esc(x.lk||'-')}<td class="ctr">${esc(x.j||'-')}<td>${sarKonBadge(x.kd)}<td>${esc(trunc(x.ke||'',60))}<td class="nw">${canSar()?`${ib('',`sarItemM('${esc(x.id)}')`,'edit','Ubah')} <button class="btn dng sm" onclick="sarItemDelF('${esc(x.id)}')">Hapus</button>`:`<button class="btn ghost sm" onclick="sarItemDet('${esc(x.id)}')">Detail</button>`}</tr>`).join('')+
     `</tbody></table></div>`;
 }
 function sarItemCard(x){
-  return`<div class="mcard"><div class="mc-h"><div><b>${esc(x.n)}</b> <span class="tag">${esc(x.kt)}</span><div class="mc-sub">${x.lk?'Lokasi: '+esc(x.lk)+' · ':''}Jumlah: ${esc(x.j||'-')} · ${sarKonBadge(x.kd)}</div>${x.ke?`<div class="mc-sub mt">${esc(trunc(x.ke,100))}</div>`:''}</div></div>${canSar()?`<div class="mc-f" style="justify-content:flex-end"><button class="btn ghost sm" onclick="sarItemM('${esc(x.id)}')">Ubah</button><button class="btn dng sm" style="color:var(--er)" onclick="sarItemDelF('${esc(x.id)}')">Hapus</button></div>`:''}</div>`;
+  return`<div class="mcard"><div class="mc-h"><div><b>${esc(x.n)}</b> <span class="tag">${esc(x.kt)}</span><div class="mc-sub">${x.lk?'Lokasi: '+esc(x.lk)+' · ':''}Jumlah: ${esc(x.j||'-')} · ${sarKonBadge(x.kd)}</div>${x.ke?`<div class="mc-sub mt">${esc(trunc(x.ke,100))}</div>`:''}</div></div>${canSar()?`<div class="mc-f" style="justify-content:flex-end">${ib('',`sarItemM('${esc(x.id)}')`,'edit','Ubah')}<button class="btn dng sm" style="color:var(--er)" onclick="sarItemDelF('${esc(x.id)}')">Hapus</button></div>`:''}</div>`;
 }
 function sarItemM(id){
   const x=id?(SILS||[]).find(i=>i.id===id):null;
@@ -6898,7 +6899,7 @@ function vKesPrest(){
   const flt=semua?`<div class="row" style="margin:12px 0"><select class="in" aria-label="Filter kelas" onchange="S.kpf=this.value;render(true)"><option value="">Semua kelas (${pr.length})</option>${ks.map(k=>`<option value="${esc(k)}" ${kf===k?'selected':''}>Kelas ${esc(k)}</option>`).join('')}</select></div>`:'';
   if(!list.length)return head+flt+`<div class="card mu">Belum ada catatan prestasi.${boleh?' Klik "+ Catat prestasi" untuk mencatat prestasi pertama.':''}</div>`;
   const btns=x=>!boleh?`<button class="btn ghost sm" onclick="kesPrestDet('${esc(x.id)}')">Detail</button>`
-    :(kesAdmPrest()||x.ol===S.user.n)?`<button class="btn ghost sm" onclick="kesPrestM('${esc(x.id)}')">Ubah</button> <button class="btn dng sm" style="color:var(--er)" onclick="kesPrestDelF('${esc(x.id)}')">Hapus</button>`
+    :(kesAdmPrest()||x.ol===S.user.n)?`${ib('',`kesPrestM('${esc(x.id)}')`,'edit','Ubah')} <button class="btn dng sm" style="color:var(--er)" onclick="kesPrestDelF('${esc(x.id)}')">Hapus</button>`
     :`<button class="btn ghost sm" onclick="kesPrestDet('${esc(x.id)}')">Detail</button>`;
   if(isMob())return head+flt+`<div class="mcl">${list.map(x=>kesPrestCard(x,btns)).join('')}</div>`;
   return head+flt+`<div class="card tw"><table><thead><tr><th>Siswa<th>Kelas<th>Jenis<th>Prestasi<th>Tingkat<th>Capaian<th>Tanggal<th>Aksi</thead><tbody>`+
@@ -7009,7 +7010,7 @@ function vKesKeg(){
   const flt=`<div class="row" style="margin:12px 0"><select class="in" aria-label="Filter jenis kegiatan" onchange="S.kegj=this.value;render(true)"><option value="" ${jf?'':'selected'}>Semua jenis (${kg.length})</option>${KES_KEG_J.map(j=>`<option value="${esc(j)}" ${jf===j?'selected':''}>${esc(j)} (${kg.filter(x=>x.j===j).length})</option>`).join('')}</select></div>`;
   if(!list.length)return head+stt+flt+`<div class="card mu">Belum ada catatan kegiatan.${boleh?' Klik "+ Catat kegiatan" untuk mencatat kegiatan pertama.':''}</div>`;
   const btns=x=>!boleh?`<button class="btn ghost sm" onclick="kesKegDet('${esc(x.id)}')">Detail</button>`
-    :`<button class="btn ghost sm" onclick="kesKegM('${esc(x.id)}')">Ubah</button> <button class="btn dng sm" style="color:var(--er)" onclick="kesKegDelF('${esc(x.id)}')">Hapus</button>`;
+    :`${ib('',`kesKegM('${esc(x.id)}')`,'edit','Ubah')} <button class="btn dng sm" style="color:var(--er)" onclick="kesKegDelF('${esc(x.id)}')">Hapus</button>`;
   if(isMob())return head+stt+flt+`<div class="mcl">${list.map(x=>kesKegCard(x,btns)).join('')}</div>`;
   return head+stt+flt+`<div class="card tw"><table><thead><tr><th>Kegiatan<th>Jenis<th>Tingkat<th>Tanggal<th>Tempat<th>Peserta<th>Aksi</thead><tbody>`+
     list.map(x=>`<tr><td><b>${esc(x.n)}</b>${x.ke?`<div class="mu">${esc(trunc(x.ke,60))}</div>`:''}${umChip(x.a)}<td><span class="tag">${esc(x.j)}</span><td>${esc(x.tg)}<td class="nw">${esc(tglS(x.t))}<td>${esc(x.tm||'-')}<td>${x.ps?esc(x.ps)+' siswa':'-'}<td class="nw">${btns(x)}</tr>`).join('')+
@@ -7288,7 +7289,7 @@ function aNilaiMp(){
   ``+
   (isMob()
     ?`<div class="mcl" style="margin-top:12px">`+(MP.map(m=>`<div class="mcard">${mzone(`mpEdit('${m.id}')`,
-      `<div class="mc-h"><div><b>${esc(m.n)}</b><div class="mc-sub">Pengampu: ${mpGuru(m).length?esc(mpAmpuTxt(m)):'belum diatur'}</div></div><div class="mc-more">Ubah ›</div></div><div class="mc-chips">${tagKelas(m)}</div>`)}<div class="mc-f" style="justify-content:flex-end"><span class="acts">${ib('del',`delMapel('${m.id}')`,'trash','Hapus mapel')}</span></div></div>`).join('')||'<div class="mcard"><span class="mu">Belum ada mata pelajaran.</span></div>')+`</div>`
+      `<div class="mc-h"><div><b>${esc(m.n)}</b><div class="mc-sub">Pengampu: ${mpGuru(m).length?esc(mpAmpuTxt(m)):'belum diatur'}</div></div><div class="mc-more" title="Ubah" aria-label="Ubah">${ico('edit')}</div></div><div class="mc-chips">${tagKelas(m)}</div>`)}<div class="mc-f" style="justify-content:flex-end"><span class="acts">${ib('del',`delMapel('${m.id}')`,'trash','Hapus mapel')}</span></div></div>`).join('')||'<div class="mcard"><span class="mu">Belum ada mata pelajaran.</span></div>')+`</div>`
     :`<div class="tw" style="margin-top:12px"><table class="tu"><thead><tr><th>Nama mata pelajaran<th>Guru pengampu (kelas)<th>Kelas berlaku<th>KKM<th>Aksi</thead><tbody>`+
   (MP.map(m=>`<tr><td><b>${esc(m.n)}</b></td><td>${mpGuru(m).length?esc(mpAmpuTxt(m)):'<span class="mu">— belum diatur —</span>'}</td><td>${m.kl&&m.kl.length?esc(m.kl.join(', ')):'<span class="tag">Semua kelas</span>'}</td><td>${kkmOf(m)===null?'<span class="mu">-</span>':'<b>'+kkmOf(m)+'</b>'}</td><td><div class="acts">${ib('',`mpEdit('${m.id}')`,'edit','Ubah mapel')}${ib('del',`delMapel('${m.id}')`,'trash','Hapus mapel')}</div></td></tr>`).join('')||'<tr><td colspan="5" class="mu">Belum ada mata pelajaran.</td></tr>')+
   `</tbody></table></div>`);
@@ -7954,7 +7955,7 @@ function aLog(){
   return`<div class="card"><h2>Log aktivitas admin</h2>`+
   (isMob()
     ?`<div class="mcl" style="margin-top:12px">`+(LG.map((x,i)=>mcard(`logDet(${i})`,
-      `<div class="mc-h"><div><b>${esc(x.a)}</b><div class="mc-sub">${esc(x.t)}</div></div><span class="tag">${esc(x.x)}</span></div><div class="mc-more" style="text-align:right;margin-top:8px">Rincian ›</div>`)).join('')||'<div class="mcard"><span class="mu">Belum ada log aktivitas.</span></div>')+`</div>`
+      `<div class="mc-h"><div><b>${esc(x.a)}</b><div class="mc-sub">${esc(x.t)}</div></div><span class="tag">${esc(x.x)}</span></div><div class="mc-more" style="text-align:right;margin-top:8px">Buka</div>`)).join('')||'<div class="mcard"><span class="mu">Belum ada log aktivitas.</span></div>')+`</div>`
     :`<div class="tw" style="margin-top:12px"><table><thead><tr><th>Waktu<th>Aktor<th>Aksi<th>Rincian</thead><tbody>${LG.map(x=>`<tr><td class="nw">${esc(x.t)}<td><b>${esc(x.a)}</b><td><span class="tag">${esc(x.x)}</span><td>${esc(x.d)}`).join('')||'<tr><td colspan="4" class="mu">Belum ada log aktivitas.</tr>'}</tbody></table></div>`)+
   `</div>`;
 }
