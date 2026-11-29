@@ -4948,7 +4948,7 @@ function ruCopy(id){
 const RU_T={u:{h:'Link ujian online',t:'DAFTAR LINK UJIAN ONLINE',f:'link-ujian-online',sh:'Link ujian'},m:{h:'Link monitoring pengawas',t:'DAFTAR LINK MONITORING PENGAWAS',f:'link-monitoring-ujian',sh:'Link monitoring'}};
 function ruRows(j){
   const L=spkVisible().filter(x=>x.fu&&(j==='u'||x.pk));
-  return L.map((x,i)=>({no:i+1,nm:x.nm,url:j==='u'?ujUrl(x.fk,x.fp):pmUrl(x.pk)}));
+  return L.map((x,i)=>({no:i+1,id:x.id,nm:x.nm,mp:x.mp,kl:x.kl,fd:x.fd,mt:x.mt,url:j==='u'?ujUrl(x.fk,x.fp):pmUrl(x.pk)}));
 }
 function ruNama(j,ext){
   const d=new Date(),p=n=>String(n).padStart(2,'0');
@@ -4961,32 +4961,59 @@ function ruUnduh(j){
     [CANCEL,{t:'PDF',c:'ghost',f:()=>{closeM();if(needP(ruPdf,[j]))return;ruPdf(j);}},{t:'Excel',c:'pri',f:()=>{closeM();ruXlsx(j);}}]);
 }
 /* ===== Share link ujian (grup siswa) / link pengawas (grup pengawas) langsung ke WhatsApp ===== */
-function ruCaption(j,items,part,total){
+function ruTgl(v){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');
+  const d=m?new Date(+m[1],+m[2]-1,+m[3]):new Date();
+  return d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+function ruHariIni(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function ruCaption(j,items,part,total,tgl){
   const sis=j==='u';
   const jud=sis?'*LINK UJIAN ONLINE*':'*LINK MONITORING PENGAWAS*';
   const hal=total>1?' ('+part+'/'+total+')':'';
   const buka=sis?"Assalamu'alaikum wr. wb.\nBerikut link ujian online yang dikerjakan oleh siswa:":"Assalamu'alaikum wr. wb.\nBerikut link monitoring ujian untuk bapak/ibu pengawas:";
   const body=items.map(x=>{
-    const info=[x.mp,x.kl,x.fd?x.fd+' menit':''].filter(Boolean).join(' | ');
-    return x.no+'. *'+x.nm+'*\n'+(info?info+'\n':'')+x.url;
+    const ttl=x.mt||x.mp||'Ujian';
+    const info=[x.kl,x.fd?x.fd+' menit':''].filter(Boolean);
+    return x.no+'. *'+ttl+'*'+(info.length?' | '+info.join(' | '):'')+'\n'+x.url;
   }).join('\n\n');
   const tutup=sis?'Catatan:\n- Buka link dengan koneksi internet yang stabil.\n- Isi identitas dengan benar dan kerjakan dengan jujur.\n- Jangan membagikan link ini di luar grup.':'Catatan:\n- Link ini khusus untuk memantau jalannya ujian.\n- Mohon tidak dibagikan kepada siswa.';
-  return jud+hal+'\n\n'+buka+'\n\n'+body+(part===total?'\n\n'+tutup+'\n\nJazakumullah khairan.':'');
+  return jud+hal+'\n\n'+buka+'\nHari/Tanggal: '+ruTgl(tgl)+'\n\n'+body+(part===total?'\n\n'+tutup+'\n\nJazakumullah khairan.':'');
 }
 function ruWa(t){window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener');}
+/* Langkah 1: pilih ruang ujian / ruang pengawas dengan ceklis. Langkah 2: buka WhatsApp */
 function ruShare(j){
   const r=ruRows(j);
   if(!r.length)return toast(j==='m'?'Belum ada link pengawas. Perbarui kode Apps Script lalu deploy ulang.':'Tidak ada ujian untuk dibagikan','er');
-  const dt=SPKL||[];
-  r.forEach(x=>{const o=dt.find(t=>t.nm===x.nm&&t.fu);if(o){x.mp=o.mp;x.kl=o.kl;x.fd=o.fd;}});
+  const sis=j==='u';
+  const li=r.map((x,i)=>{
+    const sub=[x.mt||x.mp,x.kl].filter(Boolean).join(' | ');
+    return `<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--bd);cursor:pointer"><input type="checkbox" class="ru-ck" data-i="${i}" checked onchange="ruCkSync()" style="margin-top:3px"><span style="min-width:0"><b>${esc(x.nm)}</b>${sub?`<span class="mu" style="display:block;font-size:.82rem">${esc(sub)}</span>`:''}</span></label>`;
+  }).join('');
+  modal('Pilih '+(sis?'ruang ujian':'ruang pengawas')+' yang dibagikan',
+    `<p class="mu" style="margin-top:0">Centang ${sis?'ruang ujian':'ruang pengawas'} yang linknya akan dikirim ke grup ${sis?'siswa':'pengawas'}.</p><label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-weight:600;cursor:pointer"><input type="checkbox" id="ru-all" checked onchange="ruCkAll(this.checked)"> Pilih semua (<span id="ru-cnt">${r.length}</span>/${r.length})</label><div style="max-height:50vh;overflow:auto">${li}</div>`,
+    [CANCEL,{t:'Lanjut ke WhatsApp',c:'pri',f:()=>{
+      const ids=[...document.querySelectorAll('.ru-ck')].filter(e=>e.checked).map(e=>+e.dataset.i);
+      if(!ids.length)return toast('Centang minimal satu ruang','er');
+      const pil=ids.map((i,n)=>Object.assign({},r[i],{no:n+1}));
+      closeM();ruKirim(j,pil,ruHariIni());
+    }}]);
+}
+function ruCkAll(on){document.querySelectorAll('.ru-ck').forEach(e=>{e.checked=on;});ruCkSync();}
+function ruCkSync(){
+  const a=[...document.querySelectorAll('.ru-ck')],k=a.filter(e=>e.checked).length;
+  const c=$('ru-cnt');if(c)c.textContent=k;
+  const all=$('ru-all');if(all)all.checked=a.length>0&&k===a.length;
+}
+function ruKirim(j,r,tgl){
   const MAX=3000,parts=[];let cur=[];
   r.forEach(x=>{
-    const t=ruCaption(j,cur.concat([x]),1,1);
+    const t=ruCaption(j,cur.concat([x]),1,1,tgl);
     if(cur.length&&encodeURIComponent(t).length>MAX){parts.push(cur);cur=[];}
     cur.push(x);
   });
   if(cur.length)parts.push(cur);
-  const txt=parts.map((a,i)=>ruCaption(j,a,i+1,parts.length));
+  const txt=parts.map((a,i)=>ruCaption(j,a,i+1,parts.length,tgl));
   if(txt.length===1)return ruWa(txt[0]);
   modal('Share '+RU_T[j].h.toLowerCase(),`<p class="mu" style="margin-top:0">Daftar terlalu panjang untuk satu pesan, jadi dibagi menjadi <b>${txt.length}</b> pesan. Kirim berurutan ke grup ${j==='u'?'siswa':'pengawas'}.</p>`,
     [{t:'Tutup',c:'ghost',f:()=>closeM()}].concat(txt.map((t,i)=>({t:'Kirim '+(i+1)+'/'+txt.length,c:'pri',f:()=>ruWa(t)}))));
