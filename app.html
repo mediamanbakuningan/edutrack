@@ -2370,7 +2370,7 @@ function klSync(p){const a=document.querySelectorAll('.'+p+'-kc'),c=$(p+'-kall')
 const timeShow=u=>esc(String(u||'').replace('T',' ').slice(0,16));
 const isPAAdm=()=>S.user.r==='ADMIN'||S.user.r==='KURIKULUM';
 const screator=g=>S.user.r==='GURU'?'':(g===S.user.id?'Anda':gname(g));
-function msReset(){thReset();THIB=false;THLB=false;THRB=false;PRK=null;PRKB=false;SRK=null;SRKB=false;S.rkq='';S.rks='';PAL=null;SQL=null;PKL=null;PALB=false;SQLB=false;PKLB=false;PAF=[];PA_KEEP=[];PAF_BUSY=0;AMP=null;AMPB=false;AMPC=[];PJL=null;PJLB=false;PAJN=[];PJED='';SUL=null;SULB=false;SJL=null;SJLB=false;SUD='';SUF=[];SU_KEEP=[];SUF_BUSY=0;SJJED='';S.paq='';S.pae='';S.dt='lap';SQS=null;SQSB=false;RLP=null;RLPB=false;S.rlp='';S.pm='';S.pk='';S.pj='';S.pg='';S.sg='';S.fkp='';S.fks='';S.fmp='';S.fms='';S.fqp='';S.fqs='';S.xg='';S.fxm='';S.fku='';GCAT={pa:null,so:null};GCATB={pa:false,so:false};S.sm='';S.sk='';S.suq='';S.suj='';absReset();S.am='';S.ami='';S.ak='';S.at='isi';S.amd='';S.arm='';S.ae='';S.aet='isi';S.aed='';S.aerm='';S.akc='';S.akb='';JDML=null;JDG={};JDMLB=false;S.nt='';IZ=[];IZN=null;IZL=null;IZLB=false;S.iztab='';BKSL=null;BKSLB=false;SPGL=null;SPGLB=false;SPA=[];SPP=[];SPN=null;SALS=null;SALSB=false;SPLS=null;SPLSB=false;SILS=null;SILSB=false;S.sat='';S.spt='';S.srkat='';KSL=[];KSN=null;KSPL=null;KSPLB=false;KPLS=null;KPLSB=false;KJLS=null;KJLSB=false;KJWK='';KEGLS=null;KEGLSB=false;S.kltab='';S.kpf='';S.kpq='';S.kegj='';AKP=null;AKPB=false;AKPM='';AKSP=null;AKSPB=false;AKSPM='';AKSPK='';AN={};ANB='';ANE='';}
+function msReset(){thReset();THIB=false;THLB=false;THRB=false;PRK=null;PRKB=false;SRK=null;SRKB=false;S.rkq='';S.rks='';PAL=null;SQL=null;PKL=null;PALB=false;SQLB=false;PKLB=false;PAF=[];PA_KEEP=[];PAF_BUSY=0;AMP=null;AMPB=false;AMPC=[];PJL=null;PJLB=false;PAJN=[];PJED='';SUL=null;SULB=false;SJL=null;SJLB=false;SUD='';SUF=[];SU_KEEP=[];SUF_BUSY=0;SJJED='';S.paq='';S.pae='';S.dt='lap';SQS=null;SQSB=false;RLP=null;RLPB=false;S.rlp='';S.pm='';S.pk='';S.pj='';S.pg='';S.sg='';S.fkp='';S.fks='';S.fmp='';S.fms='';S.fgp='';S.fgs='';S.xg='';S.fxm='';S.fku='';GCAT={pa:null,so:null};GCATB={pa:false,so:false};S.sm='';S.sk='';S.suq='';S.suj='';absReset();S.am='';S.ami='';S.ak='';S.at='isi';S.amd='';S.arm='';S.ae='';S.aet='isi';S.aed='';S.aerm='';S.akc='';S.akb='';JDML=null;JDG={};JDMLB=false;S.nt='';IZ=[];IZN=null;IZL=null;IZLB=false;S.iztab='';BKSL=null;BKSLB=false;SPGL=null;SPGLB=false;SPA=[];SPP=[];SPN=null;SALS=null;SALSB=false;SPLS=null;SPLSB=false;SILS=null;SILSB=false;S.sat='';S.spt='';S.srkat='';KSL=[];KSN=null;KSPL=null;KSPLB=false;KPLS=null;KPLSB=false;KJLS=null;KJLSB=false;KJWK='';KEGLS=null;KEGLSB=false;S.kltab='';S.kpf='';S.kpq='';S.kegj='';AKP=null;AKPB=false;AKPM='';AKSP=null;AKSPB=false;AKSPM='';AKSPK='';AN={};ANB='';ANE='';}
 
 function ampLoad(){
   if(AMP||AMPB)return;
@@ -2385,54 +2385,71 @@ function jenisLoad(){
 const jenisReload=()=>{PJLB=true;rpc('paJenisList').then(r=>{PJL=(r.info&&r.info.js)||[];PJLB=false;jenisRefresh();render(true);}).catch(e=>{PJLB=false;toast(e.message,'er');});};
 const ampuKey=view=>view==='soal'?'fks':view==='ujian'?'fku':'fkp';
 const ampuKf=view=>String(S[ampuKey(view)]||'');
-const ampuMKey=view=>view==='soal'?'fms':view==='ujian'?'fmu':'fmp';
-const ampuQKey=view=>view==='soal'?'fqs':view==='ujian'?'fqu':'fqp';
+const ampuMKey=view=>view==='soal'?'fms':view==='ujian'?'fxm':'fmp';
+const ampuGKey=view=>view==='soal'?'fgs':view==='ujian'?'xg':'fgp';
 const ampuNorm=v=>String(v||'').trim().toLowerCase();
 const ampuNat=(x,y)=>String(x).localeCompare(String(y),'id',{numeric:true});
-/* Nama guru pengampu suatu mapel (opsional dibatasi pada satu kelas) */
-function ampuGurus(m,k){
-  const mp=(MP||[]).find(x=>ampuNorm(x.n)===ampuNorm(m));
-  if(!mp)return[];
-  return mpGuru(mp).filter(id=>!k||mpKelasOk(mp,id,k)).map(id=>gname(id)).filter(n=>n&&n!=='-');
+const ampuMpOf=m=>(MP||[]).find(x=>ampuNorm(x.n)===ampuNorm(m));
+function ampuGuruIds(m,k){
+  const mp=ampuMpOf(m);
+  return mp?mpGuru(mp).filter(id=>!k||mpKelasOk(mp,id,k)):[];
 }
-/* Daftar kelas & mapel yang saling menyaring */
-function ampuKelasList(m){
-  return[...new Set((AMP||[]).filter(a=>!m||a.m===m).flatMap(a=>a.ks||[]))].sort(ampuNat);
+const ampuGurus=(m,k)=>ampuGuruIds(m,k).map(id=>gname(id)).filter(n=>n&&n!=='-');
+/* Baris relasi kelas-mapel-guru untuk tiga dropdown yang saling terhubung */
+function cascRows(view){
+  if(view==='ujian')return(SPKL||[]).flatMap(x=>klSel(x.kl).map(k=>({k,m:x.mp||'',g:x.g||'',gn:x.gn||gname(x.g)})));
+  const out=[];
+  (AMP||[]).forEach(a=>(a.ks||[]).forEach(k=>{
+    const ids=ampuGuruIds(a.m,k);
+    if(!ids.length)out.push({k,m:a.m,g:'',gn:''});
+    else ids.forEach(id=>out.push({k,m:a.m,g:id,gn:gname(id)}));
+  }));
+  return out;
 }
-function ampuMapelList(k){
-  return(AMP||[]).filter(a=>!k||(a.ks||[]).indexOf(k)>=0).map(a=>a.m).filter((v,i,r)=>r.indexOf(v)===i).sort(ampuNat);
+const cascKeys=view=>({k:ampuKey(view),m:ampuMKey(view),g:ampuGKey(view)});
+const cascOk=(r,K,skip)=>['k','m','g'].every(d=>d===skip||!S[K[d]]||r[d]===S[K[d]]);
+/* Bersihkan pilihan yang tidak cocok; "prio" = dropdown yang baru dipilih (dipertahankan) */
+function cascFix(view,prio){
+  const rows=cascRows(view),K=cascKeys(view),order=['k','m','g'];
+  if(!rows.length)return;
+  const keep=prio?[prio]:[];
+  order.filter(d=>d!==prio).forEach(d=>{
+    if(!S[K[d]])return;
+    const ok=rows.some(r=>r[d]===S[K[d]]&&keep.every(q=>!S[K[q]]||r[q]===S[K[q]]));
+    if(ok)keep.push(d);else S[K[d]]='';
+  });
 }
-function ampuSync(view){
-  const kk=ampuKey(view),mk=ampuMKey(view);
-  if(S[kk]&&ampuKelasList('').indexOf(S[kk])<0)S[kk]='';
-  if(S[mk]&&ampuMapelList('').indexOf(S[mk])<0)S[mk]='';
-  if(S[kk]&&S[mk]&&ampuMapelList(S[kk]).indexOf(S[mk])<0)S[mk]='';
+function cascOpts(view){
+  const rows=cascRows(view),K=cascKeys(view);
+  cascFix(view,'');
+  const o={k:[],m:[],g:[]},gm={};
+  rows.forEach(r=>{
+    ['k','m','g'].forEach(d=>{
+      if(!r[d]||!cascOk(r,K,d))return;
+      if(d==='g'){if(!gm[r.g]){gm[r.g]=1;o.g.push([r.g,r.gn||gname(r.g)]);}}
+      else if(o[d].indexOf(r[d])<0)o[d].push(r[d]);
+    });
+  });
+  o.k.sort(ampuNat);o.m.sort(ampuNat);o.g.sort((x,y)=>ampuNat(x[1],y[1]));
+  return o;
 }
-function ampuKelasSel(view){
-  if(!AMP||!AMP.length)return'';
-  ampuSync(view);
-  const m=String(S[ampuMKey(view)]||''),cur=ampuKf(view),ks=ampuKelasList(m);
-  if(!ks.length)return'';
-  return`<select class="in" style="width:auto" aria-label="Pilih kelas" onchange="ampuPick('${view}','k',this.value)"><option value="">Pilih kelas (semua)</option>${ks.map(k=>`<option value="${esc(k)}" ${cur===k?'selected':''}>Kelas ${esc(k)}</option>`).join('')}</select>`;
+function cascSel(lbl,all,opts,cur,d,view){
+  if(!opts.length)return'';
+  return`<select class="in" style="width:auto;max-width:240px" aria-label="${lbl}" onchange="cascPick('${view}','${d}',this.value)"><option value="">${all}</option>${opts.map(o=>`<option value="${esc(o[0])}" ${cur===o[0]?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
 }
-function ampuMapelSel(view){
-  if(!AMP||!AMP.length)return'';
-  ampuSync(view);
-  const k=ampuKf(view),cur=String(S[ampuMKey(view)]||''),ms=ampuMapelList(k);
-  if(!ms.length)return'';
-  return`<select class="in" style="width:auto;max-width:260px" aria-label="Pilih mapel" onchange="ampuPick('${view}','m',this.value)"><option value="">Pilih mapel (semua)</option>${ms.map(m=>{const g=ampuGurus(m,k).join(', ');return`<option value="${esc(m)}" ${cur===m?'selected':''}>${esc(m)}${g?' \u2014 '+esc(g):''}</option>`;}).join('')}</select>`;
+/* Tiga dropdown: Pilih kelas - Pilih mapel - Pilih guru (saling menyaring) */
+function ampuFilters(view){
+  if(view!=='ujian'&&(!AMP||!AMP.length))return'';
+  const o=cascOpts(view),K=cascKeys(view);
+  return cascSel('Pilih kelas','Pilih kelas (semua)',o.k.map(x=>[x,'Kelas '+x]),S[K.k]||'','k',view)
+    +cascSel('Pilih mapel','Pilih mapel (semua)',o.m.map(x=>[x,x]),S[K.m]||'','m',view)
+    +(S.user.r==='GURU'?'':cascSel('Pilih guru','Pilih guru (semua)',o.g,S[K.g]||'','g',view));
 }
-function ampuSearchBox(view){
-  return`<input class="in" style="max-width:200px" type="search" placeholder="Cari mapel/guru/kelas\u2026" aria-label="Cari mapel, guru, atau kelas" value="${esc(S[ampuQKey(view)]||'')}" oninput="ampuSearch('${view}',this.value)">`;
-}
-function ampuFilters(view){return ampuKelasSel(view)+ampuMapelSel(view)+ampuSearchBox(view);}
-function ampuPick(view,t,v){
-  S[t==='k'?ampuKey(view):ampuMKey(view)]=v||'';
-  ampuSync(view);render(true);
-}
-function ampuSearch(view,v){
-  S[ampuQKey(view)]=v;
-  const e=$('ampu-cards');if(e)e.innerHTML=ampuCardsInner(view);
+function cascPick(view,d,v){
+  const K=cascKeys(view);
+  S[K[d]]=v||'';
+  if(v)cascFix(view,d);
+  render(true);
 }
 /* Dropdown nama guru (di samping dropdown kelas) untuk Perangkat ajar & Bank soal */
 const ampuGuruKey=view=>view==='soal'?'sg':'pg';
@@ -2476,23 +2493,14 @@ function ampuCardsInner(view){
   AMP.forEach(a=>(a.ks||[]).forEach(k=>AMPC.push({m:a.m,k})));
   if(!AMPC.length)return`<div class="note">Belum ada kelas siswa. Tambahkan data kelas & siswa terlebih dahulu di menu Pengaturan → Daftar siswa.</div>`;
   const isSoal=view==='soal';
-  ampuSync(view);
-  const fk2=ampuKf(view),fm2=String(S[ampuMKey(view)]||''),q2=ampuNorm(S[ampuQKey(view)]);
+  cascFix(view,'');
+  const fk2=ampuKf(view),fm2=String(S[ampuMKey(view)]||''),fg2=S.user.r==='GURU'?'':String(S[ampuGKey(view)]||''),crow=fg2?cascRows(view):null;
   if(fk2&&!AMPC.some(c=>c.k===fk2))return`<div class="note">Tidak ada mata pelajaran untuk kelas ${esc(fk2)}.</div>`;
-  let okc=null;
-  const gsel=S.user.r==='GURU'?'':(S[ampuGuruKey(view)]||'');
-  if(gsel&&view!=='ujian'){
-    gcatLoad(view);
-    const cat=GCAT[view==='soal'?'so':'pa'];
-    if(cat===null)return`<div class="card mu">${lbar('Memuat…')}</div>`;
-    okc=new Set();
-    cat.filter(x=>x.g===gsel).forEach(x=>klSel(x.kl).forEach(k=>okc.add(sqsKey(x.mp,k))));
-  }
-  const cardsHtml=AMPC.map((c,i)=>(fk2&&c.k!==fk2)||(fm2&&c.m!==fm2)||(q2&&(ampuNorm(c.m)+' '+ampuNorm('kelas '+c.k)+' '+ampuNorm(ampuGurus(c.m,c.k).join(' '))).indexOf(q2)<0)||(okc&&!okc.has(sqsKey(c.m,c.k)))?'':(()=>{
+  const cardsHtml=AMPC.map((c,i)=>(fk2&&c.k!==fk2)||(fm2&&c.m!==fm2)||(crow&&!crow.some(r=>r.m===c.m&&r.k===c.k&&r.g===fg2))?'':(()=>{
     let sub='Kelas '+esc(c.k),bdg='';const gn=ampuGurus(c.m,c.k).join(', ');if(gn)sub+=' \u00b7 '+esc(gn);
     if(isSoal){const t=sqsGet(c.m,c.k),ok=t.u>0;sub+=' · '+t.u+' unggahan';bdg=`<span class="badge ${ok?'b-ok':'b-er'}">${ok?'Sudah':'Belum'}</span>`;}
     return`<div class="mcard tap" role="button" tabindex="0" onclick="ampuGo('${view}',${i})"><div class="mc-h"><div><b>${esc(c.m)}</b><div class="mc-sub">${sub}</div></div>${bdg}<div class="mc-more">${view==='perangkat'?'Buka folder ›':view==='ujian'?'Buka ujian ›':'Buka unggahan ›'}</div></div></div>`;})()).join('');
-  if(!cardsHtml)return`<div class="note">${okc?'Guru ini belum mengunggah '+(view==='soal'?'soal':'perangkat ajar')+(fk2?' untuk kelas '+esc(fk2):'')+'.':'Tidak ada data yang cocok dengan filter.'}</div>`;
+  if(!cardsHtml)return`<div class="note">Tidak ada data yang cocok dengan filter.</div>`;
   return`<div class="mcl">${cardsHtml}</div>`;
 }
 function ampuGo(view,i){
@@ -4652,18 +4660,8 @@ function vUjian(){
 }
 const spkSortId=(a,b)=>String(a).localeCompare(String(b),'id',{numeric:true});
 function spkFilterHTML(){
-  const L=SPKL||[];
-  if(!L.length)return'';
-  const mp=[...new Set(L.map(x=>x.mp).filter(Boolean))].sort(spkSortId);
-  const ks=[...new Set(L.flatMap(x=>klSel(x.kl)))].sort(spkSortId);
-  const seen={},gs=[];
-  L.forEach(x=>{if(x.g&&!seen[x.g]){seen[x.g]=1;gs.push([x.g,x.gn||'-']);}});
-  gs.sort((a,b)=>spkSortId(a[1],b[1]));
-  if(S.fxm&&mp.indexOf(S.fxm)<0)S.fxm='';
-  if(S.fku&&ks.indexOf(S.fku)<0)S.fku='';
-  if(S.xg&&!seen[S.xg])S.xg='';
-  const sel=(lbl,all,opts,cur,key)=>opts.length?`<select class="in" style="width:auto" aria-label="${lbl}" onchange="spkFil('${key}',this.value)"><option value="">${all}</option>${opts.map(o=>`<option value="${esc(o[0])}" ${cur===o[0]?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`:'';
-  return sel('Filter mapel','Semua mapel',mp.map(x=>[x,x]),S.fxm||'','fxm')+sel('Filter kelas','Semua kelas',ks.map(x=>[x,'Kelas '+x]),S.fku||'','fku')+(S.user.r==='GURU'?'':sel('Filter guru','Semua guru',gs,S.xg||'','xg'));
+  if(!(SPKL||[]).length)return'';
+  return ampuFilters('ujian');
 }
 function spkFil(key,v){S[key]=v||'';render(true);}
 /* ===== Daftar paket soal terstruktur (tab Ujian Online) ===== */
