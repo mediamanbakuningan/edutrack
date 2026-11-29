@@ -1037,6 +1037,7 @@ function pmLoad(){
     PM.err=e.message;if(!PM.d)ujShow(ujErrHTML(/tidak dikenal|unknown/i.test(e.message)?'Fitur monitoring belum aktif di server. Perbarui kode Apps Script lalu deploy ulang.':e.message));else pmDraw(false);
   });
 }
+function pmLihatUrl(k){var u=new URL(location.href);u.search='';u.hash='';u.pathname='/';u.searchParams.set('lihat',k);return u.href;}
 function pmDraw(full){
   var d=PM.d;if(!d)return;
   var sis=(d.sis||[]),cnt={BELUM:0,HABIS:0,MENGERJAKAN:0,SELESAI:0};
@@ -1045,7 +1046,7 @@ function pmDraw(full){
   if(full||!ujEl('pm-body')){
     var meta=[d.mp,d.mt,d.kl?'Kelas '+d.kl:'',d.dur?'Waktu '+d.dur+' menit':'Tanpa batas waktu',d.fs==='TUTUP'?'Ujian ditutup':'Ujian dibuka'].filter(Boolean).map(ujEsc).join(' · ');
     var chips=['BELUM','MENGERJAKAN','SELESAI','HABIS'].map(function(k){return '<div style="flex:1;min-width:88px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px;text-align:center"><b style="font-size:1.4rem;color:'+PM_ST[k][1]+'">'+cnt[k]+'</b><div style="font-size:.78rem;color:#64748b">'+PM_ST[k][0]+'</div></div>';}).join('');
-    ujShow('<div class="ujw" style="max-width:980px"><div class="ujc"><h2 style="margin:0 0 4px">Monitoring ujian: '+ujEsc(d.nm||'')+'</h2><div class="ujm" style="text-align:left">'+meta+'</div><div id="pm-t" class="ujm" style="text-align:left;margin-top:4px"></div></div>'+
+    ujShow('<div class="ujw" style="max-width:980px"><div class="ujc"><div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap"><h2 style="margin:0 0 4px">Monitoring ujian: '+ujEsc(d.nm||'')+'</h2>'+(d.lk?'<a href="'+ujEsc(pmLihatUrl(d.lk))+'" target="_blank" rel="noopener" style="display:inline-block;background:#1d4ed8;color:#fff;text-decoration:none;font-weight:600;padding:9px 16px;border-radius:10px">Lihat soal</a>':'')+'</div><div class="ujm" style="text-align:left">'+meta+'</div><div id="pm-t" class="ujm" style="text-align:left;margin-top:4px"></div></div>'+
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'+chips+'</div>'+
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><input id="pm-q" type="search" placeholder="Cari nama siswa…" value="'+ujEsc(PM.q)+'" oninput="PM.q=this.value;pmRows()" style="flex:1;min-width:160px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px">'+
       '<select id="pm-kl" onchange="PM.kl=this.value;pmRows()" style="padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px"><option value="">Semua kelas</option>'+kls.map(function(k){return '<option value="'+ujEsc(k)+'"'+(PM.kl===k?' selected':'')+'>Kelas '+ujEsc(k)+'</option>';}).join('')+'</select>'+
@@ -5239,7 +5240,6 @@ function simPageHTML(){
   const ban=simUj()?'<p style="margin-top:0;color:var(--er)">Ujian masih dibuka, sehingga soal belum bisa disimpan. Klik Tutup Ujian di kanan atas, lalu simpan perubahan. Identitas ujian (materi, peserta) tetap bisa disimpan saat ujian dibuka.</p>':'';
   idn+=`<label for="sim-nm">Nama paket soal *</label><input id="sim-nm" class="in" dir="auto" maxlength="150" value="${esc(SIM.nama||'')}" oninput="SIM.nama=this.value" style="margin-bottom:10px"><div id="sim-kg" style="margin-bottom:10px">${simKgHTML()}</div>`+
     `<label for="ed-mt">Materi ujian</label><input id="ed-mt" class="in" dir="auto" maxlength="100" value="${esc(ed.mt)}" placeholder="${m.mapel?'Contoh: Shorof (kosong = '+esc(m.mapel)+')':'Contoh: Shorof'}"><div class="mc-sub" style="margin-bottom:10px">Tampil di halaman awal ujian siswa, tepat di bawah judul. Boleh berbeda dari nama mapel${m.mapel?' ('+esc(m.mapel)+')':''}.</div>`+
-    `<label>Tautan lihat soal (tanpa login)</label><div class="spk-r e">${btn('Lihat &amp; salin tautan',`spkLihat('${id}')`,'pri')}</div><div class="mc-sub" style="margin-bottom:10px">Untuk guru yang ingin melihat soal tanpa login (hanya baca, tanpa kunci jawaban), misalnya saat siswa bertanya tentang soal.</div>`+
     `<label>Peserta ujian (kelas)</label><div id="spk-kl" class="in" style="display:flex;flex-wrap:wrap;gap:8px 16px;height:auto;max-height:180px;overflow:auto">${klBoxes('spk',ks,ed.kl)}</div><div class="mc-sub" style="margin-bottom:10px">Satu paket soal bisa dipakai beberapa kelas. Nilai dipisah per kelas di Hasil &amp; Nilai.</div>`+
     `<div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-start"><div><label for="ed-n">Jumlah soal</label><input id="ed-n" class="in" style="max-width:140px" readonly value="${SIM.soal.length} soal"><div class="mc-sub">Terisi otomatis</div></div>`+
     (fu?'':`<div><label for="ed-jn">Jenis soal</label><select id="ed-jn" class="in" style="max-width:220px">${jl.map(j=>`<option ${j===ed.jn?'selected':''}>${esc(j)}</option>`).join('')}</select><div class="mc-sub">Jadi bagian tautan ujian.</div></div>`)+
