@@ -218,6 +218,7 @@ ul{margin:4px 0 4px 18px}li{margin:2px 0}
 @media(min-width:1180px){.spk-c{flex-direction:row;align-items:center;gap:20px;padding:14px 18px}.spk-i{flex:1 1 0}.spk-a{flex:0 0 auto;margin-top:0;padding-top:0;justify-content:flex-end}}
 .spk-a .w{grid-column:1/-1}
 .spk-a .dg{color:var(--er)}
+.spk-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.spk-r.e{justify-content:flex-end}.spk-r .rt{margin-left:auto}
 .spk-set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}
 .spk-set:last-child{border-bottom:0}
 .spk-set-t{min-width:0;font-size:.88rem}
@@ -4633,23 +4634,23 @@ function spkSetPageHTML(){
   if(x.fu){
     const url=ujUrl(x.fk,x.fp);
     h+=sec('Tautan ujian','Bagikan tautan ini kepada siswa. Siswa wajib mengisi NISN yang terdaftar pada halaman pertama sebelum bisa melanjutkan ke soal.',
-      `<input id="spk-url" class="in" readonly value="${esc(url)}" onfocus="this.select()"><div class="row mt" style="flex-wrap:wrap">${btn('Salin tautan','spkCopyUrl()','pri')}<a class="btn ghost" href="${esc(url)}" target="_blank" rel="noopener">Buka di tab baru</a></div>`);
+      `<input id="spk-url" class="in" readonly value="${esc(url)}" onfocus="this.select()"><div class="spk-r e mt">${btn('Salin tautan','spkCopyUrl()','pri')}<a class="btn ghost" href="${esc(url)}" target="_blank" rel="noopener">Buka di tab baru</a></div>`);
     h+=sec('Status ujian',tutup?'Ujian ditutup: siswa tidak bisa masuk dan jawaban tidak diterima.':'Ujian dibuka: siswa bisa masuk dan mengirim jawaban.',
-      `<div class="row" style="flex-wrap:wrap;align-items:center">${bd(x.fs||'BUKA')}${btn(tutup?'Buka Ujian':'Tutup Ujian',`spkStatus('${id}')`)}</div>`);
+      `<div class="spk-r">${bd(x.fs||'BUKA')}${btn(tutup?'Buka Ujian':'Tutup Ujian',`spkStatus('${id}')`,'ghost rt')}</div>`);
     h+=sec('Durasi','Dihitung sejak siswa memasukkan NISN. Kosongkan atau isi 0 bila tanpa batas waktu. Berlaku untuk siswa yang mulai sesudahnya.',
-      `<div class="row" style="flex-wrap:wrap;align-items:center"><input id="spk-dur" class="in" style="max-width:180px" type="number" min="0" max="600" inputmode="numeric" placeholder="Tanpa batas" value="${x.fd||''}" aria-label="Durasi (menit)"><span class="mu">menit</span>${btn('Simpan',`spkSetDur('${id}')`,'pri')}</div>`);
+      `<div class="spk-r"><input id="spk-dur" class="in" style="max-width:180px" type="number" min="0" max="600" inputmode="numeric" placeholder="Tanpa batas" value="${x.fd||''}" aria-label="Durasi (menit)"><span class="mu">menit</span>${btn('Simpan',`spkSetDur('${id}')`,'pri rt')}</div>`);
     h+=sec('Pembatasan otomatis','Berapa kali siswa boleh keluar dari halaman ujian (pindah tab atau aplikasi). Bila terlampaui, jawaban terkirim otomatis. Kosongkan atau isi 0 bila tanpa pembatasan.',
-      `<div class="row" style="flex-wrap:wrap;align-items:center"><input id="spk-bk" class="in" style="max-width:180px" type="number" min="0" max="50" inputmode="numeric" placeholder="Tanpa pembatasan" value="${x.fb||''}" aria-label="Maksimal keluar halaman"><span class="mu">kali</span>${btn('Simpan',`spkSetBk('${id}')`,'pri')}</div>`);
+      `<div class="spk-r"><input id="spk-bk" class="in" style="max-width:180px" type="number" min="0" max="50" inputmode="numeric" placeholder="Tanpa pembatasan" value="${x.fb||''}" aria-label="Maksimal keluar halaman"><span class="mu">kali</span>${btn('Simpan',`spkSetBk('${id}')`,'pri rt')}</div>`);
   }else{
     const jl=(SJL&&SJL.length?SJL.map(j=>j.n):['Ulangan Harian','Kuis','PTS','UTS','PAS','UAS','PAT','Lainnya']);
     h+=sec('Buat ujian','Ujian dikerjakan siswa langsung di EduTrack tanpa login. Siswa wajib memasukkan NISN yang terdaftar pada kelas paket ini. Jenis soal, semester aktif, mapel, dan kelas akan menjadi bagian tautan ujian.',
       `<label for="spk-jn">Jenis soal</label><select id="spk-jn" class="in" style="max-width:280px">${jl.map(j=>`<option>${esc(j)}</option>`).join('')}</select>`+
       `<label for="spk-dur" class="mt">Durasi pengerjaan (menit)</label><input id="spk-dur" class="in" style="max-width:180px" type="number" min="0" max="600" inputmode="numeric" placeholder="Tanpa batas waktu">`+
       `<p class="mu mt">Bila durasi diisi, jawaban terkirim otomatis saat waktu habis. Bila siswa menutup atau me-refresh halaman, jawabannya hilang dan ia mengulang dari awal. Jawaban dari kelas lain tidak diterima.</p>`+
-      `<div class="row">${btn('Buat Ujian',`spkSetBuat('${id}')`,'pri')}</div>`);
+      `<div class="spk-r e">${btn('Buat Ujian',`spkSetBuat('${id}')`,'pri')}</div>`);
   }
-  h+=sec('Soal',x.n+' soal'+(x.fu?'. Soal hanya bisa diedit saat ujian ditutup dan belum ada jawaban siswa.':''),`<div class="row">${btn('Edit soal',`spkOpen('${id}')`)}</div>`);
-  if(del)h+=sec('Hapus paket soal','Paket beserta ujiannya dihapus. Berkas Word aslinya tidak terpengaruh.',`<div class="row">${btn('Hapus paket soal',`spkDel('${id}')`,'dg')}</div>`);
+  h+=sec('Soal',x.n+' soal'+(x.fu?'. Soal hanya bisa diedit saat ujian ditutup dan belum ada jawaban siswa.':''),`<div class="spk-r e">${btn('Edit soal',`spkOpen('${id}')`)}</div>`);
+  if(del)h+=sec('Hapus paket soal','Paket beserta ujiannya dihapus. Berkas Word aslinya tidak terpengaruh.',`<div class="spk-r e">${btn('Hapus paket soal',`spkDel('${id}')`,'dg')}</div>`);
   return h;
 }
 function spkSetBuat(id){
@@ -4826,11 +4827,17 @@ function spkOpen(id){
 function simPageBack(){
   confirmM('Tutup editor soal','Perubahan yang belum disimpan akan hilang. Lanjutkan?',()=>{SIM=null;S.up='';render();});
 }
+function simUj(){const x=SIM&&SIM.paketId?(SPKL||[]).find(t=>t.id===SIM.paketId):null;return x&&x.fu&&x.fs!=='TUTUP'?x:null;}
+function simTutupUj(){
+  const x=simUj();if(!x)return;
+  confirmM('Tutup ujian','Ujian tidak lagi menerima siswa baru maupun jawaban baru; siswa yang sedang mengerjakan tidak dapat mengirim. Jawaban yang sudah masuk tetap aman. Perubahan soal yang belum disimpan di halaman ini tidak hilang. Lanjutkan?',
+    ()=>rpc('soalFormStatus',{paketId:x.id,buka:false}).then(()=>{x.fs='TUTUP';toast('Ujian ditutup. Soal sekarang bisa disimpan.','ok');SPKK='';spkLoad();if(SIM&&SIM.page)render(true);}).catch(e=>toast(e.message,'er')));
+}
 function simPageHTML(){
   const m=SIM.meta||{};
   const sub=[m.mapel,m.kelas?'Kelas '+m.kelas:''].filter(Boolean).map(esc).join(' · ');
-  return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Edit soal: ${esc(SIM.nm)}</h2><div class="mu">${sub}</div></div><div class="row"><button type="button" class="btn ghost" onclick="simPageBack()">← Kembali</button><button type="button" class="btn ghost" onclick="simJson()">Unduh JSON</button><button type="button" class="btn pri" onclick="simSave()">Simpan perubahan</button></div></div>`+
-    `<div class="card"><p class="mu" style="margin-top:0">Periksa tipe soal, opsi, gambar, dan kunci jawaban, lalu klik Simpan perubahan. Pakai ikon klip atau tombol gambar untuk menambah atau mengganti gambar.</p>`+
+  return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Edit soal: ${esc(SIM.nm)}</h2><div class="mu">${sub}</div></div><div class="row"><button type="button" class="btn ghost" onclick="simPageBack()">← Kembali</button>${simUj()?'<button type="button" class="btn dg" onclick="simTutupUj()">Tutup Ujian</button>':''}<button type="button" class="btn ghost" onclick="simJson()">Unduh JSON</button><button type="button" class="btn pri" onclick="simSave()">Simpan perubahan</button></div></div>`+
+    `<div class="card">${simUj()?'<p style="margin-top:0;color:var(--er)">Ujian masih dibuka, sehingga soal belum bisa disimpan. Klik Tutup Ujian di kanan atas, lalu simpan perubahan.</p>':''}<p class="mu" style="margin-top:0">Periksa tipe soal, opsi, gambar, dan kunci jawaban, lalu klik Simpan perubahan. Pakai ikon klip atau tombol gambar untuk menambah atau mengganti gambar.</p>`+
     `<label for="sim-nm">Nama paket soal *</label><input id="sim-nm" class="in" dir="auto" maxlength="150" value="${esc(SIM.nama||'')}" oninput="SIM.nama=this.value" style="margin-bottom:10px"><div id="sim-kg" style="margin-bottom:10px">${simKgHTML()}</div><div id="sim-sum"></div></div>`+
     `<div id="sim-list" style="margin-top:12px">${SIM.soal.map((q,i)=>simCard(i)).join('')}</div>`+
     `<div class="row" style="margin-top:8px"><button type="button" class="btn ghost" onclick="simAddQ()">+ Tambah soal</button><button type="button" class="btn pri" onclick="simSave()">Simpan perubahan</button></div>`;
