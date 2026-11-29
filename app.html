@@ -2469,7 +2469,7 @@ const paGuruFilterHTML=()=>S.user.r==='GURU'?'':`<select class="in" style="width
 function vPerangkat(){
   ampLoad();jenisLoad();
   if(!S.pm||!S.pk){
-    return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Perangkat ajar</h2></div><div class="row">${ampuKelasSel('perangkat')}${ampuGuruSel('perangkat')}${isPAAdm()?`<button class="btn ghost" onclick="rkPick('pa')">Pilih &amp; unduh sebagian</button><button class="btn ghost" onclick="rkZip('pa')">Unduh seluruh perangkat ajar (ZIP)</button>`:''}</div></div>`+
+    return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Perangkat ajar</h2></div><div class="row">${ampuKelasSel('perangkat')}${ampuGuruSel('perangkat')}${isPAAdm()?`<button class="btn ghost" onclick="rkPick('pa')">Pilih &amp; unduh</button>`:''}</div></div>`+
       ampuCards('perangkat');
   }
   if(PAL===null&&!PALB)paLoad();
@@ -2680,7 +2680,7 @@ function vSoal(){
   const guru=S.user.r==='GURU';
   if(!S.sm||!S.sk){
     sqsLoad();
-    return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Bank soal</h2></div><div class="row">${ampuKelasSel('soal')}${ampuGuruSel('soal')}${isPAAdm()?`<button class="btn ghost" onclick="rkPick('so')">Pilih &amp; unduh sebagian</button><button class="btn ghost" onclick="rkZip('so')">Unduh seluruh soal (ZIP)</button>`:''}</div></div>`+ampuCards('soal');
+    return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Bank soal</h2></div><div class="row">${ampuKelasSel('soal')}${ampuGuruSel('soal')}${isPAAdm()?`<button class="btn ghost" onclick="rkPick('so')">Pilih &amp; unduh</button>`:''}</div></div>`+ampuCards('soal');
   }
   const ctx=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Bank soal: ${esc(S.sm)} · Kelas ${esc(S.sk)}</h2></div><div class="row">${ampuSwSel('soal')}${ampuGuruSel('soal')}<button class="btn ghost" onclick="ampuBack('soal')">← Mapel & kelas lain</button></div></div>`;
   return ctx+vSoalUnggah();
@@ -4588,12 +4588,13 @@ function suImpLoad(){
 /* Setelah "Impor ke ujian": paket tersimpan lalu berpindah ke tab Ujian Online (ujian dibuat manual lewat tombol Buat Ujian) */
 function simLanjut(info,nama,upl,tot){
   const n=info.n||0;
-  toast('Paket soal tersimpan ('+n+' soal). Klik Buat Ujian untuk membuka ujian. Periksa soal & kunci lewat Edit ujian.'+(tot!==100?' Total skor '+tot+' (belum 100), atur skor di Edit ujian.':''),tot!==100?'er':'ok');
-  const pergi=()=>{closeM();go('ujian');};
+  toast('Paket soal tersimpan ('+n+' soal). Buka tab Ujian Online untuk membuat ujian dan memeriksa soal & kunci lewat Edit ujian.'+(tot!==100?' Total skor '+tot+' (belum 100), atur skor di Edit ujian.':''),tot!==100?'er':'ok');
+  const pergi=()=>{closeM();suRefreshList();};
   rpc('soalPaketList',{m:'',k:''}).then(r=>{
     const L=(r.info&&r.info.pk)||[];
     let x=info.id?L.find(t=>t.id===info.id):null;
     if(!x)x=L.filter(t=>t.nm===nama).sort((a,b)=>String(b.u).localeCompare(String(a.u)))[0];
+    SPKL=L;SPKK='all';
     if(x&&upl)impSet(upl,x.id);
     pergi();
   }).catch(pergi);
