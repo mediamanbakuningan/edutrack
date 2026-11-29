@@ -4975,7 +4975,7 @@ function ruCaption(j,items,part,total,tgl){
   const body=items.map(x=>{
     const ttl=x.mt||x.mp||'Ujian';
     const info=[x.kl,x.fd?x.fd+' menit':''].filter(Boolean);
-    return x.no+'. *'+ttl+'*'+(info.length?' | '+info.join(' | '):'')+'\n'+x.url;
+    return '*'+ttl+'*'+(info.length?' | '+info.join(' | '):'')+'\n'+x.url;
   }).join('\n\n');
   const tutup=sis?'Catatan:\n- Buka link dengan koneksi internet yang stabil.\n- Isi identitas dengan benar dan kerjakan dengan jujur.\n- Jangan membagikan link ini di luar grup.':'Catatan:\n- Link ini khusus untuk memantau jalannya ujian.\n- Mohon tidak dibagikan kepada siswa.';
   return jud+hal+'\n\n'+buka+'\nHari/Tanggal: '+ruTgl(tgl)+'\n\n'+body+(part===total?'\n\n'+tutup+'\n\nJazakumullah khairan.':'');
