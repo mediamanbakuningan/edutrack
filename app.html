@@ -4872,6 +4872,15 @@ function spkHTML(){
   if(SPKK!=='all'&&!SPKB){SPKL=null;setTimeout(spkLoad,0);}
   return`<div id="spk-l">${spkListHTML()}</div>`;
 }
+const UJ_JD_DEF='PENILAIAN AKHIR SEMESTER (PAS)';
+/* Semester otomatis: dari Semester aktif di Pengaturan (mis. "2026/2027 Ganjil"); bila tidak terbaca, dari tanggal hari ini */
+function ujSemDef(){
+  const t=String(NS||''),th=t.match(/(\d{4})\s*\/\s*(\d{4})/),sm=t.match(/ganjil|genap/i);
+  const d=new Date(),y=d.getFullYear(),m=d.getMonth()+1;
+  const gj=sm?sm[0].toLowerCase()==='ganjil':m>=7;
+  const a=th?+th[1]:(m>=7?y:y-1);
+  return 'SEMESTER '+(gj?'GANJIL':'GENAP')+' '+a+'/'+(th?+th[2]:a+1);
+}
 function spkOpen(id){
   if(!(S.user.r==='GURU'||isPAAdm()))return;
   if(SJL===null){rpc('soJenisList').then(r=>{SJL=(r.info&&r.info.js)||[];spkOpen(id);}).catch(()=>{SJL=[];spkOpen(id);});return;}
@@ -4879,9 +4888,10 @@ function spkOpen(id){
   return rpc('soalPaketGet',{id:id}).then(r=>{
     const x=r.info||{};
     const jl=(SJL&&SJL.length?SJL.map(j=>j.n):['Ulangan Harian','Kuis','PTS','UTS','PAS','UAS','PAT','Lainnya']);
-    const ed={jd:x.jd||x0.jd||'',sm:x.sm||x0.sm||'',mt:x.mt||x0.mt||'',kl:klSel(x.kl),dur:x0.fd?String(x0.fd):'',bk:x0.fb?String(x0.fb):'',jn:jl[0]};
+    const jd0=x.jd||x0.jd||'',sm0=x.sm||x0.sm||'';
+    const ed={jd:jd0||UJ_JD_DEF,sm:sm0||ujSemDef(),mt:x.mt||x0.mt||'',kl:klSel(x.kl),dur:x0.fd?String(x0.fd):'',bk:x0.fb?String(x0.fb):'',jn:jl[0]};
     SIM={pid:'',fid:'',uploadId:'',paketId:x.id,nama:x.nm,nm:x.nm,meta:{mapel:x.mp,kelas:x.kl},kop:x.kop||'',kopImg:false,kopGbr:null,kopAda:!!x.ki,kopGbrDel:false,soal:(x.soal||[]).map(simNorm),page:true,ed:ed};
-    SIM.orig=ujEdOrig(ed);SIM.snap=ujEdSnap();
+    SIM.orig=ujEdOrig(Object.assign({},ed,{jd:jd0,sm:sm0}));SIM.snap=ujEdSnap();
     S.sid=id;S.up='edit';render();simSum();try{window.scrollTo(0,0);}catch(e){}
   }).catch(e=>toast(e.message,'er'));
 }
@@ -4970,7 +4980,7 @@ function simPageHTML(){
   const jl=(SJL&&SJL.length?SJL.map(j=>j.n):['Ulangan Harian','Kuis','PTS','UTS','PAS','UAS','PAT','Lainnya']);
   const ban=simUj()?'<p style="margin-top:0;color:var(--er)">Ujian masih dibuka, sehingga soal belum bisa disimpan. Klik Tutup Ujian di kanan atas, lalu simpan perubahan. Identitas ujian (materi, peserta, waktu, batas keluar) tetap bisa disimpan saat ujian dibuka.</p>':'';
   idn+=`<label for="sim-nm">Nama paket soal *</label><input id="sim-nm" class="in" dir="auto" maxlength="150" value="${esc(SIM.nama||'')}" oninput="SIM.nama=this.value" style="margin-bottom:10px"><div id="sim-kg" style="margin-bottom:10px">${simKgHTML()}</div>`+
-    `<label for="ed-jd">Judul ujian, baris 1 (jenis ujian)</label><input id="ed-jd" class="in" dir="auto" maxlength="100" style="text-transform:uppercase;font-weight:700" value="${esc(ed.jd)}" placeholder="Contoh: PENILAIAN AKHIR SEMESTER">`+
+    `<label for="ed-jd">Judul ujian, baris 1 (jenis ujian)</label><input id="ed-jd" class="in" dir="auto" maxlength="100" style="text-transform:uppercase;font-weight:700" value="${esc(ed.jd)}" placeholder="PENILAIAN AKHIR SEMESTER (PAS)">`+
     `<label for="ed-sm" class="mt">Judul ujian, baris 2 (semester)</label><input id="ed-sm" class="in" dir="auto" maxlength="100" style="text-transform:uppercase;font-weight:700" value="${esc(ed.sm)}" placeholder="Contoh: SEMESTER GANJIL 2026/2027"><div class="mc-sub" style="margin-bottom:10px">Tampil tebal huruf kapital di halaman awal ujian siswa, di bawah kop dan di atas materi. Kosongkan bila tidak perlu.</div>`+
     `<label for="ed-mt">Materi ujian</label><input id="ed-mt" class="in" dir="auto" maxlength="100" value="${esc(ed.mt)}" placeholder="${m.mapel?'Contoh: Shorof (kosong = '+esc(m.mapel)+')':'Contoh: Shorof'}"><div class="mc-sub" style="margin-bottom:10px">Tampil di halaman awal ujian siswa, tepat di bawah judul. Boleh berbeda dari nama mapel${m.mapel?' ('+esc(m.mapel)+')':''}.</div>`+
     `<label>Peserta ujian (kelas)</label><div id="spk-kl" class="in" style="display:flex;flex-wrap:wrap;gap:8px 16px;height:auto;max-height:180px;overflow:auto">${klBoxes('spk',ks,ed.kl)}</div><div class="mc-sub" style="margin-bottom:10px">Satu paket soal bisa dipakai beberapa kelas. Nilai dipisah per kelas di Hasil &amp; Nilai.</div>`+
