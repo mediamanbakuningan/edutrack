@@ -233,6 +233,24 @@ ul{margin:4px 0 4px 18px}li{margin:2px 0}
 .spk-bar .row{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
 .spk-bar .dg{color:var(--er)}
 .spk-bar .btn:disabled{opacity:.45;cursor:not-allowed}
+/* ===== Menu Ujian Online: tab segmen, filter, bar pilih, kartu ===== */
+.ujtabs{display:flex;gap:4px;padding:4px;margin:0 0 14px;background:color-mix(in srgb,var(--mu) 10%,transparent);border-radius:14px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ujtabs::-webkit-scrollbar{display:none}
+.ujtab{flex:1 0 auto;appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--mu);font:inherit;font-size:.88rem;font-weight:600;padding:9px 14px;border-radius:10px;cursor:pointer;white-space:nowrap;text-align:center;transition:background .15s,color .15s}
+.ujtab:hover{color:var(--tx)}
+.ujtab.on{background:var(--card);color:var(--pr);box-shadow:0 1px 3px rgba(15,23,42,.14)}
+.ujtab:focus-visible{outline:2px solid var(--pr);outline-offset:1px}
+.bt>.ujflt{flex:1 1 100%;min-width:0}
+.row.ujflt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.row.ujflt:empty{display:none}
+.ujflt .in{width:100%!important;max-width:none!important;min-width:0}
+.spk-bar.off{border:0;background:none;padding:0;margin:0 0 10px;justify-content:flex-end}
+.spk-bar.on{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:12px 14px}
+.spk-bar .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.spk-bar.on .row{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px}
+.spk-bar.on .row .btn{width:100%;white-space:nowrap}
+.spk-a{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+@media(max-width:520px){.ujtab{padding:9px 12px;font-size:.84rem}}
 .spk-k{display:flex;align-items:flex-start;gap:10px;min-width:0}
 .spk-k input{margin-top:3px;width:18px;height:18px;flex:0 0 auto;cursor:pointer}
 .spk-c.sel{border-color:var(--pri,#2563eb);box-shadow:0 0 0 1px var(--pri,#2563eb) inset}
@@ -4927,14 +4945,14 @@ function vUjian(){
   S.up='';
   const head=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Ujian Online</h2></div>`;
   if(S.ujt==='set')return tabs+head+`</div>`+ujSetHTML();
-  if(S.ujt==='ruang')return tabs+head+`<div class="row">${spkFilterHTML()}</div></div>`+ujRuangHTML();
-  if(S.ujt==='hasil')return tabs+head+`<div class="row">${spkFilterHTML()}</div></div>`+ujHasilListHTML();
-  return tabs+head+`<div class="row">${spkFilterHTML()}</div></div>`+spkHTML();
+  if(S.ujt==='ruang')return tabs+head+`<div class="row ujflt">${spkFilterHTML()}</div></div>`+ujRuangHTML();
+  if(S.ujt==='hasil')return tabs+head+`<div class="row ujflt">${spkFilterHTML()}</div></div>`+ujHasilListHTML();
+  return tabs+head+`<div class="row ujflt">${spkFilterHTML()}</div></div>`+spkHTML();
 }
 /* Tiga tab: Ujian Online - Hasil & Nilai - Pengaturan */
 function ujTabsHTML(){
-  const t=S.ujt||'',b=(k,l)=>`<button class="btn ${t===k?'pri':'ghost'}" onclick="ujTab('${k}')">${l}</button>`;
-  return`<div class="dnav" style="margin:0 0 12px">${b('','Ujian Online')}${b('ruang','Ruang Ujian')}${b('hasil','Hasil &amp; Nilai')}${b('set','Pengaturan')}</div>`;
+  const t=S.ujt||'',b=(k,l)=>`<button type="button" class="ujtab${t===k?' on':''}" onclick="ujTab('${k}')"${t===k?' aria-current="page"':''}>${l}</button>`;
+  return`<div class="ujtabs">${b('','Ujian Online')}${b('ruang','Ruang Ujian')}${b('hasil','Hasil &amp; Nilai')}${b('set','Pengaturan')}</div>`;
 }
 function ujTab(k){S.ujt=k;HSL=null;S.up='';render(true);}
 function ruCopy(id){
@@ -5104,8 +5122,8 @@ function spkBarHTML(){
   const L=spkVisible(),k=spkSelIds().length,off=k?'':' disabled';
   const b=(t,a,c)=>`<button type="button" class="btn ${c||'ghost'} sm"${off} onclick="spkMassal('${a}')">${t}</button>`;
   const hapus=spkCan();
-  if(!SPKM)return`<div class="spk-bar"><button type="button" class="btn ghost sm" onclick="spkMode(true)">Pilih ujian</button></div>`;
-  return`<div class="spk-bar"><label><input type="checkbox" ${k&&k===L.length?'checked':''} onchange="spkPickAll(this.checked)"> Pilih semua (${L.length})</label><span class="mu">${k?k+' ujian dipilih':'Centang ujian untuk mengunduh tautan, membuka, menutup, atau menghapus sekaligus'}</span><div class="row">${b('Unduh tautan','link','ghost pri')}${b('Buka ujian','buka')}${b('Tutup ujian','tutup')}${hapus?b('Hapus ujian','hapus','ghost dg'):''}<button type="button" class="btn ghost sm" onclick="spkMode(false)">Batal</button></div></div>`;
+  if(!SPKM)return`<div class="spk-bar off"><button type="button" class="btn ghost sm" onclick="spkMode(true)">Pilih ujian</button></div>`;
+  return`<div class="spk-bar on"><div class="top"><label><input type="checkbox" ${k&&k===L.length?'checked':''} onchange="spkPickAll(this.checked)"> Pilih semua (${L.length})</label>${k?`<span class="mu">${k} dipilih</span>`:''}</div><div class="row">${b('Unduh tautan','link','ghost pri')}${b('Buka ujian','buka')}${b('Tutup ujian','tutup')}${hapus?b('Hapus ujian','hapus','ghost dg'):''}<button type="button" class="btn ghost sm" onclick="spkMode(false)">Batal</button></div></div>`;
 }
 function spkBarDraw(){const e=$('spk-bar');if(e)e.innerHTML=spkBarHTML();}
 function spkPick(id,on,el){
