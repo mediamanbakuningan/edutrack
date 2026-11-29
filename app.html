@@ -218,6 +218,14 @@ ul{margin:4px 0 4px 18px}li{margin:2px 0}
 @media(min-width:1180px){.spk-c{flex-direction:row;align-items:center;gap:20px;padding:14px 18px}.spk-i{flex:1 1 0}.spk-a{flex:0 0 auto;margin-top:0;padding-top:0;justify-content:flex-end}}
 .spk-a .w{grid-column:1/-1}
 .spk-a .dg{color:var(--er)}
+.spk-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;padding:10px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+.spk-bar label{display:flex;align-items:center;gap:8px;font-size:.85rem;cursor:pointer;margin:0}
+.spk-bar .row{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
+.spk-bar .dg{color:var(--er)}
+.spk-bar .btn:disabled{opacity:.45;cursor:not-allowed}
+.spk-k{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.spk-k input{margin-top:3px;width:18px;height:18px;flex:0 0 auto;cursor:pointer}
+.spk-c.sel{border-color:var(--pri,#2563eb);box-shadow:0 0 0 1px var(--pri,#2563eb) inset}
 .spk-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.spk-r.e{justify-content:flex-end}.spk-r .rt{margin-left:auto}
 .spk-set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}
 .spk-set:last-child{border-bottom:0}
@@ -1694,9 +1702,9 @@ function gsCall(action,token,p){
   return fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:action,token:token||null,p:p||{}})})
     .then(res=>{if(!res.ok)throw new Error('Koneksi gagal ('+res.status+')');lpBump(70);return res.json();}).then(d=>{lpBump(90);return d;});
 }
-const SVW={};"soalPaketSave soalPaketDel soalUjianBuat soalUjianAtur soalUjianBatas soalFormStatus soalFormNilai saveLaporan kirimUsulan paJenisSave paJenisDel savePA delPA soJenisSave soJenisDel soUSave soUDel absMapelSave absEkskulSave absEkskulSaveMaster absEkskulAnggota absEkskulDel tahSave tahMateriSave tahMateriDel izinAjukan izinBatal izinVerif izinSetujui bkSesiSave bkSesiDel bkPerjanjianSave bkPerjanjianDel sarItemSave sarItemDel sarAduan sarAduanBatal sarAduanProses sarAduanSelesai sarPinjam sarPinjamBatal sarPinjamAksi sarPinjamSerah sarPinjamKembali kesJenisSave kesJenisDel kesLanggar kesLanggarBatal kesLanggarProses kesLanggarSelesai kesPrestSave kesPrestDel kesKegSave kesKegDel ubahAkun returnDraft setPeriode addPeriode deletePeriode toggleKunci saveJadwal saveAbsensi saveTugas toggleTugas saveKop delKop setKopUtama saveCfg saveNt delNt saveUser resetUsername resetUsernameMassal resetSandiMassal resetSandi delUser importGuru saveTemplate delTemplate saveNilai setSemester saveJenisNilai saveMapel importMapel delMapel jadwalCfgSave jadwalMapelSave importSiswa saveSiswa delSiswa delKelas".split(' ').forEach(x=>{SVW[x]=1;});
+const SVW={};"soalPaketSave soalPaketKelas soalPaketDel soalPaketMassal soalUjianBuat soalUjianAtur soalUjianBatas soalFormStatus soalFormNilai saveLaporan kirimUsulan paJenisSave paJenisDel savePA delPA soJenisSave soJenisDel soUSave soUDel soUGabung absMapelSave absEkskulSave absEkskulSaveMaster absEkskulAnggota absEkskulDel tahSave tahMateriSave tahMateriDel izinAjukan izinBatal izinVerif izinSetujui bkSesiSave bkSesiDel bkPerjanjianSave bkPerjanjianDel sarItemSave sarItemDel sarAduan sarAduanBatal sarAduanProses sarAduanSelesai sarPinjam sarPinjamBatal sarPinjamAksi sarPinjamSerah sarPinjamKembali kesJenisSave kesJenisDel kesLanggar kesLanggarBatal kesLanggarProses kesLanggarSelesai kesPrestSave kesPrestDel kesKegSave kesKegDel ubahAkun returnDraft setPeriode addPeriode deletePeriode toggleKunci saveJadwal saveAbsensi saveTugas toggleTugas saveKop delKop setKopUtama saveCfg saveNt delNt saveUser resetUsername resetUsernameMassal resetSandiMassal resetSandi delUser importGuru saveTemplate delTemplate saveNilai setSemester saveJenisNilai saveMapel importMapel delMapel jadwalCfgSave jadwalMapelSave importSiswa saveSiswa delSiswa delKelas".split(' ').forEach(x=>{SVW[x]=1;});
 const SVP={v:0,t:0,n:0,h:0};
-const svLabel=a=>a==='soalUjianBuat'?'Membuat ujian\u2026':a==='soalUjianAtur'?'Menyimpan durasi\u2026':a==='soalUjianBatas'?'Menyimpan pembatasan\u2026':a==='soalFormNilai'?'Menyimpan nilai ke menu Nilai\u2026':a==='soalFormStatus'?'Mengubah status Form\u2026':a==='pindahRole'?'Beralih ke '+(ROLE_L[S.ar]||'role lain')+'\u2026':/^del|Del$|^deletePeriode$/.test(a)?'Menghapus data\u2026':/^import/.test(a)?'Mengimpor data\u2026':'Menyimpan data\u2026';
+const svLabel=a=>a==='soalUjianBuat'?'Membuat ujian\u2026':a==='soalUjianAtur'?'Menyimpan durasi\u2026':a==='soalUjianBatas'?'Menyimpan pembatasan\u2026':a==='soalFormNilai'?'Menyimpan nilai ke menu Nilai\u2026':a==='soalFormStatus'?'Mengubah status Form\u2026':a==='soalPaketMassal'?'Memproses paket soal\u2026':a==='pindahRole'?'Beralih ke '+(ROLE_L[S.ar]||'role lain')+'\u2026':/^del|Del$|^deletePeriode$/.test(a)?'Menghapus data\u2026':/^import/.test(a)?'Mengimpor data\u2026':'Menyimpan data\u2026';
 function svEl(){
   let e=document.getElementById('svp');
   if(!e){
@@ -1810,7 +1818,7 @@ function needP(fn,args){
   pickKop(k=>{KOPUSE=k;try{fn.apply(null,args||[]);}finally{KOPUSE=null;}},pdfLabel(fn,args));
   return true;
 }
-const PDFLBL={exp:'Unduh rekap laporan',expAbsen:'Unduh rekap absen guru',absKelasPdf:'Unduh absensi kelas',absRankPdf:'Unduh ranking antar kelas',absRankSiswaPdf:'Unduh ranking antar siswa',agrPdf:'Unduh ranking antar guru',absMapelPdf:'Unduh rekap absensi mapel',absEkskulPdf:'Unduh rekap absensi ekskul',thPdf:'Unduh rekap tahfidz',nilaiPdf:'Unduh daftar nilai',jdPdf:'Unduh jadwal kelas ini',jdAllPdf:'Unduh jadwal semua kelas',unduhKred:'Unduh lembar username & sandi',swPdf:'Unduh daftar siswa',spPdf:'Unduh surat perjanjian'};
+const PDFLBL={spkLinkPdf:'Unduh tautan ujian',exp:'Unduh rekap laporan',expAbsen:'Unduh rekap absen guru',absKelasPdf:'Unduh absensi kelas',absRankPdf:'Unduh ranking antar kelas',absRankSiswaPdf:'Unduh ranking antar siswa',agrPdf:'Unduh ranking antar guru',absMapelPdf:'Unduh rekap absensi mapel',absEkskulPdf:'Unduh rekap absensi ekskul',thPdf:'Unduh rekap tahfidz',nilaiPdf:'Unduh daftar nilai',jdPdf:'Unduh jadwal kelas ini',jdAllPdf:'Unduh jadwal semua kelas',unduhKred:'Unduh lembar username & sandi',swPdf:'Unduh daftar siswa',spPdf:'Unduh surat perjanjian'};
 const pdfLabel=(fn,args)=>fn&&fn.name==='rkPdf'?((args&&args[0])==='pa'?'Unduh rekap perangkat ajar':'Unduh rekap soal'):(fn&&PDFLBL[fn.name])||'Unduh dokumen';
 function pickKop(cb,lbl){
   let sel='';try{sel=localStorage.getItem('er-kop')||'';}catch(_){}
@@ -1888,7 +1896,7 @@ function savePdf(o){
   doc.autoTable({startY:ty,head:[o.head],body:o.body,theme:'grid',margin:{left:10,right:10,bottom:14},
     styles:{font:'times',fontSize:o.fs||9,cellPadding:o.cp==null?2:o.cp,overflow:'linebreak',valign:'top',lineColor:[150,150,150],lineWidth:.2,textColor:[0,0,0]},
     headStyles:{font:'times',fontStyle:'bold',fillColor:[230,230,230],textColor:[0,0,0],fontSize:o.fs||9,halign:'center',valign:'middle'},columnStyles:cs,
-    didParseCell:d=>{if(d.section==='head')d.cell.styles.halign='center';if(d.section==='body'&&o.cellFx)o.cellFx(d);}});
+    didParseCell:d=>{if(d.section==='head')d.cell.styles.halign='center';if(d.section==='body'&&o.cellFx)o.cellFx(d);},didDrawCell:d=>{if(d.section==='body'&&o.drawFx)o.drawFx(d,doc);}});
   if(o.after)o.after(doc,doc.lastAutoTable?doc.lastAutoTable.finalY:ty,W,H);
   doc.save(o.name);
 }
@@ -2680,23 +2688,23 @@ function vSoalUnggah(){
   const guru=S.user.r==='GURU',adm=isPAAdm();
   const tools=`<div class="row" style="flex-wrap:wrap"><input class="in" style="max-width:190px" placeholder="Cari judul/keterangan…" aria-label="Cari unggahan soal" value="${esc(S.suq||'')}" oninput="S.suq=this.value;suRefreshList()">`+
     `<select class="in" style="width:auto" aria-label="Filter jenis soal" onchange="S.suj=this.value;suRefreshList()"><option value="">Semua jenis</option>${(SJL||[]).map(j=>`<option value="${esc(j.n)}" ${S.suj===j.n?'selected':''}>${esc(j.n)}</option>`).join('')}</select>`+
-    `${guru?`<button class="btn pri" onclick="suM()">+ Unggah soal</button>`:''}${adm?`<button class="btn ghost" onclick="sjM()">Kelola jenis soal</button>`:''}</div>`;
+    `${(guru||S.user.r==='KURIKULUM')?`<button class="btn pri" onclick="suM()">+ Unggah soal</button>`:''}${(guru||adm)?`<button class="btn ghost" onclick="suGabung()">Gabungkan unggahan kembar</button>`:''}${adm?`<button class="btn ghost" onclick="sjM()">Kelola jenis soal</button>`:''}</div>`;
   return tools+`<div id="su-list" style="margin-top:12px">${suListHTML()}</div>`;
 }
 function suListHTML(){
   if(SPKL===null&&!SPKB)setTimeout(suImpLoad,0);
   const q=String(S.suq||'').trim().toLowerCase();
   const list=(SUL||[]).filter(x=>(!S.suj||(x.jn||'')===S.suj)&&(!S.sg||x.g===S.sg)&&(!q||((x.t||'')+' '+(x.k||'')).toLowerCase().indexOf(q)>=0));
-  if(!list.length)return`<div class="card mu">${(q||S.suj)?'Tidak ada unggahan soal yang cocok dengan filter.':(S.user.r==='GURU'?'Belum ada unggahan soal untuk '+esc(S.sm)+' kelas '+esc(S.sk)+'. Klik "+ Unggah soal" untuk menambahkan berkas soal pertama (PDF/Word/Excel/PPT/gambar).':'Belum ada unggahan soal dari guru mana pun di mapel & kelas ini.')}</div>`;
+  if(!list.length)return`<div class="card mu">${(q||S.suj)?'Tidak ada unggahan soal yang cocok dengan filter.':((S.user.r==='GURU'||S.user.r==='KURIKULUM')?'Belum ada unggahan soal untuk '+esc(S.sm)+' kelas '+esc(S.sk)+'. Klik "+ Unggah soal" untuk menambahkan berkas soal pertama (PDF/Word/Excel/PPT/gambar).':'Belum ada unggahan soal dari guru mana pun di mapel & kelas ini.')}</div>`;
   return`<div class="mcl">${list.map(suCard).join('')}</div>`;
 }
 const suRefreshList=()=>{const e=$('su-list');if(e)e.innerHTML=suListHTML();};
 function suCard(x){
-  const own=S.user.r==='GURU'&&x.g===S.user.id,del=S.user.r==='ADMIN'||own;
+  const own=S.user.r==='GURU'&&x.g===S.user.id,kur=S.user.r==='KURIKULUM',del=S.user.r==='ADMIN'||kur||own;
   const files=(x.f||[]).map(f=>`<div class="att-i">${ico('clip')}<span class="att-n" title="${esc(f.n)}">${esc(f.n)}</span><span class="mu nw">${fmtSize(f.s)}</span><button type="button" class="btn ghost sm" onclick="suDl('${esc(x.id)}','${esc(f.id)}')">Unduh</button>${(own||isPAAdm())&&/\.docx$/i.test(f.n||'')?(suImported(x.id)?`<span class="badge b-ok" title="Sudah diimpor ke Ujian Online">Sudah diimpor</span>`:`<button type="button" class="btn ghost sm" onclick="suImp('${esc(x.id)}','${esc(f.id)}')">Impor ke ujian</button>`):''}</div>`).join('');
   return`<div class="mcard"><div class="mc-h"><div><b>${esc(x.t)}</b>${x.jn?` <span class="badge b-ok">${esc(x.jn)}</span>`:''}${x.k?`<div class="mc-sub">${esc(x.k)}</div>`:''}<div class="mc-sub">${S.user.r!=='GURU'?'Pembuat: '+esc(screator(x.g))+' · ':''}${esc(x.mp||S.sm)} · Kelas ${esc(x.kl||S.sk)}</div></div></div>`+
     `<div style="margin-top:8px">${files||'<p class="mu">Tidak ada berkas.</p>'}</div>`+
-    `<div class="mc-f"><span class="mu">${timeShow(x.u)}</span><span class="acts">${own?ib('',`suM('${esc(x.id)}')`,'edit','Ubah unggahan soal'):''}${del?ib('del',`suDel('${esc(x.id)}')`,'trash','Hapus unggahan soal'):''}</span></div></div>`;
+    `<div class="mc-f"><span class="mu">${timeShow(x.u)}</span><span class="acts">${own||kur?ib('',`suM('${esc(x.id)}')`,'edit','Ubah unggahan soal'):''}${del?ib('del',`suDel('${esc(x.id)}')`,'trash','Hapus unggahan soal'):''}</span></div></div>`;
 }
 function suM(id){
   if(!SJL||!SJL.length){sjLoad();return toast(SJL&&!SJL.length?'Daftar jenis soal masih kosong. Minta Admin mengisinya lewat tombol "Kelola jenis soal".':'Memuat jenis soal…');}
@@ -2705,8 +2713,9 @@ function suM(id){
   SUD=id||'';
   SUF=[];SU_KEEP=ex?(ex.f||[]).map(f=>f.id):[];
   const amp=suFormAmpu(ex);
+  const gsel=S.user.r==='KURIKULUM'?(ex?`<p class="mu" style="margin-top:0">Guru pemilik: <b>${esc(screator(ex.g))}</b></p>`:`<label for="su-g">Atas nama guru *</label><select id="su-g" class="in"><option value="">— Pilih guru —</option>${G.filter(x=>hasR(x,'GURU')).map(x=>`<option value="${esc(x.id)}" ${S.sg===x.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`):'';
   modal(id?'Ubah unggahan soal':'Unggah soal',
-    `<label for="su-jenis">Jenis soal *</label><select id="su-jenis" class="in">${SJL.map(j=>`<option value="${esc(j.n)}" ${(ex?ex.jn:(S.suj||''))===j.n?'selected':''}>${esc(j.n)}</option>`).join('')}</select>`+
+    gsel+`<label for="su-jenis">Jenis soal *</label><select id="su-jenis" class="in">${SJL.map(j=>`<option value="${esc(j.n)}" ${(ex?ex.jn:(S.suj||''))===j.n?'selected':''}>${esc(j.n)}</option>`).join('')}</select>`+
     `<label for="su-mp">Mata pelajaran *</label><select id="su-mp" class="in" onchange="suFormKelas()">${amp.mp}</select>`+
     `<label>Kelas * <span class="mu" style="font-weight:400">(boleh pilih lebih dari satu bila berkasnya sama)</span></label><div id="su-kl" class="in" style="display:flex;flex-wrap:wrap;gap:8px 16px;height:auto;max-height:180px;overflow:auto">${amp.kl}</div>`+
     `<label for="su-j">Judul *</label><input id="su-j" class="in" value="${esc(ex?ex.t:'')}" placeholder="Contoh: Soal PTS Ganjil Matematika Kelas 8">`+
@@ -2776,15 +2785,28 @@ const suKeepDel=id=>{SU_KEEP=SU_KEEP.filter(x=>x!==id);suRefresh();};
 function suSave(){
   const j=$('su-j').value.trim(),k=$('su-k').value.trim();
   const jenis=$('su-jenis')?$('su-jenis').value:'',mp=$('su-mp')?$('su-mp').value:'',kl=klRead('su');
+  const gid=$('su-g')?$('su-g').value:'';
+  if($('su-g')&&!gid)return toast('Pilih guru pemilik soal','er');
   if(!jenis)return toast('Pilih jenis soal','er');
   if(!mp||!kl.length)return toast('Pilih mata pelajaran dan minimal satu kelas','er');
   if(!j)return toast('Judul wajib diisi','er');
   if(SUF_BUSY||SUF.some(f=>f.st==='up'))return toast('Tunggu sebentar, berkas masih diunggah','er');
   if(SUF.some(f=>f.st==='err'))return toast('Ada berkas yang gagal diunggah. Hapus lalu pilih ulang berkasnya.','er');
   if(SU_KEEP.length+SUF.length>PA_MAXF)return toast('Maksimal '+PA_MAXF+' berkas per unggahan soal','er');
-  rpc('soUSave',{id:SUD||'',judul:j,ket:k,jenis:jenis,mapel:mp,kelas:kl,pend:SUF.map(f=>f.id).filter(Boolean),keep:SU_KEEP.slice()}).then(()=>{
+  rpc('soUSave',{id:SUD||'',guruId:gid,judul:j,ket:k,jenis:jenis,mapel:mp,kelas:kl,pend:SUF.map(f=>f.id).filter(Boolean),keep:SU_KEEP.slice()}).then(()=>{
     closeM();toast(SUD?'Unggahan soal diperbarui':'Soal tersimpan di bank soal','ok');
     SUF=[];SU_KEEP=[];SUD='';suLoad();
+  }).catch(e=>toast(e.message,'er'));
+}
+function suGabung(){
+  rpc('soUGabung',{dry:true}).then(r=>{
+    const i=r.info||{},gs=i.groups||[];
+    if(!gs.length)return toast('Tidak ditemukan unggahan kembar. Berkas yang sama (nama & ukuran) di beberapa kelas akan dideteksi di sini.','ok');
+    const tot=gs.reduce((a,g)=>a+g.n-1,0);
+    modal('Gabungkan unggahan kembar',
+      `<p class="mu" style="margin-top:0">Ditemukan <b>${gs.length}</b> kelompok berkas yang sama tetapi diunggah terpisah per kelas. Tiap kelompok digabung menjadi <b>satu unggahan</b> yang berlaku untuk semua kelasnya; <b>${tot}</b> unggahan ganda dihapus (berkasnya dibuang ke trash Google Drive). Judul dan keterangan yang dipertahankan adalah milik unggahan tertua.</p>`+
+      gs.map(g=>`<div class="card" style="margin:8px 0"><b>${esc(g.t)}</b><div class="mc-sub">${esc(g.mp)} · Kelas ${esc((g.kl||[]).join(', '))} · ${esc(g.gn)} · ${g.n} unggahan</div></div>`).join(''),
+      [CANCEL,{t:'Gabungkan',c:'pri',f:()=>{closeM();rpc('soUGabung',{}).then(r2=>{toast('Berhasil menggabungkan '+((r2.info&&r2.info.n)||0)+' kelompok unggahan','ok');SPKL=null;SPKK='';suLoad();}).catch(e=>toast(e.message,'er'));}}]);
   }).catch(e=>toast(e.message,'er'));
 }
 function suDel(id){
@@ -4615,7 +4637,8 @@ function spkCard(x){
   let acts='';
   if(can)acts=(x.fu?btn('Hasil &amp; Nilai',`spkHasil('${id}')`,'pri'):btn('Buat Ujian',`spkUjian('${id}')`,'pri'))+btn('Pengaturan ujian',`spkSet('${id}')`);
   const meta=`${x.mp?`<span>${esc(x.mp)}</span>`:''}${x.kl?`<span>Kelas ${esc(x.kl)}</span>`:''}<span>${x.n} soal</span><span>Skor ${x.sk!=null?x.sk:'-'}</span>${x.fu?`<span>${x.fd?x.fd+' menit':'Tanpa batas waktu'}</span><span>${x.fb?'Maks. keluar '+x.fb+'×':'Tanpa batas keluar'}</span>`:''}${S.user.r!=='GURU'?`<span>${esc(x.gn)}</span>`:''}<span>${timeShow(x.u)}</span>`;
-  return`<div class="spk-c"><div class="spk-i"><div class="spk-h"><div class="spk-t" title="${esc(x.nm)}">${esc(x.nm)}</div>${x.fu?bd(x.fs||'BUKA'):''}</div><div class="spk-m">${meta}</div>${chips?`<div class="spk-chs">${chips}</div>`:''}</div>${acts?`<div class="spk-a">${acts}</div>`:''}</div>`;
+  const ck=can?`<input type="checkbox" aria-label="Pilih paket ${esc(x.nm)}" ${SPKS[x.id]?'checked':''} onchange="spkPick('${id}',this.checked,this)">`:'';
+  return`<div class="spk-c${SPKS[x.id]?' sel':''}"><div class="spk-i"><div class="spk-h"><div class="spk-k">${ck}<div class="spk-t" title="${esc(x.nm)}">${esc(x.nm)}</div></div>${x.fu?bd(x.fs||'BUKA'):''}</div><div class="spk-m">${meta}</div>${chips?`<div class="spk-chs">${chips}</div>`:''}</div>${acts?`<div class="spk-a">${acts}</div>`:''}</div>`;
 }
 function spkSet(id){
   const x=(SPKL||[]).find(t=>t.id===id);if(!x)return;
@@ -4631,6 +4654,7 @@ function spkSetPageHTML(){
   const btn=(t,f,c)=>`<button type="button" class="btn ${c||'ghost'}" onclick="${f}">${t}</button>`;
   const sec=(t,d,body)=>`<div class="card" style="margin-top:12px"><h3 style="margin:0 0 4px">${t}</h3>${d?`<p class="mu" style="margin:0 0 10px">${d}</p>`:''}${body}</div>`;
   let h=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Pengaturan ujian: ${esc(x.nm)}</h2><div class="mu">${sub}</div></div><div class="row">${btn('← Kembali','spkSetTutup()')}${x.fu?btn('Hasil &amp; Nilai',`spkHasil('${id}')`,'pri'):''}</div></div>`;
+  h+=spkKelasSec(x,sec,btn);
   if(x.fu){
     const url=ujUrl(x.fk,x.fp);
     h+=sec('Tautan ujian','Bagikan tautan ini kepada siswa. Siswa wajib mengisi NISN yang terdaftar pada halaman pertama sebelum bisa melanjutkan ke soal.',
@@ -4652,6 +4676,19 @@ function spkSetPageHTML(){
   h+=sec('Soal',x.n+' soal'+(x.fu?'. Soal hanya bisa diedit saat ujian ditutup dan belum ada jawaban siswa.':''),`<div class="spk-r e">${btn('Edit soal',`spkOpen('${id}')`)}</div>`);
   if(del)h+=sec('Hapus paket soal','Paket beserta ujiannya dihapus. Berkas Word aslinya tidak terpengaruh.',`<div class="spk-r e">${btn('Hapus paket soal',`spkDel('${id}')`,'dg')}</div>`);
   return h;
+}
+function spkKelasSec(x,sec,btn){
+  if(AMP===null&&!AMPB)ampLoad();
+  const a=(AMP||[]).find(m=>String(m.m).trim().toLowerCase()===String(x.mp||'').trim().toLowerCase());
+  const cur=klSel(x.kl);
+  const ks=[...new Set([...(a?a.ks:[]),...cur])].sort((p,q)=>p.localeCompare(q,'id',{numeric:true}));
+  return sec('Kelas peserta','Satu paket soal bisa dipakai beberapa kelas sekaligus, jadi tidak perlu mengunggah atau membuat ujian per kelas. Siswa dari kelas yang dicentang bisa mengerjakan ujian ini, dan nilainya dipisah per kelas di Hasil &amp; Nilai.',
+    `<div id="spk-kl" class="in" style="display:flex;flex-wrap:wrap;gap:8px 16px;height:auto;max-height:180px;overflow:auto">${klBoxes('spk',ks,cur)}</div><div class="spk-r e mt">${btn('Simpan kelas',`spkSetKelas('${esc(x.id)}')`,'pri')}</div>`);
+}
+function spkSetKelas(id){
+  const kl=klRead('spk');
+  if(!kl.length)return toast('Pilih minimal satu kelas','er');
+  rpc('soalPaketKelas',{paketId:id,kelas:kl}).then(()=>{toast('Kelas peserta disimpan','ok');SPKK='';spkLoad();}).catch(e=>toast(e.message,'er'));
 }
 function spkSetBuat(id){
   const d=(($('spk-dur')||{}).value||'').trim(),jn=(($('spk-jn')||{}).value||'').trim();
@@ -4678,9 +4715,89 @@ function spkCopyUrl(){
 function spkListHTML(){
   if(SPKL===null)return lbar('Memuat…');
   if(!SPKL.length)return'<p class="mu">Belum ada paket soal. Buka tab Bank soal, lalu klik "Impor ke ujian" pada berkas Word.</p>';
-  const L=SPKL.filter(x=>(!S.fxm||x.mp===S.fxm)&&(!S.fku||klSel(x.kl).indexOf(S.fku)>=0)&&(!S.xg||x.g===S.xg));
+  const L=spkVisible();
   if(!L.length)return'<p class="mu">Tidak ada paket soal yang cocok dengan filter.</p>';
-  return'<div class="spk">'+L.map(spkCard).join('')+'</div>';
+  return'<div id="spk-bar">'+spkBarHTML()+'</div><div class="spk">'+L.map(spkCard).join('')+'</div>';
+}
+/* ===== Pilih paket & aksi massal (buka / tutup / hapus) ===== */
+let SPKS={};
+const spkCan=()=>S.user.r==='GURU'||isPAAdm();
+const spkVisible=()=>(SPKL||[]).filter(x=>(!S.fxm||x.mp===S.fxm)&&(!S.fku||klSel(x.kl).indexOf(S.fku)>=0)&&(!S.xg||x.g===S.xg));
+const spkSelIds=()=>spkVisible().filter(x=>SPKS[x.id]).map(x=>x.id);
+function spkBarHTML(){
+  if(!spkCan())return'';
+  const L=spkVisible(),k=spkSelIds().length,off=k?'':' disabled';
+  const b=(t,a,c)=>`<button type="button" class="btn ${c||'ghost'} sm"${off} onclick="spkMassal('${a}')">${t}</button>`;
+  const hapus=S.user.r==='GURU'||S.user.r==='ADMIN';
+  return`<div class="spk-bar"><label><input type="checkbox" ${k&&k===L.length?'checked':''} onchange="spkPickAll(this.checked)"> Pilih semua (${L.length})</label><span class="mu">${k?k+' paket dipilih':'Centang paket untuk membuka, menutup, atau menghapus sekaligus'}</span><div class="row">${b('Unduh tautan','link','ghost pri')}${b('Buka ujian','buka')}${b('Tutup ujian','tutup')}${hapus?b('Hapus paket','hapus','ghost dg'):''}</div></div>`;
+}
+function spkBarDraw(){const e=$('spk-bar');if(e)e.innerHTML=spkBarHTML();}
+function spkPick(id,on,el){
+  if(on)SPKS[id]=1;else delete SPKS[id];
+  const c=el&&el.closest?el.closest('.spk-c'):null;if(c)c.classList.toggle('sel',!!on);
+  spkBarDraw();
+}
+function spkPickAll(on){
+  spkVisible().forEach(x=>{if(on)SPKS[x.id]=1;else delete SPKS[x.id];});
+  spkDraw();
+}
+function spkLinkRows(){
+  const L=spkSelIds().map(id=>(SPKL||[]).find(t=>t.id===id)).filter(Boolean);
+  const ada=L.filter(x=>x.fu);
+  return{ada:ada.map((x,i)=>({no:i+1,nm:x.nm,url:ujUrl(x.fk,x.fp)})),tanpa:L.length-ada.length};
+}
+function spkLinkUnduh(){
+  const r=spkLinkRows();
+  if(!r.ada.length)return toast('Paket yang dipilih belum punya ujian, jadi belum ada tautan. Buat ujian terlebih dahulu.','er');
+  modal('Unduh tautan ujian',`<p class="mu" style="margin-top:0"><b>${r.ada.length}</b> tautan ujian akan dimasukkan ke dalam tabel dengan kolom No, Nama paket soal, dan Link ujian online.${r.tanpa?` <b>${r.tanpa}</b> paket yang belum dibuatkan ujian dilewati.`:''} Pilih format file. Tautan di kedua format bisa diklik.</p>`,
+    [CANCEL,{t:'PDF',c:'ghost',f:()=>{closeM();if(needP(spkLinkPdf,[]))return;spkLinkPdf();}},{t:'Excel',c:'pri',f:()=>{closeM();spkLinkXlsx();}}]);
+}
+function spkLinkNama(ext){
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  return'tautan-ujian-online-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.'+ext;
+}
+function spkLinkXlsx(){
+  if(needX())return;
+  const r=spkLinkRows();if(!r.ada.length)return toast('Tidak ada tautan untuk diunduh','er');
+  const ws=XLSX.utils.aoa_to_sheet([['No','Nama paket soal','Link ujian online']].concat(r.ada.map(x=>[x.no,x.nm,x.url])));
+  r.ada.forEach((x,i)=>{ws['C'+(i+2)]={t:'s',v:x.url,l:{Target:x.url,Tooltip:'Buka ujian'}};});
+  ws['!cols']=[{wch:5},{wch:52},{wch:90}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Tautan ujian');
+  XLSX.writeFile(wb,spkLinkNama('xlsx'));
+  toast('Tabel tautan diunduh','ok');
+}
+function spkLinkPdf(){
+  const r=spkLinkRows();if(!r.ada.length)return toast('Tidak ada tautan untuk diunduh','er');
+  savePdf({land:true,title:'DAFTAR TAUTAN UJIAN ONLINE',sub:r.ada.length+' paket soal',
+    head:['No','Nama paket soal','Link ujian online'],body:r.ada.map(x=>[String(x.no),x.nm,x.url]),
+    widths:[12,90,175],ctr:[0],fs:9,name:spkLinkNama('pdf'),
+    cellFx:d=>{if(d.column.index===2){d.cell.styles.textColor=[0,0,200];}},
+    drawFx:(d,doc)=>{if(d.column.index===2){const x=r.ada[d.row.index];if(x)doc.link(d.cell.x,d.cell.y,d.cell.width,d.cell.height,{url:x.url});}}});
+  toast('Tabel tautan diunduh','ok');
+}
+function spkMassalSelesai(msg){SPKS={};SPKK='';toast(msg,'ok');spkLoad();}
+function spkMassal(aksi){
+  const ids=spkSelIds();
+  if(!ids.length)return toast('Centang paket soal terlebih dahulu','er');
+  if(aksi==='link')return spkLinkUnduh();
+  const jml=ids.length;
+  if(aksi==='hapus'){
+    rpc('soalPaketMassal',{ids:ids,aksi:'hapus',dry:true}).then(r=>{
+      const i=r.info||{};
+      const jw=i.jawab?` Termasuk ${i.jawab} jawaban siswa yang sudah masuk, dan semuanya akan hilang permanen.`:'';
+      confirmM('Hapus '+jml+' paket soal',`${jml} paket soal beserta soal dan ${i.ujian||0} ujiannya akan dihapus.${jw} Berkas Word aslinya tidak terpengaruh. Lanjutkan?`,
+        ()=>rpc('soalPaketMassal',{ids:ids,aksi:'hapus'}).then(r2=>{const n=(r2.info&&r2.info.n)||0;spkMassalSelesai(n+' paket soal dihapus');}).catch(e=>toast(e.message,'er')));
+    }).catch(e=>toast(e.message,'er'));
+    return;
+  }
+  const buka=aksi==='buka',w=buka?'Buka':'Tutup';
+  rpc('soalPaketMassal',{ids:ids,aksi:aksi,dry:true}).then(r=>{
+    const i=r.info||{};
+    if(!i.n)return toast(i.tanpa?`Tidak ada yang diubah: ${i.tanpa} paket belum dibuatkan ujian, sisanya sudah ${buka?'dibuka':'ditutup'}.`:`Semua ujian yang dipilih sudah ${buka?'dibuka':'ditutup'}.`,'er');
+    const ket=(buka?'Siswa kembali bisa masuk dan mengirim jawaban.':'Siswa tidak bisa masuk dan jawaban baru tidak diterima; siswa yang sedang mengerjakan tidak dapat mengirim. Jawaban yang sudah masuk tetap aman.')+(i.tanpa?` ${i.tanpa} paket yang belum dibuatkan ujian dilewati.`:'');
+    confirmM(w+' '+i.n+' ujian',ket+' Lanjutkan?',
+      ()=>rpc('soalPaketMassal',{ids:ids,aksi:aksi}).then(r2=>{const n=(r2.info&&r2.info.n)||0;spkMassalSelesai(n+' ujian '+(buka?'dibuka':'ditutup'));}).catch(e=>toast(e.message,'er')));
+  }).catch(e=>toast(e.message,'er'));
 }
 /* ===== Ujian di dalam EduTrack (siswa mengerjakan di halaman ?ujian=KODE) ===== */
 function ujUrl(kode,path){const u=new URL(location.href);u.search='';u.hash='';if(path){u.pathname='/'+String(path).split('/').map(encodeURIComponent).join('/');}else u.searchParams.set('ujian',kode);return u.href;}
