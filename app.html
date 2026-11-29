@@ -1206,7 +1206,7 @@ function pmHead(){
     (d.lk?'<a class="pm-btn" href="'+ujEsc(pmLihatUrl(d.lk))+'" target="_blank" rel="noopener">Lihat soal</a>':'')+'</div>'+
     '<div class="pm-meta">'+tags+'</div>'+
     '<div class="pm-prog"><div class="tx"><span><b>'+c.SELESAI+'</b> dari '+tot+' siswa selesai</span><span>'+pct+'%</span></div><div class="pm-bar0"><i style="width:'+pct+'%"></i></div></div>'+
-    '<div class="pm-live"><span class="pm-dot'+(PM.err?' er':'')+'"></span><span>'+(PM.err?'Gagal memperbarui: '+ujEsc(PM.err):'Diperbarui otomatis tiap 10 detik · terakhir '+new Date().toLocaleTimeString('id-ID'))+'</span></div>';
+    '<div class="pm-live"><span class="pm-dot'+(PM.err?' er':'')+'"></span><span>'+(PM.err?'Gagal memperbarui: '+ujEsc(PM.err):'Diperbarui otomatis · '+new Date().toLocaleTimeString('id-ID'))+'</span></div>';
 }
 function pmStats(){
   var el=ujEl('pm-stats');if(!el)return;
@@ -1251,7 +1251,7 @@ function lhDraw(d){
   var soal=d.soal||[];
   var tags=[d.mp,d.mt?'Materi: '+d.mt:'',d.kl?'Kelas '+d.kl:'',soal.length+' soal'].filter(Boolean).map(function(t){return '<span class="pm-tag">'+ujEsc(t)+'</span>';}).join('');
   var h='<div class="pm" style="max-width:860px"><div class="pm-head"><div class="pm-eyebrow">Lihat soal</div><h2 class="pm-title">'+ujEsc(d.nm||'')+'</h2><div class="pm-meta">'+tags+'</div>'+
-    '<div class="lh-note"><span>🔒</span><span>Tampilan hanya baca, tanpa kunci jawaban.</span></div></div>';
+    '</div>';
   soal.forEach(function(q,i){
     h+='<div class="lh-q"><div class="lh-qh"><div class="lh-n">'+(i+1)+'</div><div class="lh-qb"><span class="lh-tp">'+ujEsc(TP[q.t]||q.t||'')+'</span><div class="lh-qt">'+ujEsc(q.s)+'</div>';
     (q.gq||[]).forEach(function(g){h+='<img class="lh-img" src="'+ujEsc(g)+'" alt="Gambar soal" loading="lazy">';});
@@ -1259,8 +1259,6 @@ function lhDraw(d){
       h+='<ol class="lh-ops">'+q.op.map(function(o,j){return '<li class="lh-op"><span class="lh-l">'+String.fromCharCode(65+j)+'</span><div class="lh-ot">'+ujEsc(o.t)+(o.g?'<img class="lh-oi" src="'+ujEsc(o.g)+'" alt="Gambar pilihan" loading="lazy">':'')+'</div></li>';}).join('')+'</ol>';
     }else if(q.t==='BS'){
       h+='<ol class="lh-ops"><li class="lh-op"><span class="lh-l">B</span><div class="lh-ot">Benar</div></li><li class="lh-op"><span class="lh-l">S</span><div class="lh-ot">Salah</div></li></ol>';
-    }else if(q.t==='URAIAN'){
-      h+='<div class="lh-hint">Soal uraian: dijawab dengan tulisan sendiri.</div>';
     }
     h+='</div></div></div>';
   });
@@ -1283,13 +1281,10 @@ function ujGate(msg){
   var body;
   if(tutup){body='<div class="ujal er">Ujian ini sedang ditutup oleh guru.</div>';}
   else{
-    body='<div class="ujrules"><b>Baca sebelum mulai</b><ul>'+
-      '<li>Masukkan <b>NISN</b> Anda. Hanya NISN yang terdaftar yang dapat mengikuti ujian ini.</li>'+
-      '<li><b>Jangan menutup browser, menutup tab, atau me-refresh halaman</b> selama ujian.</li>'+
-      '<li>Bila halaman ditutup atau di-refresh, <b>semua jawaban HILANG</b> dan Anda harus mengulang dari awal.</li>'+
-      '<li>Berpindah tab atau aplikasi akan <b>dicatat dan dilaporkan kepada guru</b>.</li>'+
-      (+d.bk>0?'<li>Anda hanya boleh keluar dari halaman ujian <b>maksimal '+(+d.bk)+' kali</b>. Bila lebih, jawaban Anda <b>terkirim otomatis</b>.</li>':'')+
-      (d.dur?'<li>Waktu berjalan sejak NISN diverifikasi. Jawaban terkirim otomatis saat waktu habis.</li>':'')+
+    body='<div class="ujrules"><ul>'+
+      '<li>Jangan menutup atau me-refresh halaman, jawaban akan hilang.</li>'+
+      '<li>Berpindah tab atau aplikasi dicatat dan dilaporkan ke guru.</li>'+
+      (+d.bk>0?'<li>Maksimal keluar halaman '+(+d.bk)+' kali, lebih dari itu jawaban terkirim otomatis.</li>':'')+
       '</ul></div>'+
       '<label class="ujl" for="uj-n">NISN</label><input id="uj-n" class="ujin" inputmode="numeric" autocomplete="off" placeholder="Tulis NISN Anda" onkeydown="if(event.key===\'Enter\')ujMulai()">'+
       '<div id="uj-e" class="uje">'+ujEsc(msg||'')+'</div><button id="uj-go" class="ujgo" type="button" onclick="ujMulai()">Mulai Ujian</button>';
@@ -1314,7 +1309,7 @@ function ujSoalHTML(q,i){
   (q.gq||[]).forEach(function(g){h+='<img class="ujimg" src="'+g+'" alt="Gambar soal">';});
   if(q.t==='PG'||q.t==='PGK'){
     var ty=q.t==='PG'?'radio':'checkbox';
-    h+='<div class="ujhint">'+(q.t==='PGK'?'Pilih semua jawaban yang benar.':'Pilih satu jawaban.')+'</div>';
+    if(q.t==='PGK')h+='<div class="ujhint">Pilih semua jawaban yang benar.</div>';
     (q.op||[]).forEach(function(o,j){
       h+='<label class="ujo"><input type="'+ty+'" name="q'+i+'" value="'+j+'" onchange="ujPil('+i+')"><b class="ujlt">'+String.fromCharCode(65+j)+'</b><span dir="auto">'+ujEsc(o.t)+(o.g?'<img class="ujimg" src="'+o.g+'" alt="">':'')+'</span></label>';
     });
@@ -1327,9 +1322,8 @@ function ujSoalHTML(q,i){
 }
 function ujRender(){
   var h='<div class="ujb"><div class="ujwho"><b>'+ujEsc(UJ.nama)+'</b><div class="sm">Kelas '+ujEsc(UJ.kelas)+'</div></div><div class="ujr"><span id="uj-kl" class="ujpill kl" hidden></span>'+(UJ.dur?'<span id="uj-tm" class="ujpill">--:--</span>':'')+'<span id="uj-pr" class="ujpill"></span></div><div class="ujbar"><i id="uj-pb"></i></div></div><div class="ujw">';
-  h+='<div class="ujban"><b>Jangan menutup atau me-refresh halaman ini.</b> Jawaban yang belum dikirim akan hilang dan Anda harus mengulang dari awal.</div>';
   UJ.soal.forEach(function(q,i){h+=ujSoalHTML(q,i);});
-  h+='<div class="ujc"><button class="ujgo" type="button" onclick="ujKirim(false)">Kirim Jawaban</button><div class="ujhint" style="text-align:center">Periksa kembali jawaban Anda sebelum mengirim. Jawaban yang sudah dikirim tidak dapat diubah.</div></div></div>'+
+  h+='<div class="ujc"><button class="ujgo" type="button" onclick="ujKirim(false)">Kirim Jawaban</button></div></div>'+
     '<div id="uj-wr" class="ujov" hidden><div class="ujbox"><h2>⚠ PERINGATAN</h2><p id="uj-wt"></p><p><b>Menutup atau me-refresh halaman akan MENGHAPUS semua jawaban</b> dan Anda harus mengulang dari awal. Aktivitas ini dilaporkan kepada guru.</p><button class="ujgo" type="button" onclick="ujEl(\'uj-wr\').hidden=true">Kembali ke ujian</button></div></div>'+
     '<div id="uj-st" class="ujov" hidden></div>';
   ujShow(h);ujProg();
@@ -1414,7 +1408,7 @@ function ujSelesai(){
   UJ.done=true;UJ.aktif=false;UJ.sending=false;clearInterval(UJ.tmr);
   window.removeEventListener('beforeunload',ujBU);
   UJ.jw={};UJ.soal=[];
-  ujShow('<div class="ujw"><div class="ujc ujdone"><div class="ck">✓</div><h1>Jawaban terkirim</h1><p class="ujm">Terima kasih, '+ujEsc(UJ.nama)+'. Jawaban Anda sudah diterima. Anda boleh menutup halaman ini.</p></div></div>');
+  ujShow('<div class="ujw"><div class="ujc ujdone"><div class="ck">✓</div><h1>Jawaban terkirim</h1><p class="ujm">Terima kasih, '+ujEsc(UJ.nama)+'.</p></div></div>');
 }
 </script>
 <script>
@@ -1672,7 +1666,7 @@ function ntEdit(id){
   modal(x?'Ubah pengumuman':'Pengumuman baru',
     `<label for="nt-j">Judul</label><input id="nt-j" class="in" maxlength="100" value="${esc(x?x.j:'')}">`+
     `<label for="nt-i">Isi pengumuman</label><textarea id="nt-i" class="in" rows="5" maxlength="1500">${esc(x?x.i:'')}</textarea>`+
-    `<label>Tujuan penerima</label><div class="row" style="gap:6px 14px">${['ADMIN'].concat(ROLE_PICK,['WALIMURID']).map(r=>`<label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" class="nt-r" value="${r}" ${sel.indexOf(r)>=0?'checked':''}>${esc(ROLE_L[r]||r)}</label>`).join('')}</div><p class="mu">Tanpa centang = semua pengguna.</p>`+
+    `<label>Tujuan penerima</label><div class="row" style="gap:6px 14px">${['ADMIN'].concat(ROLE_PICK,['WALIMURID']).map(r=>`<label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" class="nt-r" value="${r}" ${sel.indexOf(r)>=0?'checked':''}>${esc(ROLE_L[r]||r)}</label>`).join('')}</div>`+
     `<label style="display:flex;gap:6px;align-items:center;font-weight:400;margin-top:10px"><input type="checkbox" id="nt-a" ${!x||x.a?'checked':''}> Tampilkan (aktif)</label>`,
     [CANCEL,{t:'Simpan',c:'pri',f:()=>{
       const j=$('nt-j').value.trim(),i=$('nt-i').value.trim();
@@ -1691,7 +1685,7 @@ function aCfg(){
     `<label for="cf-t">Subjudul (halaman masuk)</label><input id="cf-t" class="in" maxlength="80" value="${esc(d.tag)}" oninput="cfgIn('tag',this.value)">`+
     `<label for="cf-s">Nama sekolah (tulisan kecil di bawah nama aplikasi)</label><input id="cf-s" class="in" maxlength="80" value="${esc(d.sek)}" placeholder="Contoh: SMA IT Manba'ul Huda" oninput="cfgIn('sek',this.value)"></div>`+
   `<div class="card mt"><h3>Logo &amp; warna</h3><div class="row" style="gap:14px;align-items:center;margin-top:10px"><div class="cfg-logo" id="cfg-lg"></div><div class="row"><label class="btn ghost sm" style="cursor:pointer">Pilih logo<input type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="cfgLogo(this)"></label><button class="btn ghost sm" id="cfg-lgd" onclick="cfgLogoDel()">Pakai logo bawaan</button></div></div>`+
-    `<p class="mu mt">PNG/JPG/WebP, otomatis diperkecil (maks. 256 px). Logo tampil di sidebar, halaman masuk, beranda, dan ikon tab.</p>`+
+    ``+
     `<div class="row" style="margin-top:14px;align-items:center;gap:10px"><label for="cf-w" style="margin:0">Warna utama (mode terang)</label><input id="cf-w" type="color" value="${esc(d.wr||'#1e56e0')}" oninput="cfgIn('wr',this.value)" style="width:48px;height:34px;border:0;background:none;padding:0"><button class="btn ghost sm" onclick="cfgWrDel()">Kembalikan bawaan</button></div></div>`+
   aNtCard();
 }
@@ -2075,7 +2069,7 @@ function pickKop(cb,lbl){
   let sel='';try{sel=localStorage.getItem('er-kop')||'';}catch(_){}
   if(!KOPS.some(k=>k.id===sel))sel=(kopDef()||{}).id;
   modal('Pilih kop untuk '+(lbl?lbl.replace(/^Unduh /,''):'dokumen'),
-    `<p class="mu">Pilih kop yang dipakai pada dokumen ini. Kop menyesuaikan otomatis dengan orientasi potret atau lanskap.</p><div class="kpl">`+
+    `<div class="kpl">`+
     KOPS.map(k=>`<label class="kpo"><input type="radio" name="kopsel" value="${esc(k.id)}" ${k.id===sel?'checked':''}><div class="kpb"><div class="kpn">${esc(k.nm||k.id)}${k.def?' <span class="tag">Utama</span>':''}</div>${kopHtml(k,true)}</div></label>`).join('')+`</div>`,
     [CANCEL,{t:lbl||'Unduh dokumen',c:'pri',f:()=>{
       const r=document.querySelector('input[name=kopsel]:checked'),k=KOPS.find(x=>x.id===(r&&r.value))||kopDef();
@@ -2159,7 +2153,7 @@ function vLogin(){
     `<button type="button" class="lmt-b ${!w?'on':''}" role="tab" aria-selected="${!w?'true':'false'}" onclick="lmSet('staf')">Guru &amp; Staf</button>`+
     `<button type="button" class="lmt-b ${w?'on':''}" role="tab" aria-selected="${w?'true':'false'}" onclick="lmSet('wali')">Wali Murid</button></div>`+
     (w
-      ?`<form onsubmit="login(event)"><label for="ni">NISN anak</label><input id="ni" class="in" required inputmode="numeric" autocomplete="off" placeholder="Contoh: 0091234567"><p class="mu" style="margin-top:8px">Wali murid masuk dengan NISN anak.</p><button id="lb" class="btn pri w" style="margin-top:16px">Masuk sebagai Wali Murid</button></form>`
+      ?`<form onsubmit="login(event)"><label for="ni">NISN anak</label><input id="ni" class="in" required inputmode="numeric" autocomplete="off" placeholder="Contoh: 0091234567"><button id="lb" class="btn pri w" style="margin-top:16px">Masuk sebagai Wali Murid</button></form>`
       :`<form onsubmit="login(event)"><label for="u">Username</label><input id="u" class="in" required autocomplete="username" placeholder=""><label for="p">Kata sandi</label><div class="pw"><input id="p" type="password" class="in" required autocomplete="current-password"><button type="button" id="pwb" class="pwt" onclick="togPw()" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi">${ico('eye')}</button></div><button id="lb" class="btn pri w" style="margin-top:16px">Masuk</button></form>`)+
     `<button type="button" class="pwa-btn alt" onclick="installApp()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Install Aplikasi</button>`+
     `<p class="mu" style="margin-top:14px">@2026 All Rights Reserved | albustomipauzi</p></div>`;
@@ -2844,12 +2838,12 @@ function paM(id){
   modal(id?'Ubah perangkat ajar':'Unggah perangkat ajar',
     `<label for="pa-jenis">Jenis perangkat ajar *</label><select id="pa-jenis" class="in">${PJL.map(j=>`<option value="${esc(j.n)}" ${(ex?ex.jn:S.pj)===j.n?'selected':''}>${esc(j.n)}</option>`).join('')}</select>`+
     `<label for="pa-mp">Mata pelajaran *</label><select id="pa-mp" class="in" onchange="paFormKelas()">${amp.mp}</select>`+
-    `<label>Kelas * <span class="mu" style="font-weight:400">(boleh pilih lebih dari satu bila berkasnya sama)</span></label><div id="pa-kl" class="in" style="display:flex;flex-wrap:wrap;gap:8px 16px;height:auto;max-height:180px;overflow:auto">${amp.kl}</div>`+
+    `<label>Kelas * </label><div id="pa-kl" class="in" style="display:flex;flex-wrap:wrap;gap:8px 16px;height:auto;max-height:180px;overflow:auto">${amp.kl}</div>`+
     `<label for="pa-j">Judul *</label><input id="pa-j" class="in" value="${esc(ex?ex.t:'')}" placeholder="Contoh: Modul Ajar SPLDV Pertemuan 1">`+
     `<label for="pa-k">Keterangan singkat</label><textarea id="pa-k" class="in" rows="2" placeholder="Mis. Semester ganjil · capaian pembelajaran…">${esc(ex?(ex.k||''):'')}</textarea>`+
     `<h4>Berkas (maks. ${PA_MAXF}, 5 MB per berkas, total 15 MB)</h4><div id="pa-files">${paFilesHTML(ex)}</div>`+
     `<div class="row" style="margin-top:8px"><button type="button" class="btn ghost sm" onclick="$('pa-f').click()">+ Tambah berkas</button><input id="pa-f" type="file" multiple hidden accept="${PA_EXT.map(e=>'.'+e).join(',')}" onchange="paAdd(this)"></div>`+
-    `<p class="mu mt">Opsi jenis diatur Admin (Kelola jenis); mapel & kelas hanya yang Anda ampu. Berkas tersimpan di Google Drive madrasah dan hanya Anda serta admin yang dapat melihat.</p>`,
+    ``,
     [CANCEL,{t:'Simpan',c:'pri',f:paSave}]);
 }
 async function paAdd(inp){
@@ -2921,7 +2915,7 @@ const jenisRefresh=()=>{const e=$('pj-list');if(e)e.innerHTML=jenisListHTML();};
 function jenisM(){
   PJED='';jenisReload();
   modal('Kelola jenis perangkat ajar',
-    `<p class="mu" style="margin-top:0">Daftar ini menjadi nama folder dan pilihan guru saat mengunggah perangkat ajar. Contoh: RPP, Modul Ajar, Silabus. Jenis yang masih dipakai perangkat ajar tidak dapat dihapus.</p>`+
+    ``+
     `<div id="pj-list">${jenisListHTML()}</div>`+
     `<label for="pj-n" style="margin-top:12px">Nama jenis (baru / pilih "Ubah" di atas) *</label><input id="pj-n" class="in" maxlength="40" placeholder="Contoh: Modul Ajar">`+
     `<label for="pj-rt">Nomor urut tampil (kosong = otomatis)</label><input id="pj-rt" class="in" type="number" min="0" style="max-width:140px" placeholder="Otomatis">`,
@@ -3020,12 +3014,12 @@ function suM(id){
   modal(id?'Ubah unggahan soal':'Unggah soal',
     gsel+`<label for="su-jenis">Jenis soal *</label><select id="su-jenis" class="in">${SJL.map(j=>`<option value="${esc(j.n)}" ${(ex?ex.jn:(S.suj||''))===j.n?'selected':''}>${esc(j.n)}</option>`).join('')}</select>`+
     `<label for="su-mp">Mata pelajaran *</label><select id="su-mp" class="in" onchange="suFormKelas()">${amp.mp}</select>`+
-    `<label>Kelas * <span class="mu" style="font-weight:400">(boleh pilih lebih dari satu bila berkasnya sama)</span></label><div id="su-kl" class="in" style="display:flex;flex-wrap:wrap;gap:8px 16px;height:auto;max-height:180px;overflow:auto">${amp.kl}</div>`+
+    `<label>Kelas * </label><div id="su-kl" class="in" style="display:flex;flex-wrap:wrap;gap:8px 16px;height:auto;max-height:180px;overflow:auto">${amp.kl}</div>`+
     `<label for="su-j">Judul *</label><input id="su-j" class="in" value="${esc(ex?ex.t:'')}" placeholder="Contoh: Soal PTS Ganjil Matematika Kelas 8">`+
     `<label for="su-k">Keterangan singkat</label><textarea id="su-k" class="in" rows="2" placeholder="Mis. Semester ganjil · kisi-kisi terlampir…">${esc(ex?(ex.k||''):'')}</textarea>`+
     `<h4>Berkas soal (maks. ${PA_MAXF}, 5 MB per berkas, total 15 MB)</h4><div id="su-files">${suFilesHTML(ex)}</div>`+
     `<div class="row" style="margin-top:8px"><button type="button" class="btn ghost sm" onclick="$('su-f').click()">+ Tambah berkas</button><input id="su-f" type="file" multiple hidden accept="${PA_EXT.map(e=>'.'+e).join(',')}" onchange="suAdd(this)"></div>`+
-    `<p class="mu mt">Opsi jenis diatur Admin.</p>`,
+    ``,
     [CANCEL,{t:'Simpan',c:'pri',f:suSave}]);
 }
 function suFormAmpu(ex){
@@ -3131,7 +3125,7 @@ const sjRefresh=()=>{const e=$('sj-list');if(e)e.innerHTML=sjListHTML();};
 function sjM(){
   SJJED='';sjReload();
   modal('Kelola jenis soal',
-    `<p class="mu" style="margin-top:0">Daftar ini menjadi pilihan guru saat mengunggah berkas soal. Contoh: Ulangan Harian, PTS, PAS. Jenis yang masih dipakai unggahan soal tidak dapat dihapus.</p>`+
+    ``+
     `<div id="sj-list">${sjListHTML()}</div>`+
     `<label for="sj-n" style="margin-top:12px">Nama jenis (baru / pilih "Ubah" di atas) *</label><input id="sj-n" class="in" maxlength="40" placeholder="Contoh: Ulangan Harian">`+
     `<label for="sj-rt">Nomor urut tampil (kosong = otomatis)</label><input id="sj-rt" class="in" type="number" min="0" style="max-width:140px" placeholder="Otomatis">`,
@@ -3432,7 +3426,7 @@ function axeRekapBody(){
   if(!S.aerm)S.aerm=YM();
   if(AXR&&(AXR.key!==axrKey()))AXR=null;
   if(AXR===null&&!AXRB)axrLoad();
-  const head=`<div class="card"><div class="bt" style="flex-wrap:wrap"><div class="row"><input type="month" class="in" style="width:auto" value="${S.aerm}" max="${YM()}" aria-label="Bulan rekap" onchange="axSetBulan(this.value)"><button class="btn ghost" onclick="absEkskulPdf()">Unduh rekap absensi ekskul</button></div><span class="mu">Rekap menghitung pertemuan ekskul yang sudah diisi.</span></div></div>`;
+  const head=`<div class="card"><div class="bt" style="flex-wrap:wrap"><div class="row"><input type="month" class="in" style="width:auto" value="${S.aerm}" max="${YM()}" aria-label="Bulan rekap" onchange="axSetBulan(this.value)"><button class="btn ghost" onclick="absEkskulPdf()">Unduh rekap absensi ekskul</button></div></div></div>`;
   if(AXR===null)return head+`<div class="card mu">${lbar('Memuat rekap…')}</div>`;
   const dts=AXR.dates||[];
   if(!dts.length)return head+`<div class="note">Belum ada absensi ekskul ini pada bulan ${esc(bulanL(S.aerm))}. Isi lewat tab "Isi absensi" terlebih dahulu.</div>`;
@@ -3563,8 +3557,8 @@ function thMateriView(m){
       :`<div class="nl-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"><div class="nl-it"><span>Batas nadzam / ayat</span><b>${esc(r.b||'-')}</b></div><div class="nl-it"><span>Catatan</span><div>${esc(r.ct||'-')}</div></div></div>`;
     return`<div class="mcard"><div class="mc-h"><div><b>${i+1}. ${nm}</b><div class="mc-sub">${last}</div></div></div>${fields}</div>`;
   }).join('');
-  return back+hdr+tgl+(mgr?`<p class="mu mt">Isi batas hafalan pada kartu di bawah, lalu simpan sekali untuk semua siswa.</p>`:'')+`<div class="mcl" style="margin-top:12px">${body}</div>`+
-    (mgr?`<p class="mu mt">Batas hafalan boleh teks atau angka (contoh: "Bait 25" atau "Ayat 14"). Hanya kartu yang Anda ubah yang disimpan. Mengosongkan batas dan catatan menghapus catatan siswa tersebut.</p><div class="row" style="margin-top:12px"><button class="btn pri" onclick="thSave()">Simpan setoran</button></div>`:'');
+  return back+hdr+tgl+(mgr?``:'')+`<div class="mcl" style="margin-top:12px">${body}</div>`+
+    (mgr?`<div class="row" style="margin-top:12px"><button class="btn pri" onclick="thSave()">Simpan setoran</button></div>`:'');
 }
 function thSave(){
   if(!THL)return;
@@ -3603,7 +3597,7 @@ function thMateriM(id){
       ?`<div id="th-rows" style="max-height:260px;overflow:auto">${id?thRowHtml((ex.pg||[])[0]||'',ex.k,true):thRowHtml('',S.thk||'')}</div>${id?'':'<button type="button" class="btn ghost" onclick="thAddRow()">+ Tambah</button>'}`
       :'<p class="mu">Belum ada guru.</p>')+
     `<label for="th-k" class="mt">Keterangan / target (opsional)</label><input id="th-k" class="in" maxlength="300" value="${esc(ex?ex.ket:'')}" placeholder="Contoh: Target semester ganjil">`+
-    `<p class="mu mt">Satu materi untuk satu kelas dengan satu pengampu. Bila ada materi lain di kelas yang sama, tambahkan sebagai materi terpisah.</p>`,
+    ``,
     [CANCEL,{t:id?'Simpan perubahan':'Tambah materi',c:'pri',f:()=>thMateriSave(id)}]);
 }
 function thMateriSave(id){
@@ -3690,7 +3684,7 @@ function ekM(id){
     (G.filter(g=>hasR(g,'GURU')).map(g=>`<label style="display:flex;align-items:center;gap:8px;margin:6px 0;font-weight:500"><input type="checkbox" class="ek-ph" value="${esc(g.id)}" ${EKD.ph.indexOf(g.id)>=0?'checked':''}>${esc(g.n)}</label>`).join('')||'<p class="mu">Belum ada guru.</p>')+`</div>`+
     `<label style="margin-top:12px">Anggota * (<span id="ek-agc">${EKD.agi.length}</span> dipilih)</label>`+anggotaPicker(EKD.agi)+
     (id?`<label style="display:flex;align-items:center;gap:6px;font-weight:500;margin-top:14px;cursor:pointer"><input type="checkbox" id="ek-a" ${EKD.a?'checked':''}>Aktif (tampil di daftar pilihan)</label>`:'')+
-    `<p class="mu mt">Pembina bertugas mengisi absensi ekskul ini. Riwayat absensi tidak ikut terhapus saat anggota diubah.</p>`,
+    ``,
     [CANCEL,{t:'Simpan ekskul',c:'pri',f:ekSave}]);
 }
 function ekSave(){
@@ -3742,7 +3736,7 @@ function absKelasCards(){
   const wk=S.user.r==='GURU'||S.user.r==='WALIKELAS';
   const head=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Absensi kelas</h2></div></div>`;
   if(!AKL.length)return head+`<div class="note">${wk?'Belum ada kelas siswa.':'Belum ada kelas siswa. Tambahkan data kelas &amp; siswa terlebih dahulu di menu Pengaturan → Daftar siswa.'}</div>`;
-  return head+`<div class="mcl">${AKL.map((k,i)=>`<div class="mcard tap" role="button" tabindex="0" onclick="absKelasGo(${i})"><div class="mc-h"><div><b>Kelas ${esc(k)}</b><div class="mc-sub">Rekap otomatis dari absensi mapel</div></div><div class="mc-more">Buka rekap ›</div></div></div>`).join('')}</div>`;
+  return head+`<div class="mcl">${AKL.map((k,i)=>`<div class="mcard tap" role="button" tabindex="0" onclick="absKelasGo(${i})"><div class="mc-h"><div><b>Kelas ${esc(k)}</b></div><div class="mc-more">Buka rekap ›</div></div></div>`).join('')}</div>`;
 }
 let AKP=null,AKPB=false,AKPM='';
 let AGR=null,AGRB=false,AGRM='';
@@ -3782,7 +3776,7 @@ function akpBox(){
   if(!rows.length||rows.every(x=>x.pct===null))return bar+`<div class=\"note\">Belum ada absensi mapel pada bulan ${esc(bulanL(AKPM))}.</div>`;
   return bar+`<div class=\"card tw\"><table><thead><tr><th class=\"ctr\">#<th class=\"ctr\">Kelas<th class=\"ctr\">Siswa<th class=\"ctr\">H / I / S<th class=\"ctr\">B<th class=\"ctr\">A<th class=\"ctr\">Hari<th class=\"ctr\">%</thead><tbody>`+
     rows.map(x=>`<tr><td class=\"ctr\">${x.rank===null?'-':x.rank}<td class=\"ctr\"><b>${esc(x.k)}</b><td class=\"ctr\">${x.siswa}<td class=\"ctr\">${x.H}<td class=\"ctr\">${x.B}<td class=\"ctr\">${x.A}<td class=\"ctr\">${x.hari}<td class=\"ctr\"><b>${x.pct===null?'-':x.pct+'%'}</b></tr>`).join('')+
-    `</tbody></table></div><p class=\"mu mt\">Hari = jumlah tanggal yang sudah terisi absensi mapel. Kelas tanpa data bulan ini diurut terakhir.</p>`;
+    `</tbody></table></div>`;
 }
 let AKSP=null,AKSPB=false,AKSPM='',AKSPK='';
 const akpMed=r=>r===1?'<b style="color:#a16207">1</b>':r===2?'<b style="color:#57534e">2</b>':r===3?'<b style="color:#9a3412">3</b>':(r==null?'-':r);
@@ -3853,7 +3847,7 @@ function vAbsRank(){
   if(AKP===null&&!AKPB)akpLoad();
   if(AKSP===null&&!AKSPB)akspLoad();
   const head=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Ranking kehadiran antar kelas</h2></div></div>`;
-  const bar=`<div class="card"><div class="bt" style="flex-wrap:wrap"><div class="row"><input type="month" class="in" style="width:auto" value="${AKPM}" max="${YM()}" aria-label="Bulan ranking" onchange="akpSetBulan(this.value)">${canDbdPdf()?'<button class="btn ghost" onclick="absRankPdf()">Unduh ranking antar kelas</button>':''}</div><span class="mu">Hanya berdasarkan pertemuan yang sudah diisi.</span></div></div>`;
+  const bar=`<div class="card"><div class="bt" style="flex-wrap:wrap"><div class="row"><input type="month" class="in" style="width:auto" value="${AKPM}" max="${YM()}" aria-label="Bulan ranking" onchange="akpSetBulan(this.value)">${canDbdPdf()?'<button class="btn ghost" onclick="absRankPdf()">Unduh ranking antar kelas</button>':''}</div></div></div>`;
   if(AKP===null||AKSP===null)return head+bar+`<div class="card mu">${lbar('Memuat ranking…')}</div>`;
   const rows=AKP.rows||[];
   if(!rows.length||rows.every(x=>x.pct===null))return head+bar+`<div class="note">Belum ada absensi mapel pada bulan ${esc(bulanL(AKPM))}. Ranking terisi otomatis begitu guru pengampu menyimpan absensi per mapel.</div>`;
@@ -3863,7 +3857,7 @@ function vAbsRank(){
     :`<div class="card tw" style="margin-top:12px"><table><thead><tr><th class="ctr">Rank<th class="ctr">Kelas<th class="ctr">Siswa<th class="ctr">H / I / S<th class="ctr">B<th class="ctr">A<th class="ctr">Hari<th class="ctr">%</thead><tbody>`+
       rows.map(x=>`<tr><td class="ctr">${akpMed(x.rank)}</td><td class="ctr"><b>${esc(x.k)}</b></td><td class="ctr">${x.siswa}</td><td class="ctr">${x.H}</td><td class="ctr">${x.B}</td><td class="ctr">${x.A}</td><td class="ctr">${x.hari}</td><td class="ctr"><b>${x.pct===null?'-':x.pct+'%'}</b></td></tr>`).join('')+
       `</tbody></table></div>`;
-  return head+bar+juara+tbl+`<p class="mu mt">Tingkatkan persentase kelas Anda bulan depan!</p>`;
+  return head+bar+juara+tbl+``;
 }
 function vAbsRankSiswa(){
   if(!AKSPM)AKSPM=YM();
@@ -3873,7 +3867,7 @@ function vAbsRankSiswa(){
   if(AKSP===null&&!AKSPB)akspLoad();
   if(AKP===null&&!AKPB)akpLoad();
   const head=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Ranking kehadiran antar siswa</h2></div></div>`;
-  const bar=`<div class="card"><div class="bt" style="flex-wrap:wrap"><div class="row"><input type="month" class="in" style="width:auto" value="${AKSPM}" max="${YM()}" aria-label="Bulan ranking" onchange="akspSetBulan(this.value)"><select class="in" style="width:auto" aria-label="Filter kelas" onchange="akspSetKelas(this.value)"><option value="" ${AKSPK?'':'selected'}>Semua kelas</option>${kelasList().map(k=>`<option value="${esc(k)}" ${AKSPK===k?'selected':''}>Kelas ${esc(k)}</option>`).join('')}</select>${canDbdPdf()?'<button class="btn ghost" onclick="absRankSiswaPdf()">Unduh ranking antar siswa</button>':''}</div><span class="mu">Persentase = hari Hadir (termasuk Izin &amp; Sakit) dibagi seluruh hari terisi — rumus sama dengan ranking antar kelas. Bila persentase sama: hari Hadir terbanyak, Alpa &amp; Bolos paling sedikit, lalu nama A–Z — tidak ada peringkat kembar.</span></div></div>`;
+  const bar=`<div class="card"><div class="bt" style="flex-wrap:wrap"><div class="row"><input type="month" class="in" style="width:auto" value="${AKSPM}" max="${YM()}" aria-label="Bulan ranking" onchange="akspSetBulan(this.value)"><select class="in" style="width:auto" aria-label="Filter kelas" onchange="akspSetKelas(this.value)"><option value="" ${AKSPK?'':'selected'}>Semua kelas</option>${kelasList().map(k=>`<option value="${esc(k)}" ${AKSPK===k?'selected':''}>Kelas ${esc(k)}</option>`).join('')}</select>${canDbdPdf()?'<button class="btn ghost" onclick="absRankSiswaPdf()">Unduh ranking antar siswa</button>':''}</div></div></div>`;
   if(AKSP===null||AKP===null)return head+bar+`<div class="card mu">${lbar('Memuat ranking…')}</div>`;
   const rows=akspRows();
   if(!rows.length||rows.every(x=>x.pct===null))return head+bar+`<div class="note">${AKSPK?'Belum ada absensi mapel kelas '+esc(AKSPK):'Belum ada absensi mapel'} pada bulan ${esc(bulanL(AKSPM))}. Ranking terisi otomatis begitu guru pengampu menyimpan absensi per mapel.</div>`;
@@ -3921,7 +3915,7 @@ function vRankGuru(){
   if(AGR&&AGR.bulan&&AGR.bulan!==AGRM)AGR=null;
   if(AGR===null&&!AGRB)agrLoad();
   const head=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Ranking antar guru</h2></div></div>`;
-  const bar=`<div class="card"><div class="bt" style="flex-wrap:wrap"><div class="row"><input type="month" class="in" style="width:auto" value="${AGRM}" max="${YM()}" aria-label="Bulan ranking" onchange="agrSetBulan(this.value)"><button class="btn ghost" onclick="agrRumus()">Cara penilaian</button>${canDbdPdf()?'<button class="btn ghost" onclick="agrPdf()">Unduh ranking antar guru</button>':''}</div><span class="mu">Klik Cara Penilaian untuk mengetahui rules.</span></div></div>`;
+  const bar=`<div class="card"><div class="bt" style="flex-wrap:wrap"><div class="row"><input type="month" class="in" style="width:auto" value="${AGRM}" max="${YM()}" aria-label="Bulan ranking" onchange="agrSetBulan(this.value)"><button class="btn ghost" onclick="agrRumus()">Cara penilaian</button>${canDbdPdf()?'<button class="btn ghost" onclick="agrPdf()">Unduh ranking antar guru</button>':''}</div></div></div>`;
   if(AGR===null)return head+bar+`<div class="card mu" style="margin-top:12px">${lbar('Memuat ranking…')}</div>`;
   return head+bar+`<div id="agr-b">${agrBody()}</div>`;
 }
@@ -4339,7 +4333,7 @@ function rkPickDraw(){
   const nm=P.k==='pa'?'perangkat ajar':'soal';
   if(P.step===0){
     modal('Pilih pengirim '+nm,
-      `<p class="mu" style="margin-top:0">Langkah 1 dari 2 — centang guru pengirim, lalu klik Lanjut untuk memilih berkas.</p>`+
+      ``+
       `<input class="in" placeholder="Cari nama guru" aria-label="Cari nama guru" value="${esc(P.q)}" oninput="rkPQ(this.value)">`+
       `<label style="display:flex;gap:8px;align-items:center;margin:10px 0 4px;font-weight:600;cursor:pointer"><input type="checkbox" id="rkp-all" onchange="rkPAll(this.checked)"> Pilih semua</label>`+
       `<div id="rkp-l" style="max-height:48vh;overflow:auto"></div>`,
@@ -4348,7 +4342,7 @@ function rkPickDraw(){
   }else{
     const sel=P.gr.map((g,i)=>[g,i]).filter(x=>P.g[x[1]]);
     modal('Pilih berkas '+nm,
-      `<p class="mu" style="margin-top:0">Langkah 2 dari 2 — centang berkas yang ingin diunduh.</p>`+
+      ``+
       `<div class="row" style="gap:8px;margin-bottom:8px"><button type="button" class="btn ghost sm" onclick="rkPFAll(true)">Centang semua</button><button type="button" class="btn ghost sm" onclick="rkPFAll(false)">Kosongkan</button></div>`+
       `<div style="max-height:52vh;overflow:auto">`+sel.map(([g,gi])=>
         `<div style="margin-bottom:14px"><label style="display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer"><input type="checkbox" class="rkp-gc" data-g="${gi}" onchange="rkPFG(${gi},this.checked)"> ${esc(g.n)}</label>`+
@@ -4796,7 +4790,7 @@ const simList=()=>{const e=$('sim-list');if(e)e.innerHTML=SIM.soal.map((q,i)=>si
 function simKgHTML(){
   const b=(t,f)=>`<button type="button" class="btn ghost sm" onclick="${f}">${t}</button>`;
   let x;
-  if(SIM.kopGbr)x=`<div><img src="data:${SIM.kopGbr.t};base64,${SIM.kopGbr.d}" alt="Gambar kop" style="max-width:100%;max-height:130px;border:1px solid var(--bd,#ddd);border-radius:6px;background:#fff"></div><div class="mc-sub">Gambar ini menjadi kop paling atas pada halaman ujian.</div>`;
+  if(SIM.kopGbr)x=`<div><img src="data:${SIM.kopGbr.t};base64,${SIM.kopGbr.d}" alt="Gambar kop" style="max-width:100%;max-height:130px;border:1px solid var(--bd,#ddd);border-radius:6px;background:#fff"></div>`;
   else if(SIM.kopAda)x='<div class="mc-sub">Gambar kop sudah tersimpan pada paket ini.</div>';
   else x=`<div class="mc-sub">${SIM.kopImg?'Ada gambar pada kop berkas Word, tetapi formatnya tidak dapat dibaca. Pilih gambar kop secara manual.':'Belum ada gambar kop.'}</div>`;
   return`<label style="margin-bottom:4px">Gambar kop (opsional, JPG/PNG)</label>${x}<div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap"><label class="btn ghost sm" style="margin:0;cursor:pointer">${SIM.kopGbr||SIM.kopAda?'Ganti gambar':'Pilih gambar'}<input type="file" accept="image/png,image/jpeg,image/gif" style="display:none" onchange="simKgPick(this)"></label>${SIM.kopGbr||SIM.kopAda?b('Hapus gambar','simKgDel()'):''}</div>`;
@@ -4962,12 +4956,12 @@ function ujRuangHTML(){
   if(!SPKL.some(x=>x.fu))return'<p class="mu">Belum ada ujian yang dibuat. Buat ujian di tab Ujian Online, lalu tautannya muncul di sini.</p>';
   const L=spkVisible().filter(x=>x.fu);
   if(!L.length)return'<p class="mu">Tidak ada ujian yang cocok dengan filter.</p>';
-  const row=(lbl,id,url,ket)=>`<div style="margin-top:10px"><label for="${id}" style="font-weight:600">${lbl}</label><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:4px"><input id="${id}" class="in" style="flex:1;min-width:220px" readonly value="${esc(url)}" onfocus="this.select()"><button type="button" class="btn pri sm" onclick="ruCopy('${id}')">Salin</button><a class="btn ghost sm" href="${esc(url)}" target="_blank" rel="noopener">Buka</a></div><div class="mc-sub">${ket}</div></div>`;
+  const row=(lbl,id,url,ket)=>`<div style="margin-top:10px"><label for="${id}" style="font-weight:600">${lbl}</label><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:4px"><input id="${id}" class="in" style="flex:1;min-width:220px" readonly value="${esc(url)}" onfocus="this.select()"><button type="button" class="btn pri sm" onclick="ruCopy('${id}')">Salin</button><a class="btn ghost sm" href="${esc(url)}" target="_blank" rel="noopener">Buka</a></div>${ket?'<div class="mc-sub">'+ket+'</div>':''}</div>`;
   const bar=`<div class="row" style="margin-bottom:10px;flex-wrap:wrap"><button type="button" class="btn ghost" onclick="ruUnduh('u')">Unduh link ujian</button><button type="button" class="btn ghost" onclick="ruUnduh('m')">Unduh link monitoring</button></div>`;
   return bar+'<div class="spk">'+L.map(x=>{
     const i=esc(x.id);
-    const mon=x.pk?row('Link monitoring (pengawas)','ru-m-'+i,pmUrl(x.pk),'Untuk pengawas: memantau siswa yang belum masuk, mengerjakan, dan selesai. Tanpa login. Jangan bagikan ke siswa.'):`<div class="mc-sub" style="margin-top:10px">Link monitoring belum tersedia. Perbarui kode Apps Script lalu deploy ulang.</div>`;
-    return`<div class="spk-c"><div class="spk-i"><div class="spk-h"><div class="spk-k"><div class="spk-t" title="${esc(x.nm)}">${esc(x.nm)}</div></div>${bd(x.fs||'BUKA')}</div>${row('Link ujian (siswa)','ru-u-'+i,ujUrl(x.fk,x.fp),'Bagikan ke siswa. Siswa wajib mengisi NISN yang terdaftar sebelum bisa melanjutkan ke soal.')}${mon}</div></div>`;
+    const mon=x.pk?row('Link monitoring (pengawas)','ru-m-'+i,pmUrl(x.pk)):`<div class="mc-sub" style="margin-top:10px">Link monitoring belum tersedia. Perbarui kode Apps Script lalu deploy ulang.</div>`;
+    return`<div class="spk-c"><div class="spk-i"><div class="spk-h"><div class="spk-k"><div class="spk-t" title="${esc(x.nm)}">${esc(x.nm)}</div></div>${bd(x.fs||'BUKA')}</div>${row('Link ujian (siswa)','ru-u-'+i,ujUrl(x.fk,x.fp))}${mon}</div></div>`;
   }).join('')+'</div>';
 }
 function ujHasilListHTML(){
@@ -4991,11 +4985,11 @@ function ujSetHTML(){
   const v=ujSetGet(),n=ujSetTarget().length;
   return`<div class="card"><h3 style="margin:0 0 4px">Pengaturan ujian</h3><p class="mu" style="margin:0 0 12px">Pengaturan ini berlaku keseluruhan: menjadi nilai awal untuk ujian baru dan dapat diterapkan sekaligus ke semua ujian yang sudah ada${S.user.r==='GURU'?' milik Anda':''}.</p>`+
     `<label for="us-jd">Judul ujian, baris 1 (jenis ujian)</label><input id="us-jd" class="in" dir="auto" maxlength="100" style="text-transform:uppercase;font-weight:700" value="${esc(v.jd)}" placeholder="PENILAIAN AKHIR SEMESTER (PAS)">`+
-    `<label for="us-sm" class="mt">Judul ujian, baris 2 (semester)</label><input id="us-sm" class="in" dir="auto" maxlength="100" style="text-transform:uppercase;font-weight:700" value="${esc(v.sm)}" placeholder="Contoh: SEMESTER GANJIL 2026/2027"><div class="mc-sub" style="margin-bottom:10px">Tampil tebal huruf kapital di halaman awal ujian siswa, di bawah kop dan di atas materi. Kosongkan bila tidak perlu.</div>`+
-    `<div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-start"><div><label for="us-dur">Waktu pengisian (menit)</label><input id="us-dur" class="in" style="max-width:180px" type="number" min="0" max="600" inputmode="numeric" placeholder="Tanpa batas" value="${esc(v.dur)}"><div class="mc-sub">Dihitung sejak NISN diverifikasi. Kosong = tanpa batas.</div></div>`+
-    `<div><label for="us-bk">Maks. keluar halaman (kali)</label><input id="us-bk" class="in" style="max-width:180px" type="number" min="0" max="50" inputmode="numeric" placeholder="Tanpa pembatasan" value="${esc(v.bk)}"><div class="mc-sub">Terlampaui = jawaban terkirim otomatis.</div></div></div>`+
+    `<label for="us-sm" class="mt">Judul ujian, baris 2 (semester)</label><input id="us-sm" class="in" dir="auto" maxlength="100" style="text-transform:uppercase;font-weight:700" value="${esc(v.sm)}" placeholder="Contoh: SEMESTER GANJIL 2026/2027">`+
+    `<div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-start"><div><label for="us-dur">Waktu pengisian (menit)</label><input id="us-dur" class="in" style="max-width:180px" type="number" min="0" max="600" inputmode="numeric" placeholder="Tanpa batas" value="${esc(v.dur)}"></div>`+
+    `<div><label for="us-bk">Maks. keluar halaman (kali)</label><input id="us-bk" class="in" style="max-width:180px" type="number" min="0" max="50" inputmode="numeric" placeholder="Tanpa pembatasan" value="${esc(v.bk)}"></div></div>`+
     `<div class="row" style="margin-top:14px"><button type="button" class="btn ghost" onclick="ujSetSave(false)">Simpan sebagai pengaturan awal</button><button type="button" class="btn pri" onclick="ujSetSave(true)"${n?'':' disabled'}>Simpan &amp; terapkan ke semua ujian (${n})</button></div>`+
-    `<p class="mu mt">Menerapkan ke semua ujian akan menimpa judul, waktu pengisian, dan batas keluar pada setiap ujian. Waktu dan batas keluar hanya berlaku untuk ujian yang sudah dibuat (punya tautan).</p></div>`;
+    `</div>`;
 }
 let UJSETBUSY=false;
 function ujSetRead(){
@@ -5162,7 +5156,7 @@ function spkUjian(id){spkOpen(id);}
 function spkDur(id){
   const x=(SPKL||[]).find(t=>t.id===id);if(!x)return;
   modal('Atur durasi ujian',
-    `<p class="mu" style="margin-top:0">Durasi dihitung sejak siswa memasukkan NISN. Kosongkan atau isi 0 bila tanpa batas waktu. Perubahan berlaku untuk siswa yang mulai sesudahnya dan untuk pengiriman jawaban berikutnya.</p>`+
+    ``+
     `<label for="spk-dur">Durasi pengerjaan (menit)</label><input id="spk-dur" class="in" type="number" min="0" max="600" inputmode="numeric" value="${x.fd||''}">`,
     [CANCEL,{t:'Simpan',c:'pri',f:()=>{
       const d=(($('spk-dur')||{}).value||'').trim();
@@ -5173,9 +5167,9 @@ function spkDur(id){
 function spkBatas(id){
   const x=(SPKL||[]).find(t=>t.id===id);if(!x)return;
   modal('Pembatasan otomatis',
-    `<p class="mu" style="margin-top:0">Atur berapa kali siswa boleh keluar dari halaman ujian (pindah tab, pindah aplikasi, atau membuka browser lain). Bila batas terlampaui, jawaban siswa terkirim otomatis dan ujiannya berakhir. Kosongkan atau isi 0 bila tanpa pembatasan.</p>`+
+    ``+
     `<label for="spk-bk">Maksimal keluar halaman (kali)</label><input id="spk-bk" class="in" type="number" min="0" max="50" inputmode="numeric" placeholder="Tanpa pembatasan" value="${x.fb||''}">`+
-    `<p class="mu mt">Contoh: diisi 3, maka saat siswa keluar untuk ke-4 kalinya jawabannya terkirim otomatis. Perubahan berlaku untuk siswa yang mulai sesudahnya.</p>`,
+    ``,
     [CANCEL,{t:'Simpan',c:'pri',f:()=>{
       const d=(($('spk-bk')||{}).value||'').trim();
       if(d!==''&&(!/^\d+$/.test(d)||+d>50))return toast('Isi angka 0 sampai 50','er');
@@ -5188,7 +5182,7 @@ function spkPantau(id){
   const x=(SPKL||[]).find(t=>t.id===id);if(!x||!x.fu)return;
   if(!x.pk)return toast('Kunci monitoring belum tersedia. Perbarui kode Apps Script lalu deploy ulang.','er');
   const url=pmUrl(x.pk);
-  modal('Tautan monitoring pengawas',`<p class="mu" style="margin-top:0">Berikan tautan ini kepada pengawas ujian. Pengawas tidak perlu login dan hanya bisa melihat status siswa (belum masuk, mengerjakan, selesai, jumlah keluar halaman). Jangan bagikan ke siswa.</p><input id="spk-url" class="in" readonly value="${esc(url)}" onfocus="this.select()"><p class="mu"><a href="${esc(url)}" target="_blank" rel="noopener">Buka di tab baru</a></p>`,
+  modal('Tautan monitoring pengawas',`<input id="spk-url" class="in" readonly value="${esc(url)}" onfocus="this.select()"><p class="mu"><a href="${esc(url)}" target="_blank" rel="noopener">Buka di tab baru</a></p>`,
     [{t:'Tutup',c:'ghost',f:()=>closeM()},{t:'Salin',c:'pri',f:()=>spkCopyUrl()}]);
 }
 const lhUrl=k=>{const u=new URL(location.href);u.search='';u.hash='';u.pathname='/';u.searchParams.set('lihat',k);return u.href;};
@@ -5196,11 +5190,11 @@ function spkLihat(id){
   const x=(SPKL||[]).find(t=>t.id===id);if(!x)return;
   if(!x.lk)return toast('Kunci belum tersedia. Perbarui kode Apps Script lalu deploy ulang.','er');
   const url=lhUrl(x.lk);
-  modal('Tautan lihat soal',`<p class="mu" style="margin-top:0">Tautan ini bisa dibuka guru tanpa login untuk melihat soal (hanya baca, tanpa kunci jawaban), misalnya saat siswa bertanya tentang soal. Jangan bagikan ke siswa.</p><input id="spk-url" class="in" readonly value="${esc(url)}" onfocus="this.select()"><p class="mu"><a href="${esc(url)}" target="_blank" rel="noopener">Buka di tab baru</a></p>`,
+  modal('Tautan lihat soal',`<input id="spk-url" class="in" readonly value="${esc(url)}" onfocus="this.select()"><p class="mu"><a href="${esc(url)}" target="_blank" rel="noopener">Buka di tab baru</a></p>`,
     [{t:'Tutup',c:'ghost',f:()=>closeM()},{t:'Salin',c:'pri',f:()=>spkCopyUrl()}]);
 }
 function spkLink(url){
-  modal('Tautan ujian',`<p class="mu" style="margin-top:0">Bagikan tautan ini kepada siswa. Siswa wajib mengisi NISN yang terdaftar pada halaman pertama sebelum bisa melanjutkan ke soal.</p><input id="spk-url" class="in" readonly value="${esc(url)}" onfocus="this.select()"><p class="mu"><a href="${esc(url)}" target="_blank" rel="noopener">Buka di tab baru</a></p>`,
+  modal('Tautan ujian',`<input id="spk-url" class="in" readonly value="${esc(url)}" onfocus="this.select()"><p class="mu"><a href="${esc(url)}" target="_blank" rel="noopener">Buka di tab baru</a></p>`,
     [{t:'Tutup',c:'ghost',f:()=>closeM()},{t:'Salin',c:'pri',f:()=>{
       const e=$('spk-url');if(!e)return;e.select();
       (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(url):Promise.reject()).then(()=>toast('Tautan disalin','ok')).catch(()=>{try{document.execCommand('copy');toast('Tautan disalin','ok');}catch(x){toast('Salin manual dari kotak tautan','er');}});
@@ -5236,7 +5230,7 @@ function hsRowNilai(b){
 function hsRows(){return(HSL.h.baris||[]).filter(b=>b.kelas===HSL.kl);}
 function hsTblHTML(){
   const H=HSL.h,rows=hsRows();
-  if(!HSL.kl)return'<p class="mu">Pilih kelas untuk menampilkan daftar siswa.</p>';
+  if(!HSL.kl)return'';
   if(!rows.length)return'<p class="mu">Belum ada siswa kelas '+esc(HSL.kl)+' yang mengirim jawaban.</p>';
   const cards=rows.map((b,i)=>{
     const ur=H.ur.map((x,j)=>{
@@ -5279,7 +5273,7 @@ function hsPageHTML(){
       sel('hs-k','Kelas',HSL.kls.map(k=>`<option value="${esc(k)}" ${k===HSL.kl?'selected':''}>${esc(k)}</option>`).join(''),"hsSet('kl',this.value)")+
       sel('hs-j','Simpan sebagai penilaian',kodes.map(k=>`<option value="${esc(k.k)}" ${k.k===HSL.kode?'selected':''}>${esc(k.l)} (skala ${k.sc.lab})</option>`).join(''),"hsSet('kode',this.value)")+
     `</div><div id="hs-t">${hsTblHTML()}</div>`+
-    `<p class="mu">Nilai = skor siswa ÷ skor maksimum × skala penilaian. ${H.ur.length?'Siswa yang skor uraiannya belum diisi dilewati. ':''}Nilai yang sudah ada pada kolom tujuan akan diganti.</p></div>`;
+    `</div>`;
 }
 function spkHasilSimpan(){
   if(!HSL)return;
@@ -5415,14 +5409,14 @@ function simPageHTML(){
   const jl=(SJL&&SJL.length?SJL.map(j=>j.n):['Ulangan Harian','Kuis','PTS','UTS','PAS','UAS','PAT','Lainnya']);
   const ban=simUj()?'<p style="margin-top:0;color:var(--er)">Ujian masih dibuka, sehingga soal belum bisa disimpan. Klik Tutup Ujian di kanan atas, lalu simpan perubahan. Identitas ujian (materi, peserta) tetap bisa disimpan saat ujian dibuka.</p>':'';
   idn+=`<label for="sim-nm">Nama paket soal *</label><input id="sim-nm" class="in" dir="auto" maxlength="150" value="${esc(SIM.nama||'')}" oninput="SIM.nama=this.value" style="margin-bottom:10px"><div id="sim-kg" style="margin-bottom:10px">${simKgHTML()}</div>`+
-    `<label for="ed-mt">Materi ujian</label><input id="ed-mt" class="in" dir="auto" maxlength="100" value="${esc(ed.mt)}" placeholder="${m.mapel?'Contoh: Shorof (kosong = '+esc(m.mapel)+')':'Contoh: Shorof'}"><div class="mc-sub" style="margin-bottom:10px">Tampil di halaman awal ujian siswa, tepat di bawah judul. Boleh berbeda dari nama mapel${m.mapel?' ('+esc(m.mapel)+')':''}.</div>`+
-    `<label>Peserta ujian (kelas)</label><div id="spk-kl" class="in" style="display:flex;flex-wrap:wrap;gap:8px 16px;height:auto;max-height:180px;overflow:auto">${klBoxes('spk',ks,ed.kl)}</div><div class="mc-sub" style="margin-bottom:10px">Satu paket soal bisa dipakai beberapa kelas. Nilai dipisah per kelas di Hasil &amp; Nilai.</div>`+
+    `<label for="ed-mt">Materi ujian</label><input id="ed-mt" class="in" dir="auto" maxlength="100" value="${esc(ed.mt)}" placeholder="${m.mapel?'Contoh: Shorof (kosong = '+esc(m.mapel)+')':'Contoh: Shorof'}">`+
+    `<label>Peserta ujian (kelas)</label><div id="spk-kl" class="in" style="display:flex;flex-wrap:wrap;gap:8px 16px;height:auto;max-height:180px;overflow:auto">${klBoxes('spk',ks,ed.kl)}</div>`+
     `<div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-start"><div><label for="ed-n">Jumlah soal</label><input id="ed-n" class="in" style="max-width:140px" readonly value="${SIM.soal.length} soal"><div class="mc-sub">Terisi otomatis</div></div>`+
-    (fu?'':`<div><label for="ed-jn">Jenis soal</label><select id="ed-jn" class="in" style="max-width:220px">${jl.map(j=>`<option ${j===ed.jn?'selected':''}>${esc(j)}</option>`).join('')}</select><div class="mc-sub">Jadi bagian tautan ujian.</div></div>`)+
-    `</div><p class="mu mt">Judul ujian, waktu pengisian, dan batas keluar halaman diatur di tab <b>Pengaturan Ujian</b> pada menu Ujian Online.</p>`;
+    (fu?'':`<div><label for="ed-jn">Jenis soal</label><select id="ed-jn" class="in" style="max-width:220px">${jl.map(j=>`<option ${j===ed.jn?'selected':''}>${esc(j)}</option>`).join('')}</select></div>`)+
+    `</div>`;
   h+=dt('id','Identitas ujian',fu?'tautan, status, materi, peserta':'materi, peserta',idn);
   h+=dt('soal','Soal ujian','tipe, opsi, kunci jawaban, dan skor',
-    ban+`<p class="mu" style="margin-top:0">Periksa tipe soal, opsi, gambar, dan kunci jawaban. Pakai ikon klip atau tombol gambar untuk menambah atau mengganti gambar.</p><div id="sim-sum"></div><div id="sim-list" style="margin-top:8px">${SIM.soal.map((q,i)=>simCard(i)).join('')}</div><div class="row" style="margin-top:8px"><button type="button" class="btn ghost" onclick="simAddQ()">+ Tambah soal</button></div>`);
+    ban+`<div id="sim-sum"></div><div id="sim-list" style="margin-top:8px">${SIM.soal.map((q,i)=>simCard(i)).join('')}</div><div class="row" style="margin-top:8px"><button type="button" class="btn ghost" onclick="simAddQ()">+ Tambah soal</button></div>`);
   h+=`<div class="row" style="margin-top:12px">${btn('Simpan perubahan','ujEdSave()',fu?'pri':'')}${buat}</div>`;
   return h;
 }
@@ -5686,7 +5680,7 @@ function rebuildGuruCard(gid){
 const rolePick=sel=>`<label>Hak akses (boleh lebih dari satu)</label><div class="row" style="gap:6px 16px" onchange="wkTog()">${ROLE_PICK.map(r=>`<label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:500"><input type="checkbox" class="u-rs" value="${r}" ${sel.indexOf(r)>=0?'checked':''}>${esc(ROLE_L[r])}</label>`).join('')}</div>`;
 const pickedRoles=()=>[...document.querySelectorAll('.u-rs:checked')].map(e=>e.value);
 const kelasUnik=()=>{const m={};SW.forEach(s=>{if(s.k)m[String(s.k).toLowerCase()]=s.k;});return Object.keys(m).map(l=>m[l]).sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));};
-const wkField=sel=>`<div id="u-wk-w" style="display:${sel?'':'none'}"><label for="u-wk">Kelas binaan (wali kelas)</label><select id="u-wk" class="in"><option value="">— Pilih kelas —</option>${kelasUnik().map(k=>`<option ${k===sel?'selected':''}>${esc(k)}</option>`).join('')}</select><p class="mu" style="margin-top:4px">Role Wali kelas hanya bisa disematkan pada user dengan hak akses Guru. Absensi kelas, Ranking antar kelas &amp; Ranking antar siswa kini ada di Dashboard dan dapat dilihat semua pengguna kecuali wali murid.</p></div>`;
+const wkField=sel=>`<div id="u-wk-w" style="display:${sel?'':'none'}"><label for="u-wk">Kelas binaan (wali kelas)</label><select id="u-wk" class="in"><option value="">— Pilih kelas —</option>${kelasUnik().map(k=>`<option ${k===sel?'selected':''}>${esc(k)}</option>`).join('')}</select></div>`;
 function wkTog(){const w=$('u-wk-w');if(w)w.style.display=pickedRoles().indexOf('WALIKELAS')>=0?'':'none';}
 const ib=(c,fn,i,t)=>`<button class="btn ghost ib ${c}" onclick="${fn}" aria-label="${t}" title="${t}">${ico(i)}</button>`;
 function aUser(){
@@ -5761,7 +5755,7 @@ function resetUn(id){
       const un=(r&&r.info&&r.info.username)||'';
       render();
       modal('Username baru',
-        `<div class="sub" style="margin:0"><div class="mu">Nama</div><b>${esc(g.n)}</b><div class="mu" style="margin-top:10px">Username baru</div><div style="font-size:1.5rem;font-weight:700;color:var(--pr)">${esc(un)}</div><p class="mu mt">Sampaikan username baru ini kepada yang bersangkutan (username lama tidak berlaku lagi).</p></div>`,
+        `<div class="sub" style="margin:0"><div class="mu">Nama</div><b>${esc(g.n)}</b><div class="mu" style="margin-top:10px">Username baru</div><div style="font-size:1.5rem;font-weight:700;color:var(--pr)">${esc(un)}</div></div>`,
         [{t:'Tutup',c:'ghost',f:()=>closeM()}]);
     }).catch(e=>toast(e.message,'er'));
   });
@@ -5806,7 +5800,7 @@ function unduhKred(){
   };
   if(perluReset){
     modal('Unduh lembar username & sandi',
-      '<p class="mu">Sebagian user belum memakai sandi default (sudah diganti sendiri atau ditetapkan admin), sehingga kolom "sandi awal" belum berlaku bagi mereka. Disarankan menjalankan <b>Reset sandi massal</b> agar semua kembali ke default sebelum lembar ini dibagikan.</p>',
+      '',
       [CANCEL,
        {t:'Reset sandi massal dulu',c:'pri',f:()=>{closeM();resetPwAll(true);}},
        {t:'Tetap unduh',c:'ghost',f:()=>{closeM();doDownload();}}]);
@@ -6258,8 +6252,8 @@ function bksM(){
   modal('Catat sesi konseling',
     `<label for="bks-t">Tanggal sesi *</label><input id="bks-t" type="date" class="in" value="${today()}" max="${today()}">`+
     `<label for="bks-j">Jenis sesi *</label><select id="bks-j" class="in" onchange="bksJtog()">${BK_SJ.map(j=>`<option>${esc(j)}</option>`).join('')}</select>`+
-    `<div id="bks-sw-w"><label for="bks-sw">Siswa *</label><select id="bks-sw" class="in">${ks.map(k=>`<optgroup label="Kelas ${esc(k)}">${SW.filter(s=>s.k===k).map(s=>`<option value="${esc(s.id)}">${esc(s.n)}</option>`).join('')}</optgroup>`).join('')}</select><p class="mu" style="margin-top:4px">Sesi kelompok: cukup pilih salah satu anggota; anggota lain dituliskan pada ringkasan.</p></div>`+
-    `<div id="bks-k-w" style="display:none"><label for="bks-k">Kelas *</label><select id="bks-k" class="in">${ks.map(k=>`<option value="${esc(k)}">Kelas ${esc(k)}</option>`).join('')}</select><p class="mu" style="margin-top:4px">Sesi klasikal diadakan untuk satu kelas (bimbingan klasikal).</p></div>`+
+    `<div id="bks-sw-w"><label for="bks-sw">Siswa *</label><select id="bks-sw" class="in">${ks.map(k=>`<optgroup label="Kelas ${esc(k)}">${SW.filter(s=>s.k===k).map(s=>`<option value="${esc(s.id)}">${esc(s.n)}</option>`).join('')}</optgroup>`).join('')}</select></div>`+
+    `<div id="bks-k-w" style="display:none"><label for="bks-k">Kelas *</label><select id="bks-k" class="in">${ks.map(k=>`<option value="${esc(k)}">Kelas ${esc(k)}</option>`).join('')}</select></div>`+
     `<label for="bks-mt">Ringkasan / materi sesi *</label><textarea id="bks-mt" class="in" rows="3" placeholder="Ringkasan pembicaraan, masalah yang diangkat, dan kesimpulannya"></textarea>`+
     `<label for="bks-hs">Hasil / rencana tindak lanjut (opsional)</label><textarea id="bks-hs" class="in" rows="2" placeholder="Contoh: siswa setuju mengikuti jadwal konseling mingguan"></textarea>`,
     [CANCEL,{t:'Simpan sesi',c:'pri',f:bksSimpan}]);
@@ -6807,7 +6801,7 @@ function vKesJenis(){
   }
   const jl=KJLS||[],ed=S.kjed?jl.find(x=>x.id===S.kjed):null;
   const form=`<div class="card" id="kj-form"><h3 style="margin:0 0 4px">${ed?'Ubah jenis pelanggaran':'Tambah jenis pelanggaran'}</h3>`+
-    `<p class="mu" style="margin:0 0 6px">Poin berlaku untuk laporan baru; poin laporan lama tidak ikut berubah. Jenis yang masih dipakai laporan yang belum selesai tidak bisa dihapus.</p>`+
+    ``+
     `<label for="kj-n">Nama jenis</label><input id="kj-n" class="in" maxlength="80" placeholder="Contoh: Tidur saat pembelajaran" value="${ed?esc(ed.n):''}">`+
     `<label for="kj-p">Poin</label><input id="kj-p" type="number" inputmode="numeric" class="in" min="0" max="9999" placeholder="10" value="${ed?esc(ed.p):''}">`+
     `<div class="row" style="margin-top:12px"><button class="btn pri" onclick="kesJenisSimpan()">${ed?'Simpan perubahan':'+ Tambah jenis'}</button>${ed?`<button class="btn ghost" onclick="kesJenisBatal()">Batal</button>`:''}</div></div>`;
@@ -7043,8 +7037,8 @@ function vNilai(){
   let body;
   if(!mpAll.length)body=`<div class="note">${gur?'Belum ada mata pelajaran yang Anda ampu.':'Belum ada mata pelajaran.'} ${hint}</div>`;
   else if(!klAll.length)body=`<div class="note">Belum ada data siswa. ${hint}</div>`;
-  else if(!m)body='<p class="mu mt">Pilih mata pelajaran terlebih dahulu.</p>';
-  else if(!S.nk)body=kl.length?'<p class="mu mt">Pilih kelas.</p>':`<div class="note">Mapel ini tidak berlaku untuk kelas mana pun yang terdaftar. Atur di menu Kelola penilaian.</div>`;
+  else if(!m)body='';
+  else if(!S.nk)body=kl.length?'':`<div class="note">Mapel ini tidak berlaku untuk kelas mana pun yang terdaftar. Atur di menu Kelola penilaian.</div>`;
   else if(NLK!==S.nm+'|'+S.nk)body='<div class="mt">'+lbar('Memuat nilai…')+'</div>';
   else body=nilaiTable(m,ro);
   const jSel=(m&&S.nk)?`<select class="in" style="width:auto" aria-label="Jenis penilaian" onchange="nilSelJ(this)"><option value="" ${S.njv?'':'selected'}>Semua penilaian</option>${nj().map(j=>`<option value="${esc(j.k)}" ${S.njv===j.k?'selected':''}>${esc(j.l)} (${j.n})</option>`).join('')}</select>`:'';
@@ -7062,11 +7056,11 @@ function nilaiTable(m,ro){
   const inp=(s,c,mob)=>{const v=NL[s.id+'|'+c.k]??'';
     return`<input class="in nl${nlLow(v,kk,c.sc)?' kk-lo':''}" oninput="nlMark(this)" type="number" min="${c.sc.mn}" max="${c.sc.mx}" step="any" inputmode="decimal" ${mob?'':'style="width:68px;padding:6px;text-align:center"'} data-s="${s.id}" data-k="${c.k}" data-o="${esc(v)}" value="${esc(v)}" aria-label="${esc(s.n+' '+c.l+' '+c.i)}" ${ro?'disabled':''}>`;};
   const info=`<p class="mu mt">${sw.length} siswa · ${esc(m.n)}${mpGuru(m).length?' · pengampu: '+esc(mpGuruN(m,S.user.id)):''} · kelas ${esc(S.nk)} · skala ${skT}${kk===null?'':' · KKM '+kk}. ${S.njv?'':'Semua jenis penilaian tampil. '}Kosongkan jika belum ada.</p>`+
-    (kk===null?`<p class="mu">KKM mapel ini belum diatur, sehingga tanda merah belum aktif. Atur di menu Kelola penilaian → tab Mata pelajaran → Ubah.</p>`:`<p class="mu">Angka <span class="kk-t">merah</span> = nilai di bawah KKM (${kk}).</p>`);
+    (kk===null?``:`<p class="mu">Angka <span class="kk-t">merah</span> = nilai di bawah KKM (${kk}).</p>`);
   const pdfBtn=`<button class="btn ghost" onclick="nilaiPdf()">Unduh daftar nilai</button>`;
   const kkBtn=(ro||kk===null)?'':`<button class="btn ghost" onclick="nilIsiKkm()" title="Mengisi semua kolom yang masih kosong dengan nilai KKM">Isi kolom kosong dengan KKM</button>`;
   if(isMob()){
-    return(ro?'':`<div class="row" style="margin:12px 0"><button class="btn pri" onclick="saveNil()">Simpan nilai (massal)</button>${kkBtn}<span class="mu">Isi nilai pada kartu di bawah, lalu simpan sekali untuk semua siswa.</span></div>`)+
+    return(ro?'':`<div class="row" style="margin:12px 0"><button class="btn pri" onclick="saveNil()">Simpan nilai (massal)</button>${kkBtn}</div>`)+
       `<div class="mcl">${sw.map((s,i)=>{
         const vals=cols.map(c=>NL[s.id+'|'+c.k]).filter(v=>v!==undefined&&v!==null&&v!=='');
         const avg=vals.length?Math.round(vals.reduce((a,b)=>a+ +b,0)/vals.length*100)/100:null;
@@ -7180,7 +7174,7 @@ function aNilaiSw(){
   return`<div class="card"><div class="bt" style="flex-wrap:wrap"><h3>Daftar siswa</h3><div class="row">`+
   `<select class="in" style="width:auto" aria-label="Kelas" onchange="S.nf=this.value;render(true)">${kl.map(k=>`<option ${k===S.nf?'selected':''}>${esc(k)}</option>`).join('')||'<option value="">(belum ada kelas)</option>'}</select>`+
   `<button class="btn ghost" onclick="swPdfM()">Unduh PDF</button><button class="btn ghost" onclick="impSw()">Impor siswa</button>${S.nf?'<button class="btn ghost" style="color:var(--er)" onclick="delKls()">Hapus kelas</button>':''}</div></div>`+
-  `<p class="mu" style="margin:8px 0 0">NISN wajib diisi agar wali murid bisa masuk ke aplikasi menggunakan NISN anak (tanpa kata sandi).</p>`+
+  ``+
   (isMob()
     ?`<div class="mcl" style="margin-top:12px">`+(list.map(s=>`<div class="mcard"><div class="mc-h"><div><b>${esc(s.n)}</b><div class="mc-sub">Kelas ${esc(s.k)} · NISN ${s.nisn?esc(s.nisn):'<span style="color:var(--er)">belum diisi</span>'}</div></div></div><div class="mc-f" style="justify-content:flex-end"><span class="acts">${ib('',`editSw('${s.id}')`,'edit','Ubah siswa')}${ib('del',`delSw('${s.id}')`,'trash','Hapus siswa')}</span></div></div>`).join('')||'<div class="mcard"><span class="mu">Belum ada siswa. Klik Impor siswa.</span></div>')+`</div>`
     :`<div class="tw" style="margin-top:12px"><table class="tu"><thead><tr><th>No<th>NISN<th>Nama<th>Kelas<th>Aksi</thead><tbody>`+
@@ -7193,7 +7187,7 @@ function swPdfM(){
   if(!kl.length)return toast('Belum ada data siswa','er');
   const sel=kl.indexOf(S.nf)>=0?[S.nf]:[];
   modal('Unduh daftar siswa (PDF)',
-    `<p class="mu" style="margin-top:0">Pilih satu atau beberapa kelas. Setiap kelas dicetak pada halaman baru, ukuran A4 potret, berurutan sesuai abjad nama.</p>`+
+    ``+
     `<div class="row" style="gap:8px 16px;flex-wrap:wrap;margin:8px 0">${klBoxes('swp',kl,sel)}</div>`+
     `<label style="display:flex;align-items:center;gap:6px;font-weight:500;margin-top:12px;cursor:pointer"><input type="checkbox" id="swp-ket">Tambah kolom Keterangan (kosong, untuk catatan)</label>`,
     [CANCEL,{t:'Unduh PDF',c:'pri',f:()=>{
@@ -7238,7 +7232,7 @@ function swPdf(kls,ket){
 function aNilaiMp(){
   const tagKelas=m=>`<span class="tag">${m.kl&&m.kl.length?esc(m.kl.join(', ')):'Semua kelas'}</span>`+(kkmOf(m)!==null?`<span class="tag">KKM ${kkmOf(m)}</span>`:'');
   return`<div class="bt" style="flex-wrap:wrap"><h3>Mata pelajaran</h3><div class="row"><button class="btn ghost" onclick="impMapel()">Impor mapel (Excel)</button><button class="btn pri" onclick="mpNew()">Tambah mapel</button></div></div>`+
-  `<p class="mu" style="margin:6px 0 0">Kelas mapel mengikuti penugasan guru pengampunya</p>`+
+  ``+
   (isMob()
     ?`<div class="mcl" style="margin-top:12px">`+(MP.map(m=>`<div class="mcard">${mzone(`mpEdit('${m.id}')`,
       `<div class="mc-h"><div><b>${esc(m.n)}</b><div class="mc-sub">Pengampu: ${mpGuru(m).length?esc(mpAmpuTxt(m)):'belum diatur'}</div></div><div class="mc-more">Ubah ›</div></div><div class="mc-chips">${tagKelas(m)}</div>`)}<div class="mc-f" style="justify-content:flex-end"><span class="acts">${ib('del',`delMapel('${m.id}')`,'trash','Hapus mapel')}</span></div></div>`).join('')||'<div class="mcard"><span class="mu">Belum ada mata pelajaran.</span></div>')+`</div>`
@@ -7266,10 +7260,10 @@ function mpModal(id){
   }
   if(!rowsInit.length)rowsInit.push({g:'',k:''});
   modal(m?'Ubah mata pelajaran':'Tambah mata pelajaran',
-    (m?'':`<p class="mu">Jenis penilaian beserta skalanya diatur di tab "Jenis penilaian" dan berlaku untuk semua mapel.</p>`)+
+    (m?'':``)+
     `<label for="mp-n">Nama mata pelajaran</label><input id="mp-n" class="in" value="${esc(m?m.n:'')}" placeholder="Contoh: Matematika">`+
-    `<label for="mp-kkm">KKM (batas minimal nilai dianggap cukup)</label><input id="mp-kkm" type="number" min="0" max="100" step="any" inputmode="decimal" class="in" value="${m&&kkmOf(m)!==null?kkmOf(m):''}" placeholder="Contoh: 75 (kosongkan bila tidak dipakai)"><p class="mu" style="margin:2px 0 6px">Nilai siswa di bawah KKM tampil <b style="color:var(--er)">merah</b> di aplikasi dan PDF. Berlaku untuk semua jenis penilaian mapel ini (skala selain 0–100 dihitung proporsional).</p>`+
-    `<label>Guru pengampu &amp; kelasnya</label><p class="mu" style="margin:2px 0 6px">Pilih nama guru, lalu pilih kelasnya. Klik <b>+ Tambah</b> bila ada guru lain yang mengajar mapel ini di kelas lain (atau guru yang sama di kelas lain). <b>Semua kelas</b> = mengampu semua kelas.</p>`+
+    `<label for="mp-kkm">KKM (batas minimal nilai dianggap cukup)</label><input id="mp-kkm" type="number" min="0" max="100" step="any" inputmode="decimal" class="in" value="${m&&kkmOf(m)!==null?kkmOf(m):''}" placeholder="Contoh: 75 (kosongkan bila tidak dipakai)">`+
+    `<label>Guru pengampu &amp; kelasnya</label>`+
     (G.some(g=>hasR(g,'GURU'))
       ?`<div id="mp-rows" style="max-height:260px;overflow:auto">${rowsInit.map(r=>mpRowHtml(r.g,r.k)).join('')}</div><button type="button" class="btn ghost" onclick="mpAddRow()">+ Tambah</button>`
       :'<p class="mu">Belum ada guru.</p>'),
@@ -7507,7 +7501,7 @@ function jdAllView(kls){
   return`<div class="card"><div class="bt" style="flex-wrap:wrap"><div><h3>Semua jadwal mapel</h3></div><div class="row"><button class="btn ghost" onclick="jdAllPdf()">Unduh jadwal semua kelas</button></div></div>${jdTog('all')}`+
     (dirty.length?`<div class="note">Tampilan ini memuat perubahan yang belum disimpan pada kelas ${esc(dirty.join(', '))}.</div>`:'')+
     `<div class="stats"><div class="stat"><b>${kls.length}</b><span>Kelas</span></div><div class="stat"><b>${total}</b><span>Jam pelajaran terisi</span></div>${warn?`<div class="stat ${conf?'er':'ok'}"><b>${conf}</b><span>Jam bentrok</span></div>`:''}</div>`+
-    tabel+`<p class="mu mt">Sel kosong berarti tidak ada pelajaran pada jam tersebut. Kolom pertama tetap terlihat saat tabel digeser ke samping.</p></div>`;
+    tabel+`</div>`;
 }
 function jdAllPdf(){
   if(needP(jdAllPdf,arguments))return;
@@ -7599,11 +7593,11 @@ function jdManModal(h,j){
   const opt=(x,sel)=>`<option value="${x}"${x===sel?' selected':''}>${x}</option>`;
   modal('Istirahat & kegiatan tambahan',
     `<label for="jm-t">Jenis</label><select id="jm-t" class="in" onchange="jdManT()"><option value="man">Kegiatan tambahan (literasi, apel, dll)</option><option value="ist">\u2615 Istirahat</option></select>`+
-    `<p class="mu">Isi jam-jam tertentu dengan kegiatan non-mapel seperti literasi, apel, atau pembiasaan. Jam mulai-selesai dihitung dari pengaturan <b>mulai jam</b> dan <b>menit per JP</b>. Kegiatan ini tidak mewajibkan absensi.</p>`+
+    ``+
     `<div id="jm-nw"><label for="jm-n">Nama kegiatan</label><input id="jm-n" class="in" list="jm-dl" maxlength="40" placeholder="Contoh: Literasi"></div><datalist id="jm-dl">${Object.keys(names).sort(jdNum).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`+
     `<label for="jm-h">Hari</label><select id="jm-h" class="in"><option value="0">Semua hari (Senin\u2013Sabtu)</option>${[1,2,3,4,5,6,7].map(x=>`<option value="${x}"${x===h0?' selected':''}>${JD_HARI[x]}</option>`).join('')}</select>`+
     `<div class="row" style="gap:10px;margin-top:6px"><div style="flex:1"><label for="jm-a">Dari jam ke-</label><select id="jm-a" class="in" onchange="jdManPv()">${jn.map(x=>opt(x,j0)).join('')}</select></div><div style="flex:1"><label for="jm-b">Sampai jam ke-</label><select id="jm-b" class="in" onchange="jdManPv()">${jn.map(x=>opt(x,j0)).join('')}</select></div></div>`+
-    `<p id="jm-pv" class="mu mt"></p><label class="jd-ck" style="margin-top:8px"><input type="checkbox" id="jm-all" ${jdSaOn()?'checked':''}> Terapkan ke <b>semua kelas</b> (${jdKlsAll().length} kelas)</label><p class="mu">Sel pada rentang itu yang sudah terisi akan diganti, termasuk mapel di kelas lain bila dicentang semua kelas. Perubahan baru tersimpan setelah klik <b>Simpan jadwal</b> / <b>Simpan semua kelas</b>.</p>`,
+    `<p id="jm-pv" class="mu mt"></p><label class="jd-ck" style="margin-top:8px"><input type="checkbox" id="jm-all" ${jdSaOn()?'checked':''}> Terapkan ke <b>semua kelas</b> (${jdKlsAll().length} kelas)</label>`,
   [CANCEL,{t:'Terapkan',c:'pri',f:()=>{
     const tp=$('jm-t').value,all=$('jm-all').checked;
     const nm=($('jm-n').value||'').replace(/[:|\r\n\t]+/g,' ').replace(/\s+/g,' ').trim().slice(0,40);
@@ -7844,7 +7838,7 @@ function kopCancel(){KED='';KD=null;render(true);}
 function kopEditor(){
   const al=[['left','Rata kiri'],['center','Tengah'],['right','Rata kanan']];
   setTimeout(kopPrev,0);
-  const logoBox=(side,lbl)=>`<div class="mcard" style="margin-top:10px"><b>${lbl}</b><p class="mu" style="margin:2px 0 0">Opsional. Gambar otomatis diperkecil (maks. 300 px). Format PNG/JPG.</p><div class="row" style="margin-top:8px;align-items:center"><span id="k-th${side}"></span><button class="btn ghost sm" onclick="$('k-f${side}').click()">Unggah logo</button><button class="btn ghost sm" id="k-del${side}" onclick="kopLogoDel('${side}')">Hapus logo</button><input id="k-f${side}" type="file" accept="image/png,image/jpeg" hidden onchange="kopLogo(this,'${side}')"></div></div>`;
+  const logoBox=(side,lbl)=>`<div class="mcard" style="margin-top:10px"><b>${lbl}</b><div class="row" style="margin-top:8px;align-items:center"><span id="k-th${side}"></span><button class="btn ghost sm" onclick="$('k-f${side}').click()">Unggah logo</button><button class="btn ghost sm" id="k-del${side}" onclick="kopLogoDel('${side}')">Hapus logo</button><input id="k-f${side}" type="file" accept="image/png,image/jpeg" hidden onchange="kopLogo(this,'${side}')"></div></div>`;
   return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>${KED==='new'?'Tambah kop':'Ubah kop'}</h2></div><div class="row"><button class="btn ghost" onclick="kopCancel()">Batal</button><button class="btn pri" onclick="saveKop()">Simpan kop</button></div></div>`+
   `<div class="card"><h3>Identitas kop</h3><label for="k-n">Nama kop (untuk pilihan saat unduh)</label><input id="k-n" class="in" value="${esc(KD.nm)}" placeholder="Contoh: Kop MI, Kop Muallimin" oninput="kopSet('nm',this.value)">`+
   `<label class="jd-ck" style="margin-top:10px"><input type="checkbox" ${KD.def?'checked':''} onchange="kopSet('def',this.checked)"> Jadikan kop utama (terpilih otomatis saat unduh)</label></div>`+
@@ -7969,7 +7963,7 @@ function aDashai(){
     if(DAI.kondisi_siswa)h+=sec('Kondisi kesiswaan & bimbingan konseling','<p>'+esc(DAI.kondisi_siswa)+'</p>'+(DAI.siswa_perhatian.length?`<div class="mt">${nl(DAI.siswa_perhatian)}</div>`:''));
   if(DAI.kondisi_sarpras)h+=sec('Kondisi sarana prasarana','<p>'+esc(DAI.kondisi_sarpras)+'</p>'+(DAI.sarpras_perhatian.length?`<div class="mt">${nl(DAI.sarpras_perhatian)}</div>`:''));
   if(DAI.kondisi_izin)h+=sec('Izin guru','<p>'+esc(DAI.kondisi_izin)+'</p>');
-  if(DAI.agenda_rapat.length)h+=sec('Agenda rapat',ul(DAI.agenda_rapat)+`<div class="row" style="margin-top:12px"><button class="btn pri" onclick="dashaiCopy()">Copy Draft Rapat</button><span class="mu">Salin seluruh ringkasan sebagai draft rapat.</span></div>`);
+  if(DAI.agenda_rapat.length)h+=sec('Agenda rapat',ul(DAI.agenda_rapat)+`<div class="row" style="margin-top:12px"><button class="btn pri" onclick="dashaiCopy()">Copy Draft Rapat</button></div>`);
   h+=`<p class="mu">Angka dihitung sistem; narasi dibuat AI pada ${esc(DAI_TS)} untuk ${esc(per().l||'-')}. Mohon ditinjau sebelum dipakai di rapat.</p>`;
   return h;
 }
@@ -8137,7 +8131,7 @@ function wJadwal(){
     grid=`<div class="jdg-wrap"><table class="jdg"><thead><tr><th class="jh">Jam ke-</th>${D.days.map(h=>`<th${h===today?' style="color:var(--pr)"':''}>${JD_HARI[h]}</th>`).join('')}</tr></thead><tbody>`+
       Array.from({length:D.n},(_,i)=>{const j=i+1;return`<tr><th class="jh" scope="row">${j}<div class="jdc-g">${jdWk(cfg,j,j)}</div></th>${D.days.map(h=>{const c=wjCell((D.cells[h]||{})[j]);return`<td class="${c.cls}" style="${c.st}">${c.html}</td>`;}).join('')}</tr>`;}).join('')+`</tbody></table></div>`;
   }
-  return head+`<div class="card">${grid}<p class="mu mt">Sel kosong berarti tidak ada pelajaran pada jam tersebut. Jadwal diatur oleh admin madrasah.</p></div>`;
+  return head+`<div class="card">${grid}</div>`;
 }
 function wDash(){
   const d=WD||{sw:{},nil:[],am:[],ak:[],ax:[],ksl:[],kpr:[],bks:[],jdg:[],ek:[]};
