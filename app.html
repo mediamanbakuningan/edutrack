@@ -1643,7 +1643,7 @@ function go(k){
   cancelPend();if(k!=='kop')KED=null;
   if(k==='perangkat')PAL=null;
     if(k==='soal'){SUL=null;SQS=null;}
-  if(k==='ujian'){SPKL=null;SPKK='';S.up='';HSL=null;SIM=null;}
+  if(k==='ujian'){SPKL=null;SPKK='';S.up='';S.ujt='';S.fus='';HSL=null;SIM=null;}
   if(k==='dbd'){S.dt='lap';AGR=null;AGRB=false;AKL=null;AKR=null;S.akc='';AKP=null;AKPB=false;AKSP=null;AKSPB=false;PRK=null;PRKB=false;SRK=null;SRKB=false;S.rkq='';S.rks='';RLP=null;RLPB=false;}
   if(k==='absmapel'){AML=null;AMR=null;AMK=null;S.amd='';}
   if(k==='abseskul'){AXS=null;AXL=null;AXR=null;}
@@ -2370,7 +2370,7 @@ function klSync(p){const a=document.querySelectorAll('.'+p+'-kc'),c=$(p+'-kall')
 const timeShow=u=>esc(String(u||'').replace('T',' ').slice(0,16));
 const isPAAdm=()=>S.user.r==='ADMIN'||S.user.r==='KURIKULUM';
 const screator=g=>S.user.r==='GURU'?'':(g===S.user.id?'Anda':gname(g));
-function msReset(){thReset();THIB=false;THLB=false;THRB=false;PRK=null;PRKB=false;SRK=null;SRKB=false;S.rkq='';S.rks='';PAL=null;SQL=null;PKL=null;PALB=false;SQLB=false;PKLB=false;PAF=[];PA_KEEP=[];PAF_BUSY=0;AMP=null;AMPB=false;AMPC=[];PJL=null;PJLB=false;PAJN=[];PJED='';SUL=null;SULB=false;SJL=null;SJLB=false;SUD='';SUF=[];SU_KEEP=[];SUF_BUSY=0;SJJED='';S.paq='';S.pae='';S.dt='lap';SQS=null;SQSB=false;RLP=null;RLPB=false;S.rlp='';S.pm='';S.pk='';S.pj='';S.pg='';S.sg='';S.fkp='';S.fks='';S.fmp='';S.fms='';S.fgp='';S.fgs='';S.xg='';S.fxm='';S.fku='';GCAT={pa:null,so:null};GCATB={pa:false,so:false};S.sm='';S.sk='';S.suq='';S.suj='';absReset();S.am='';S.ami='';S.ak='';S.at='isi';S.amd='';S.arm='';S.ae='';S.aet='isi';S.aed='';S.aerm='';S.akc='';S.akb='';JDML=null;JDG={};JDMLB=false;S.nt='';IZ=[];IZN=null;IZL=null;IZLB=false;S.iztab='';BKSL=null;BKSLB=false;SPGL=null;SPGLB=false;SPA=[];SPP=[];SPN=null;SALS=null;SALSB=false;SPLS=null;SPLSB=false;SILS=null;SILSB=false;S.sat='';S.spt='';S.srkat='';KSL=[];KSN=null;KSPL=null;KSPLB=false;KPLS=null;KPLSB=false;KJLS=null;KJLSB=false;KJWK='';KEGLS=null;KEGLSB=false;S.kltab='';S.kpf='';S.kpq='';S.kegj='';AKP=null;AKPB=false;AKPM='';AKSP=null;AKSPB=false;AKSPM='';AKSPK='';AN={};ANB='';ANE='';}
+function msReset(){thReset();THIB=false;THLB=false;THRB=false;PRK=null;PRKB=false;SRK=null;SRKB=false;S.rkq='';S.rks='';PAL=null;SQL=null;PKL=null;PALB=false;SQLB=false;PKLB=false;PAF=[];PA_KEEP=[];PAF_BUSY=0;AMP=null;AMPB=false;AMPC=[];PJL=null;PJLB=false;PAJN=[];PJED='';SUL=null;SULB=false;SJL=null;SJLB=false;SUD='';SUF=[];SU_KEEP=[];SUF_BUSY=0;SJJED='';S.paq='';S.pae='';S.dt='lap';SQS=null;SQSB=false;RLP=null;RLPB=false;S.rlp='';S.pm='';S.pk='';S.pj='';S.pg='';S.sg='';S.fkp='';S.fks='';S.fmp='';S.fms='';S.fgp='';S.fgs='';S.fus='';S.xg='';S.fxm='';S.fku='';GCAT={pa:null,so:null};GCATB={pa:false,so:false};S.sm='';S.sk='';S.suq='';S.suj='';absReset();S.am='';S.ami='';S.ak='';S.at='isi';S.amd='';S.arm='';S.ae='';S.aet='isi';S.aed='';S.aerm='';S.akc='';S.akb='';JDML=null;JDG={};JDMLB=false;S.nt='';IZ=[];IZN=null;IZL=null;IZLB=false;S.iztab='';BKSL=null;BKSLB=false;SPGL=null;SPGLB=false;SPA=[];SPP=[];SPN=null;SALS=null;SALSB=false;SPLS=null;SPLSB=false;SILS=null;SILSB=false;S.sat='';S.spt='';S.srkat='';KSL=[];KSN=null;KSPL=null;KSPLB=false;KPLS=null;KPLSB=false;KJLS=null;KJLSB=false;KJWK='';KEGLS=null;KEGLSB=false;S.kltab='';S.kpf='';S.kpq='';S.kegj='';AKP=null;AKPB=false;AKPM='';AKSP=null;AKSPB=false;AKSPM='';AKSPK='';AN={};ANB='';ANE='';}
 
 function ampLoad(){
   if(AMP||AMPB)return;
@@ -2397,7 +2397,7 @@ function ampuGuruIds(m,k){
 const ampuGurus=(m,k)=>ampuGuruIds(m,k).map(id=>gname(id)).filter(n=>n&&n!=='-');
 /* Baris relasi kelas-mapel-guru untuk tiga dropdown yang saling terhubung */
 function cascRows(view){
-  if(view==='ujian')return(SPKL||[]).flatMap(x=>klSel(x.kl).map(k=>({k,m:x.mp||'',g:x.g||'',gn:x.gn||gname(x.g)})));
+  if(view==='ujian')return(SPKL||[]).filter(x=>(S.ujt!=='hasil'||x.fu)&&(!S.fus||spkSt(x)===S.fus)).flatMap(x=>klSel(x.kl).map(k=>({k,m:x.mp||'',g:x.g||'',gn:x.gn||gname(x.g)})));
   const out=[];
   (AMP||[]).forEach(a=>(a.ks||[]).forEach(k=>{
     const ids=ampuGuruIds(a.m,k);
@@ -4654,14 +4654,89 @@ function simLanjut(info,nama,upl,tot){
 /* ===== Tab Ujian Online: pilih mapel & kelas, daftar paket soal, halaman Hasil & Nilai dan Edit soal ===== */
 function vUjian(){
   if(S.up==='edit'&&SIM&&SIM.page)return simPageHTML();
-  if(S.up==='hasil'&&HSL)return hsPageHTML();
+  const can=spkCan();
+  if(!can)S.ujt='';
+  const tabs=can?ujTabsHTML():'';
+  if(S.up==='hasil'&&HSL){S.ujt='hasil';return(can?ujTabsHTML():'')+hsPageHTML();}
   S.up='';
-  return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Ujian Online</h2></div><div class="row">${spkFilterHTML()}</div></div>`+spkHTML();
+  const head=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Ujian Online</h2></div>`;
+  if(S.ujt==='set')return head+`</div>`+tabs+ujSetHTML();
+  if(S.ujt==='hasil')return head+`<div class="row">${spkFilterHTML()}</div></div>`+tabs+ujHasilListHTML();
+  return head+`<div class="row">${spkFilterHTML()}</div></div>`+tabs+spkHTML();
+}
+/* Tiga tab: Ujian Online - Hasil & Nilai - Pengaturan */
+function ujTabsHTML(){
+  const t=S.ujt||'',b=(k,l)=>`<button class="btn ${t===k?'pri':'ghost'}" onclick="ujTab('${k}')">${l}</button>`;
+  return`<div class="dnav" style="margin:12px 0">${b('','Ujian Online')}${b('hasil','Hasil &amp; Nilai')}${b('set','Pengaturan')}</div>`;
+}
+function ujTab(k){S.ujt=k;HSL=null;S.up='';render(true);}
+function ujHasilListHTML(){
+  if(SPKL===null){spkLoad();return`<div class="card mu">${lbar('Memuat…')}</div>`;}
+  const all=SPKL.filter(x=>x.fu);
+  if(!all.length)return'<p class="mu">Belum ada ujian yang dibuat. Buat ujian di tab Ujian Online, lalu hasilnya muncul di sini.</p>';
+  const L=spkVisible().filter(x=>x.fu);
+  if(!L.length)return'<p class="mu">Tidak ada ujian yang cocok dengan filter.</p>';
+  return'<div class="spk">'+L.map(x=>spkCard(x,true)).join('')+'</div>';
+}
+/* ===== Tab Pengaturan Ujian: judul, waktu pengisian, maks. keluar (berlaku keseluruhan) ===== */
+const ujSetKey=()=>'er-ujset-'+((S.user&&S.user.id)||'');
+function ujSetGet(){
+  let o={};try{o=JSON.parse(localStorage.getItem(ujSetKey())||'{}')||{};}catch(e){o={};}
+  return{jd:o.jd!==undefined?String(o.jd):UJ_JD_DEF,sm:o.sm!==undefined?String(o.sm):ujSemDef(),dur:o.dur!==undefined?String(o.dur):'',bk:o.bk!==undefined?String(o.bk):''};
+}
+function ujSetStore(o){try{localStorage.setItem(ujSetKey(),JSON.stringify(o));}catch(e){}}
+function ujSetTarget(){return(SPKL||[]).filter(x=>S.user.r==='GURU'?x.g===S.user.id:true);}
+function ujSetHTML(){
+  if(SPKL===null){spkLoad();return`<div class="card mu">${lbar('Memuat…')}</div>`;}
+  const v=ujSetGet(),n=ujSetTarget().length;
+  return`<div class="card"><h3 style="margin:0 0 4px">Pengaturan ujian</h3><p class="mu" style="margin:0 0 12px">Pengaturan ini berlaku keseluruhan: menjadi nilai awal untuk ujian baru dan dapat diterapkan sekaligus ke semua ujian yang sudah ada${S.user.r==='GURU'?' milik Anda':''}.</p>`+
+    `<label for="us-jd">Judul ujian, baris 1 (jenis ujian)</label><input id="us-jd" class="in" dir="auto" maxlength="100" style="text-transform:uppercase;font-weight:700" value="${esc(v.jd)}" placeholder="PENILAIAN AKHIR SEMESTER (PAS)">`+
+    `<label for="us-sm" class="mt">Judul ujian, baris 2 (semester)</label><input id="us-sm" class="in" dir="auto" maxlength="100" style="text-transform:uppercase;font-weight:700" value="${esc(v.sm)}" placeholder="Contoh: SEMESTER GANJIL 2026/2027"><div class="mc-sub" style="margin-bottom:10px">Tampil tebal huruf kapital di halaman awal ujian siswa, di bawah kop dan di atas materi. Kosongkan bila tidak perlu.</div>`+
+    `<div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-start"><div><label for="us-dur">Waktu pengisian (menit)</label><input id="us-dur" class="in" style="max-width:180px" type="number" min="0" max="600" inputmode="numeric" placeholder="Tanpa batas" value="${esc(v.dur)}"><div class="mc-sub">Dihitung sejak NISN diverifikasi. Kosong = tanpa batas.</div></div>`+
+    `<div><label for="us-bk">Maks. keluar halaman (kali)</label><input id="us-bk" class="in" style="max-width:180px" type="number" min="0" max="50" inputmode="numeric" placeholder="Tanpa pembatasan" value="${esc(v.bk)}"><div class="mc-sub">Terlampaui = jawaban terkirim otomatis.</div></div></div>`+
+    `<div class="row" style="margin-top:14px"><button type="button" class="btn ghost" onclick="ujSetSave(false)">Simpan sebagai pengaturan awal</button><button type="button" class="btn pri" onclick="ujSetSave(true)"${n?'':' disabled'}>Simpan &amp; terapkan ke semua ujian (${n})</button></div>`+
+    `<p class="mu mt">Menerapkan ke semua ujian akan menimpa judul, waktu pengisian, dan batas keluar pada setiap ujian. Waktu dan batas keluar hanya berlaku untuk ujian yang sudah dibuat (punya tautan).</p></div>`;
+}
+let UJSETBUSY=false;
+function ujSetRead(){
+  const g=i=>(($(i)||{}).value||'').trim();
+  return{jd:g('us-jd').toUpperCase(),sm:g('us-sm').toUpperCase(),dur:g('us-dur'),bk:g('us-bk')};
+}
+function ujSetCheck(o){
+  if(o.dur!==''&&(!/^\d+$/.test(o.dur)||+o.dur>600))return'Waktu pengisian: angka 0 sampai 600 menit';
+  if(o.bk!==''&&(!/^\d+$/.test(o.bk)||+o.bk>50))return'Batas keluar halaman: angka 0 sampai 50';
+  return'';
+}
+function ujSetSave(all){
+  if(UJSETBUSY)return;
+  const o=ujSetRead(),er=ujSetCheck(o);
+  if(er)return toast(er,'er');
+  ujSetStore(o);
+  if(!all){toast('Pengaturan awal ujian tersimpan','ok');return;}
+  const L=ujSetTarget();
+  if(!L.length)return toast('Belum ada ujian untuk diterapkan','er');
+  confirmM('Terapkan ke semua ujian','Judul, waktu pengisian, dan batas keluar akan diterapkan ke '+L.length+' ujian dan menimpa isian yang ada. Lanjutkan?',()=>{
+    UJSETBUSY=true;
+    const steps=[];
+    L.forEach(x=>{
+      steps.push(()=>rpc('soalPaketMateri',{paketId:x.id,materi:x.mt||'',judul:o.jd,smt:o.sm}));
+      if(x.fu){
+        steps.push(()=>rpc('soalUjianAtur',{paketId:x.id,durasi:o.dur}));
+        steps.push(()=>rpc('soalUjianBatas',{paketId:x.id,batas:o.bk===''?0:+o.bk}));
+      }
+    });
+    steps.reduce((p,f)=>p.then(()=>f()),Promise.resolve()).then(()=>{
+      UJSETBUSY=false;toast('Pengaturan diterapkan ke '+L.length+' ujian','ok');SPKK='';spkLoad();
+    }).catch(e=>{UJSETBUSY=false;toast(e.message,'er');SPKK='';spkLoad();});
+  });
 }
 const spkSortId=(a,b)=>String(a).localeCompare(String(b),'id',{numeric:true});
 function spkFilterHTML(){
   if(!(SPKL||[]).length)return'';
-  return ampuFilters('ujian');
+  const hs=S.ujt==='hasil',ops=[['BUKA','Buka'],['TUTUP','Tutup']].concat(hs?[]:[['BELUM','Belum dibuat']]);
+  if(hs&&S.fus==='BELUM')S.fus='';
+  const st=`<select class="in" style="width:auto" aria-label="Pilih status" onchange="S.fus=this.value;render(true)"><option value="">Pilih status (semua)</option>${ops.map(o=>`<option value="${o[0]}" ${S.fus===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`;
+  return ampuFilters('ujian')+st;
 }
 function spkFil(key,v){S[key]=v||'';render(true);}
 /* ===== Daftar paket soal terstruktur (tab Ujian Online) ===== */
@@ -4677,14 +4752,14 @@ function spkLoad(){
 }
 function spkDraw(){const e=$('spk-l');if(e)e.innerHTML=spkListHTML();}
 const SPK_JN=[['PG','PG'],['PGK','PG Kompleks'],['BS','Benar/Salah'],['URAIAN','Uraian']];
-function spkCard(x){
+function spkCard(x,hs){
   const can=S.user.r==='GURU'||isPAAdm(),own=S.user.r==='GURU'&&x.g===S.user.id,del=S.user.r==='ADMIN'||own,jn=x.jn||{},id=esc(x.id);
   const chips=SPK_JN.filter(j=>jn[j[0]]).map(j=>`<span class="spk-ch">${j[1]} <b>${jn[j[0]]}</b></span>`).join('')+(x.gb?`<span class="spk-ch g">Bergambar <b>${x.gb}</b></span>`:'');
   const btn=(t,f,c,w)=>`<button type="button" class="btn ${c||'ghost'} sm${w?' w':''}" onclick="${f}">${t}</button>`;
   let acts='';
-  if(can)acts=(x.fu?btn('Hasil &amp; Nilai',`spkHasil('${id}')`,'pri'):btn('Buat Ujian',`spkUjian('${id}')`,'pri'))+btn('Edit ujian',`spkOpen('${id}')`);
+  if(can)acts=hs?btn('Buka Hasil &amp; Nilai',`spkHasil('${id}')`,'pri'):(x.fu?btn('Edit ujian',`spkOpen('${id}')`,'pri'):btn('Buat Ujian',`spkUjian('${id}')`,'pri')+btn('Edit ujian',`spkOpen('${id}')`));
   const meta=`${x.mp?`<span>${esc(x.mp)}</span>`:''}${x.mt?`<span>Materi: ${esc(x.mt)}</span>`:''}${x.kl?`<span>Kelas ${esc(x.kl)}</span>`:''}<span>${x.n} soal</span><span>Skor ${x.sk!=null?x.sk:'-'}</span>${x.fu?`<span>${x.fd?x.fd+' menit':'Tanpa batas waktu'}</span><span>${x.fb?'Maks. keluar '+x.fb+'×':'Tanpa batas keluar'}</span>`:''}${S.user.r!=='GURU'?`<span>${esc(x.gn)}</span>`:''}<span>${timeShow(x.u)}</span>`;
-  const ck=can&&SPKM?`<input type="checkbox" aria-label="Pilih paket ${esc(x.nm)}" ${SPKS[x.id]?'checked':''} onchange="spkPick('${id}',this.checked,this)">`:'';
+  const ck=can&&SPKM&&!hs?`<input type="checkbox" aria-label="Pilih paket ${esc(x.nm)}" ${SPKS[x.id]?'checked':''} onchange="spkPick('${id}',this.checked,this)">`:'';
   return`<div class="spk-c${SPKS[x.id]?' sel':''}"><div class="spk-i"><div class="spk-h"><div class="spk-k">${ck}<div class="spk-t" title="${esc(x.nm)}">${esc(x.nm)}</div></div>${x.fu?bd(x.fs||'BUKA'):''}</div><div class="spk-m">${meta}</div>${chips?`<div class="spk-chs">${chips}</div>`:''}</div>${acts?`<div class="spk-a">${acts}</div>`:''}</div>`;
 }
 function spkCopyUrl(){
@@ -4702,7 +4777,8 @@ function spkListHTML(){
 let SPKS={},SPKM=false;
 function spkMode(on){SPKM=!!on;if(!SPKM)SPKS={};spkDraw();}
 const spkCan=()=>S.user.r==='GURU'||isPAAdm();
-const spkVisible=()=>(SPKL||[]).filter(x=>(!S.fxm||x.mp===S.fxm)&&(!S.fku||klSel(x.kl).indexOf(S.fku)>=0)&&(!S.xg||x.g===S.xg));
+const spkSt=x=>!x.fu?'BELUM':(x.fs==='TUTUP'?'TUTUP':'BUKA');
+const spkVisible=()=>(SPKL||[]).filter(x=>(!S.fus||spkSt(x)===S.fus)&&(!S.fxm||x.mp===S.fxm)&&(!S.fku||klSel(x.kl).indexOf(S.fku)>=0)&&(!S.xg||x.g===S.xg));
 const spkSelIds=()=>spkVisible().filter(x=>SPKS[x.id]).map(x=>x.id);
 function spkBarHTML(){
   if(!spkCan())return'';
@@ -4830,7 +4906,7 @@ function spkHasil(id){
     const mp=MP.find(m=>(!gur||mpMine(m,S.user.id))&&String(m.n).trim().toLowerCase()===String(h.mp||'').trim().toLowerCase());
     const kls=[...new Set((h.baris||[]).map(b=>b.kelas))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));
     HSL={id:id,h:h,mp:mp?mp.id:'',kl:kls.length===1?kls[0]:'',kode:'',ur:{},kls:kls};
-    S.up='hasil';render();
+    S.ujt='hasil';S.up='hasil';render();
   }).catch(e=>toast(e.message,'er'));
 }
 function hsKodeList(){const o=[];nj().forEach(j=>{for(let i=1;i<=j.n;i++)o.push({k:j.k+'-'+i,l:j.n>1?j.l+' '+i:j.l,sc:skalaOf(j)});});return o;}
@@ -4932,9 +5008,10 @@ function spkOpen(id){
     const x=r.info||{};
     const jl=(SJL&&SJL.length?SJL.map(j=>j.n):['Ulangan Harian','Kuis','PTS','UTS','PAS','UAS','PAT','Lainnya']);
     const jd0=x.jd||x0.jd||'',sm0=x.sm||x0.sm||'';
-    const ed={jd:jd0||UJ_JD_DEF,sm:sm0||ujSemDef(),mt:x.mt||x0.mt||'',kl:klSel(x.kl),dur:x0.fd?String(x0.fd):'',bk:x0.fb?String(x0.fb):'',jn:jl[0]};
+    const gs0=ujSetGet(),fu0=!!x0.fu;
+    const ed={jd:jd0||gs0.jd,sm:sm0||gs0.sm,mt:x.mt||x0.mt||'',kl:klSel(x.kl),dur:fu0?(x0.fd?String(x0.fd):''):gs0.dur,bk:fu0?(x0.fb?String(x0.fb):''):gs0.bk,jn:jl[0]};
     SIM={pid:'',fid:'',uploadId:'',paketId:x.id,nama:x.nm,nm:x.nm,meta:{mapel:x.mp,kelas:x.kl},kop:x.kop||'',kopImg:false,kopGbr:null,kopAda:!!x.ki,kopGbrDel:false,soal:(x.soal||[]).map(simNorm),page:true,ed:ed};
-    SIM.orig=ujEdOrig(Object.assign({},ed,{jd:jd0,sm:sm0}));SIM.snap=ujEdSnap();
+    SIM.orig=ujEdOrig(Object.assign({},ed,{jd:jd0,sm:sm0,dur:fu0&&x0.fd?String(x0.fd):'',bk:fu0&&x0.fb?String(x0.fb):''}));SIM.snap=ujEdSnap();
     S.sid=id;S.up='edit';render();simSum();try{window.scrollTo(0,0);}catch(e){}
   }).catch(e=>toast(e.message,'er'));
 }
@@ -4982,7 +5059,7 @@ function ujEdSave(buat){
   if(kl!==o.kl)steps.push({run:()=>rpc('soalPaketKelas',{paketId:id,kelas:ed.kl}),ok:()=>{o.kl=kl;}});
   if(x.fu&&ujEdNum(dur)!==o.dur)steps.push({run:()=>rpc('soalUjianAtur',{paketId:id,durasi:dur}),ok:()=>{o.dur=ujEdNum(dur);}});
   if(x.fu&&ujEdNum(bk)!==o.bk)steps.push({run:()=>rpc('soalUjianBatas',{paketId:id,batas:bk===''?0:+bk}),ok:()=>{o.bk=ujEdNum(bk);}});
-  if(buat)steps.push({run:()=>rpc('soalUjianBuat',{paketId:id,durasi:dur,jenis:ed.jn}),ok:()=>{}});
+  if(buat){steps.push({run:()=>rpc('soalUjianBuat',{paketId:id,durasi:dur,jenis:ed.jn}),ok:()=>{}});if(ujEdNum(bk)!=='0')steps.push({run:()=>rpc('soalUjianBatas',{paketId:id,batas:+bk}),ok:()=>{o.bk=ujEdNum(bk);}});}
   if(!steps.length){toast('Tidak ada perubahan untuk disimpan','ok');return;}
   UJEDBUSY=true;
   steps.reduce((p,st)=>p.then(()=>st.run().then(()=>st.ok())),Promise.resolve()).then(()=>{
@@ -5009,7 +5086,7 @@ function simPageHTML(){
   const btn=(t,f,c)=>`<button type="button" class="btn ${c||'ghost'}" onclick="${f}">${t}</button>`;
   const sec=(t,d,body)=>`<div class="card" style="margin-top:12px"><h3 style="margin:0 0 4px">${t}</h3>${d?`<p class="mu" style="margin:0 0 10px">${d}</p>`:''}${body}</div>`;
   const buat=!fu?btn('Buat Ujian','ujEdSave(true)','pri'):'';
-  let h=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div class="row" style="align-items:center;gap:12px;flex-wrap:nowrap">${btn('← Kembali','simPageBack()')}<div><h2>Edit ujian: ${esc(SIM.nm)}</h2><div class="mu">${sub}</div></div></div><div class="row" style="margin-left:auto">${fu?btn('Hasil &amp; Nilai',`spkHasil('${id}')`):''}${simUj()?btn('Tutup Ujian','simTutupUj()','dg'):''}</div></div>`;
+  let h=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div class="row" style="align-items:center;gap:12px;flex-wrap:nowrap">${btn('← Kembali','simPageBack()')}<div><h2>Edit ujian: ${esc(SIM.nm)}</h2><div class="mu">${sub}</div></div></div><div class="row" style="margin-left:auto">${simUj()?btn('Tutup Ujian','simTutupUj()','dg'):''}</div></div>`;
   const dt=(key,title,sub,body)=>`<details class="card" style="margin-top:12px" ${(SIM.open||{})[key]!==false?'open':''} ontoggle="if(SIM){SIM.open=SIM.open||{};SIM.open['${key}']=this.open;}"><summary style="cursor:pointer;font-weight:700;font-size:1.05rem">${title}${sub?`<span class="mu" style="font-weight:400"> · ${sub}</span>`:''}</summary><div style="margin-top:12px">${body}</div></details>`;
   let idn='';
   if(fu){
@@ -5021,18 +5098,14 @@ function simPageHTML(){
   const a=(AMP||[]).find(q=>String(q.m).trim().toLowerCase()===String(m.mapel||'').trim().toLowerCase());
   const ks=[...new Set([...(a?a.ks:[]),...ed.kl])].sort((p,q)=>p.localeCompare(q,'id',{numeric:true}));
   const jl=(SJL&&SJL.length?SJL.map(j=>j.n):['Ulangan Harian','Kuis','PTS','UTS','PAS','UAS','PAT','Lainnya']);
-  const ban=simUj()?'<p style="margin-top:0;color:var(--er)">Ujian masih dibuka, sehingga soal belum bisa disimpan. Klik Tutup Ujian di kanan atas, lalu simpan perubahan. Identitas ujian (materi, peserta, waktu, batas keluar) tetap bisa disimpan saat ujian dibuka.</p>':'';
+  const ban=simUj()?'<p style="margin-top:0;color:var(--er)">Ujian masih dibuka, sehingga soal belum bisa disimpan. Klik Tutup Ujian di kanan atas, lalu simpan perubahan. Identitas ujian (materi, peserta) tetap bisa disimpan saat ujian dibuka.</p>':'';
   idn+=`<label for="sim-nm">Nama paket soal *</label><input id="sim-nm" class="in" dir="auto" maxlength="150" value="${esc(SIM.nama||'')}" oninput="SIM.nama=this.value" style="margin-bottom:10px"><div id="sim-kg" style="margin-bottom:10px">${simKgHTML()}</div>`+
-    `<label for="ed-jd">Judul ujian, baris 1 (jenis ujian)</label><input id="ed-jd" class="in" dir="auto" maxlength="100" style="text-transform:uppercase;font-weight:700" value="${esc(ed.jd)}" placeholder="PENILAIAN AKHIR SEMESTER (PAS)">`+
-    `<label for="ed-sm" class="mt">Judul ujian, baris 2 (semester)</label><input id="ed-sm" class="in" dir="auto" maxlength="100" style="text-transform:uppercase;font-weight:700" value="${esc(ed.sm)}" placeholder="Contoh: SEMESTER GANJIL 2026/2027"><div class="mc-sub" style="margin-bottom:10px">Tampil tebal huruf kapital di halaman awal ujian siswa, di bawah kop dan di atas materi. Kosongkan bila tidak perlu.</div>`+
     `<label for="ed-mt">Materi ujian</label><input id="ed-mt" class="in" dir="auto" maxlength="100" value="${esc(ed.mt)}" placeholder="${m.mapel?'Contoh: Shorof (kosong = '+esc(m.mapel)+')':'Contoh: Shorof'}"><div class="mc-sub" style="margin-bottom:10px">Tampil di halaman awal ujian siswa, tepat di bawah judul. Boleh berbeda dari nama mapel${m.mapel?' ('+esc(m.mapel)+')':''}.</div>`+
     `<label>Peserta ujian (kelas)</label><div id="spk-kl" class="in" style="display:flex;flex-wrap:wrap;gap:8px 16px;height:auto;max-height:180px;overflow:auto">${klBoxes('spk',ks,ed.kl)}</div><div class="mc-sub" style="margin-bottom:10px">Satu paket soal bisa dipakai beberapa kelas. Nilai dipisah per kelas di Hasil &amp; Nilai.</div>`+
     `<div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-start"><div><label for="ed-n">Jumlah soal</label><input id="ed-n" class="in" style="max-width:140px" readonly value="${SIM.soal.length} soal"><div class="mc-sub">Terisi otomatis</div></div>`+
-    `<div><label for="ed-dur">Waktu pengisian (menit)</label><input id="ed-dur" class="in" style="max-width:180px" type="number" min="0" max="600" inputmode="numeric" placeholder="Tanpa batas" value="${esc(ed.dur)}"><div class="mc-sub">Dihitung sejak NISN diverifikasi. Kosong = tanpa batas.</div></div>`+
-    (fu?`<div><label for="ed-bk">Maks. keluar halaman (kali)</label><input id="ed-bk" class="in" style="max-width:180px" type="number" min="0" max="50" inputmode="numeric" placeholder="Tanpa pembatasan" value="${esc(ed.bk)}"><div class="mc-sub">Terlampaui = jawaban terkirim otomatis.</div></div>`
-       :`<div><label for="ed-jn">Jenis soal</label><select id="ed-jn" class="in" style="max-width:220px">${jl.map(j=>`<option ${j===ed.jn?'selected':''}>${esc(j)}</option>`).join('')}</select><div class="mc-sub">Jadi bagian tautan ujian.</div></div>`)+
-    `</div>`;
-  h+=dt('id','Identitas ujian',fu?'tautan, status, judul, materi, peserta, waktu':'judul, materi, peserta, waktu',idn);
+    (fu?'':`<div><label for="ed-jn">Jenis soal</label><select id="ed-jn" class="in" style="max-width:220px">${jl.map(j=>`<option ${j===ed.jn?'selected':''}>${esc(j)}</option>`).join('')}</select><div class="mc-sub">Jadi bagian tautan ujian.</div></div>`)+
+    `</div><p class="mu mt">Judul ujian, waktu pengisian, dan batas keluar halaman diatur di tab <b>Pengaturan Ujian</b> pada menu Ujian Online.</p>`;
+  h+=dt('id','Identitas ujian',fu?'tautan, status, materi, peserta':'materi, peserta',idn);
   h+=dt('soal','Soal ujian','tipe, opsi, kunci jawaban, dan skor',
     ban+`<p class="mu" style="margin-top:0">Periksa tipe soal, opsi, gambar, dan kunci jawaban. Pakai ikon klip atau tombol gambar untuk menambah atau mengganti gambar.</p><div id="sim-sum"></div><div id="sim-list" style="margin-top:8px">${SIM.soal.map((q,i)=>simCard(i)).join('')}</div><div class="row" style="margin-top:8px"><button type="button" class="btn ghost" onclick="simAddQ()">+ Tambah soal</button></div>`);
   h+=`<div class="row" style="margin-top:12px">${btn('Simpan perubahan','ujEdSave()',fu?'pri':'')}${buat}</div>`;
