@@ -1470,7 +1470,7 @@ function tabsFor(r){
   o.push({k:'dbd',l:'Dashboard',i:'dash',g:'Dashboard'});
   if(r==='ADMIN'||r==='KURIKULUM'||r==='PIMPINAN')o.push({k:'usulan',l:'Kritik/Saran/Usulan',i:'inbox',g:KIN});
   if(r==='ADMIN'||r==='KURIKULUM')o.push({k:'tugas',l:'Master tugas',i:'list',g:KIN},{k:'tpl',l:'Template isian',i:'tpl',g:KIN});
-  if(r==='ADMIN'||r==='KURIKULUM'||r==='PIMPINAN')o.push({k:'perangkat',l:'Perangkat ajar',i:'book',g:'Materi & soal'},{k:'soal',l:'Bank soal',i:'help',g:'Materi & soal'},{k:'ujian',l:'Ujian Online',i:'checksq',g:'Materi & soal'});
+  if(r==='ADMIN'||r==='KURIKULUM'||r==='PIMPINAN'){o.push({k:'perangkat',l:'Perangkat ajar',i:'book',g:'Materi & soal'},{k:'soal',l:'Bank soal',i:'help',g:'Materi & soal'});if(r==='ADMIN'||r==='KURIKULUM')o.push({k:'pengmateri',l:'Pengaturan',i:'gear',g:'Materi & soal'});o.push({k:'ujian',l:'Ujian Online',i:'checksq',g:'Materi & soal'});}
   if(r==='ADMIN'||r==='TU'||r==='PIMPINAN')o.push({k:'absen',l:'Absen guru',i:'chk',g:ABS});
   if(r==='ADMIN'||r==='TU')o.push({k:'jadwal',l:'Jadwal absen',i:'cal',g:ABS});
   if(r==='ADMIN'||r==='KURIKULUM'||r==='TU')o.push({k:'izinver',l:'Verifikasi izin',i:'izin',g:'Izin guru',b:(IZN&&IZN.m)||0});
@@ -2806,7 +2806,7 @@ const paGuruFilterHTML=()=>S.user.r==='GURU'?'':`<select class="in" style="width
 function vPerangkat(){
   ampLoad();jenisLoad();
   if(!S.pm||!S.pk){
-    return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Perangkat ajar</h2></div><div class="row">${ampuFilters('perangkat')}${isPAAdm()?`<button class="btn ghost" onclick="rkPick('pa')">Pilih &amp; unduh</button>`:''}</div></div>`+
+    return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Perangkat ajar</h2></div><div class="row ujflt">${ampuFilters('perangkat')}${isPAAdm()?`<button class="btn ghost" onclick="rkPick('pa')">Pilih &amp; unduh</button>`:''}</div></div>`+
       ampuCards('perangkat');
   }
   if(PAL===null&&!PALB)paLoad();
@@ -2822,17 +2822,17 @@ function paFoldersHTML(){
   Object.keys(counts).forEach(j=>{if(nama.indexOf(j)<0)nama.push(j);});
   PAJN=nama;
   const folders=nama.length?`<div class="mcl">${nama.map((j,i)=>`<div class="mcard tap" role="button" tabindex="0" onclick="paOpenJ(${i})"><div class="mc-h"><div><b>${ico('box')} ${esc(j)}</b><div class="mc-sub">${counts[j]||0} dokumen</div></div><div class="mc-more">Buka</div></div></div>`).join('')}</div>`
-    :`<div class="card mu">${adm?'Belum ada jenis perangkat ajar. Klik "Kelola jenis" untuk menambahkannya.':'Belum ada jenis perangkat ajar. Minta Admin menambahkan jenis melalui menu Perangkat ajar (Kelola jenis).'}</div>`;
+    :`<div class="card mu">${adm?'Belum ada jenis perangkat ajar. Tambahkan di menu Pengaturan.':'Belum ada jenis perangkat ajar. Minta Admin menambahkannya di menu Pengaturan.'}</div>`;
   return`<button type="button" class="btn ghost ib" onclick="ampuBack('perangkat')" title="Mapel &amp; kelas lain" aria-label="Mapel &amp; kelas lain">${ico('back')}</button>`+
     `<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Perangkat ajar: ${esc(S.pm)} · Kelas ${esc(S.pk)}${S.pg?' · '+esc(gname(S.pg)):''}</h2></div>`+
-    `<div class="row">${ampuSwSel('perangkat')}${paGuruFilterHTML()}${adm?`<button class="btn ghost" onclick="jenisM()">Kelola jenis</button>`:''}</div></div>`+folders;
+    `<div class="row ujflt">${ampuSwSel('perangkat')}${paGuruFilterHTML()}</div></div>`+folders;
 }
 const paOpenJ=i=>{const j=PAJN[i];if(j===undefined)return;S.pj=j;S.paq='';render();};
 function paFolderList(){
   if(PAL===null&&!PALB)paLoad();
   return`<button type="button" class="btn ghost ib" onclick="S.pj='';render(true)" title="Semua folder jenis" aria-label="Semua folder jenis">${ico('back')}</button>`+
     `<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>${esc(S.pj)}: ${esc(S.pm)} · Kelas ${esc(S.pk)}${S.pg?' · '+esc(gname(S.pg)):''}</h2></div>`+
-    `<div class="row">${ampuSwSel('perangkat')}${paGuruFilterHTML()}${S.user.r==='GURU'?`<button class="btn pri" onclick="paM()">+ Unggah perangkat ajar</button>`:''}</div></div>`+
+    `<div class="row ujflt">${ampuSwSel('perangkat')}${paGuruFilterHTML()}</div>${S.user.r==='GURU'?`<button class="btn pri" onclick="paM()">+ Unggah perangkat ajar</button>`:''}</div>`+
     `<div class="row" style="margin-bottom:10px"><input class="in" style="max-width:220px" placeholder="Cari judul/keterangan" aria-label="Cari perangkat ajar" value="${esc(S.paq||'')}" oninput="S.paq=this.value;paRefreshList()"></div>`+
     (PAL===null?`<div class="card mu">${lbar('Memuat…')}</div>`:`<div id="pa-list">${paFolderListBody()}</div>`);
 }
@@ -2844,11 +2844,11 @@ function paFolderListBody(){
   return`<div class="mcl">${list.map(paCard).join('')}</div>`;
 }
 function paCard(x){
-  const own=S.user.r==='GURU'&&x.g===S.user.id,del=S.user.r==='ADMIN'||own;
+  const own=S.user.r==='GURU'&&x.g===S.user.id,del=isPAAdm()||own;
   const files=(x.f||[]).map(f=>`<div class="att-i">${ico('clip')}<span class="att-n" title="${esc(f.n)}">${esc(f.n)}</span><span class="mu nw">${fmtSize(f.s)}</span><button type="button" class="btn ghost sm" onclick="paDl('${esc(x.id)}','${esc(f.id)}')">Unduh</button></div>`).join('');
   return`<div class="mcard"><div class="mc-h"><div><b>${esc(x.t)}</b>${x.k?`<div class="mc-sub">${esc(x.k)}</div>`:''}<div class="mc-sub">${S.user.r!=='GURU'?'Pembuat: '+esc(screator(x.g))+' · ':''}${esc(x.mp||S.pm)} · Kelas ${esc(x.kl||S.pk)}</div></div></div>`+
     `<div style="margin-top:8px">${files||'<p class="mu">Tidak ada berkas.</p>'}</div>`+
-    `<div class="mc-f"><span class="mu">${timeShow(x.u)}</span><span class="acts">${own?ib('',`paM('${esc(x.id)}')`,'edit','Ubah perangkat ajar'):''}${del?ib('del',`paDel('${esc(x.id)}')`,'trash','Hapus perangkat ajar'):''}</span></div></div>`;
+    `<div class="mc-f"><span class="mu">${timeShow(x.u)}</span><span class="acts">${del?ib('',`paM('${esc(x.id)}')`,'edit','Ubah perangkat ajar'):''}${del?ib('del',`paDel('${esc(x.id)}')`,'trash','Hapus perangkat ajar'):''}</span></div></div>`;
 }
 function paFilesHTML(ex){
   const lama=((ex&&ex.f)||[]).filter(f=>PA_KEEP.indexOf(f.id)>=0).map(f=>`<div class="att-i">${ico('clip')}<span class="att-n" title="${esc(f.n)}">${esc(f.n)}</span><span class="mu nw">${fmtSize(f.s)}</span><button type="button" class="btn ghost sm" onclick="paDl('${esc(ex.id)}','${esc(f.id)}')">Unduh</button><button type="button" class="btn ghost sm" aria-label="Hapus berkas" title="Dihapus saat perangkat ajar disimpan" onclick="paKeepDel('${esc(f.id)}')">✕</button></div>`).join('');
@@ -2873,7 +2873,7 @@ function paFormKelas(){
   if(e){const c=klRead('pa');e.innerHTML=klBoxes('pa',a?a.ks:[],c.length?c:[S.pk]);}
 }
 function paM(id){
-  if(!PJL||!PJL.length){jenisReload();return toast(PJL&&!PJL.length?'Daftar jenis perangkat ajar masih kosong. Minta Admin mengisinya lewat tombol "Kelola jenis".':'Memuat jenis perangkat ajar…');}
+  if(!PJL||!PJL.length){jenisReload();return toast(PJL&&!PJL.length?'Daftar jenis perangkat ajar masih kosong. Minta Admin mengisinya di menu Pengaturan.':'Memuat jenis perangkat ajar…');}
   const ex=id?(PAL||[]).find(x=>x.id===id):null;
   if(id&&!ex)return;
   S.pae=id||'';
@@ -2954,16 +2954,20 @@ function paDl(pid,fid){
   }).catch(e=>toast(e.message,'er'));
 }
 
-const jenisListHTML=()=>(PJL||[]).map(j=>`<div class="att-i"><span class="tag" style="min-width:36px;text-align:center">#${esc(j.rt||'-')}</span><span class="att-n" title="${esc(j.n)}">${esc(j.n)}</span><span class="acts">${ib('',`jenisFill('${esc(j.id)}')`,'edit','Ubah')}<button type="button" class="btn ghost sm" style="color:var(--er)" onclick="jenisDel('${esc(j.id)}')">Hapus</button></span></div>`).join('')||'<p class="mu">Belum ada jenis. Tambahkan jenis pertama di bawah.</p>';
+const jenisListHTML=()=>(PJL||[]).map(j=>`<div class="att-i"><span class="tag" style="min-width:36px;text-align:center">#${esc(j.rt||'-')}</span><span class="att-n" title="${esc(j.n)}">${esc(j.n)}</span><span class="acts">${ib('',`jenisFill('${esc(j.id)}')`,'edit','Ubah')}${ib('del',`jenisDel('${esc(j.id)}')`,'trash','Hapus')}</span></div>`).join('')||'<p class="mu">Belum ada jenis. Tambahkan jenis pertama di bawah.</p>';
 const jenisRefresh=()=>{const e=$('pj-list');if(e)e.innerHTML=jenisListHTML();};
-function jenisM(){
-  PJED='';jenisReload();
-  modal('Kelola jenis perangkat ajar',
-    ``+
-    `<div id="pj-list">${jenisListHTML()}</div>`+
-    `<label for="pj-n" style="margin-top:12px">Nama jenis (baru / pilih "Ubah" di atas) *</label><input id="pj-n" class="in" maxlength="40" placeholder="Contoh: Modul Ajar">`+
-    `<label for="pj-rt">Nomor urut tampil (kosong = otomatis)</label><input id="pj-rt" class="in" type="number" min="0" style="max-width:140px" placeholder="Otomatis">`,
-    [CANCEL,{t:'Simpan jenis',c:'pri',f:jenisSave}]);
+
+/* ===== Pengaturan Materi & soal: kelola jenis perangkat ajar dan jenis soal ===== */
+function vPengMateri(){
+  jenisLoad();sjLoad();
+  const sec=(judul,ph,P,list,save)=>`<div class="card" style="margin-top:12px"><h3 style="margin:0 0 10px">${judul}</h3>`+
+    `<div id="${P}-list">${list()}</div>`+
+    `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:12px"><div style="flex:1 1 200px"><label for="${P}-n">Nama jenis *</label><input id="${P}-n" class="in" maxlength="40" placeholder="${ph}"></div>`+
+    `<div><label for="${P}-rt">No. urut</label><input id="${P}-rt" class="in" type="number" min="0" style="max-width:110px" placeholder="Otomatis"></div>`+
+    `<button type="button" class="btn pri" onclick="${save}">Simpan jenis</button></div></div>`;
+  return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Pengaturan</h2></div></div>`+
+    sec('Jenis perangkat ajar','Contoh: Modul Ajar','pj',jenisListHTML,'jenisSave()')+
+    sec('Jenis soal','Contoh: Ulangan Harian','sj',sjListHTML,'sjSave()');
 }
 function jenisFill(id){
   PJED=id;const j=(PJL||[]).find(x=>x.id===id);
@@ -3017,9 +3021,9 @@ function vSoal(){
   const guru=S.user.r==='GURU';
   if(!S.sm||!S.sk){
     sqsLoad();
-    return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Bank soal</h2></div><div class="row">${ampuFilters('soal')}${isPAAdm()?`<button class="btn ghost" onclick="rkPick('so')">Pilih &amp; unduh</button>`:''}</div></div>`+ampuCards('soal');
+    return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Bank soal</h2></div><div class="row ujflt">${ampuFilters('soal')}${isPAAdm()?`<button class="btn ghost" onclick="rkPick('so')">Pilih &amp; unduh</button>`:''}</div></div>`+ampuCards('soal');
   }
-  const ctx=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Bank soal: ${esc(S.sm)} · Kelas ${esc(S.sk)}</h2></div><div class="row">${ampuSwSel('soal')}<button type="button" class="btn ghost ib" onclick="ampuBack('soal')" title="Mapel &amp; kelas lain" aria-label="Mapel &amp; kelas lain">${ico('back')}</button></div></div>`;
+  const ctx=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div class="row" style="align-items:center;gap:12px;flex-wrap:nowrap"><button type="button" class="btn ghost ib" onclick="ampuBack('soal')" title="Mapel &amp; kelas lain" aria-label="Mapel &amp; kelas lain">${ico('back')}</button><h2>Bank soal: ${esc(S.sm)} · Kelas ${esc(S.sk)}</h2></div><div class="row ujflt">${ampuSwSel('soal')}</div></div>`;
   return ctx+vSoalUnggah();
 }
 function vSoalUnggah(){
@@ -3027,9 +3031,9 @@ function vSoalUnggah(){
   if(SUL===null&&!SULB)suLoad();
   if(SUL===null)return`<div class="card mu">${lbar('Memuat…')}</div>`;
   const guru=S.user.r==='GURU',adm=isPAAdm();
-  const tools=`<div class="row" style="flex-wrap:wrap"><input class="in" style="max-width:190px" placeholder="Cari judul/keterangan…" aria-label="Cari unggahan soal" value="${esc(S.suq||'')}" oninput="S.suq=this.value;suRefreshList()">`+
+  const tools=`<div class="row ujflt"><input class="in" style="max-width:190px" placeholder="Cari judul/keterangan…" aria-label="Cari unggahan soal" value="${esc(S.suq||'')}" oninput="S.suq=this.value;suRefreshList()">`+
     `<select class="in" style="width:auto" aria-label="Filter jenis soal" onchange="S.suj=this.value;suRefreshList()"><option value="">Semua jenis</option>${(SJL||[]).map(j=>`<option value="${esc(j.n)}" ${S.suj===j.n?'selected':''}>${esc(j.n)}</option>`).join('')}</select>`+
-    `${(guru||S.user.r==='KURIKULUM')?`<button class="btn pri" onclick="suM()">+ Unggah soal</button>`:''}${(guru||adm)?`<button class="btn ghost" onclick="suGabung()">Gabungkan unggahan kembar</button>`:''}${adm?`<button class="btn ghost" onclick="sjM()">Kelola jenis soal</button>`:''}</div>`;
+    `${(guru||S.user.r==='KURIKULUM')?`<button class="btn pri" onclick="suM()">+ Unggah soal</button>`:''}</div>`;
   return tools+`<div id="su-list" style="margin-top:12px">${suListHTML()}</div>`;
 }
 function suListHTML(){
@@ -3041,14 +3045,14 @@ function suListHTML(){
 }
 const suRefreshList=()=>{const e=$('su-list');if(e)e.innerHTML=suListHTML();};
 function suCard(x){
-  const own=S.user.r==='GURU'&&x.g===S.user.id,kur=S.user.r==='KURIKULUM',del=S.user.r==='ADMIN'||kur||own;
+  const own=S.user.r==='GURU'&&x.g===S.user.id,kur=S.user.r==='KURIKULUM',del=isPAAdm()||own;
   const files=(x.f||[]).map(f=>`<div class="att-i">${ico('clip')}<span class="att-n" title="${esc(f.n)}">${esc(f.n)}</span><span class="mu nw">${fmtSize(f.s)}</span><button type="button" class="btn ghost sm" onclick="suDl('${esc(x.id)}','${esc(f.id)}')">Unduh</button>${(own||isPAAdm())&&/\.docx$/i.test(f.n||'')?(suImported(x.id)?`<span class="badge b-ok" title="Sudah diimpor ke Ujian Online">Sudah diimpor</span>`:`<button type="button" class="btn ghost sm" onclick="suImp('${esc(x.id)}','${esc(f.id)}')">Impor ke ujian</button>`):''}</div>`).join('');
   return`<div class="mcard"><div class="mc-h"><div><b>${esc(x.t)}</b>${x.jn?` <span class="badge b-ok">${esc(x.jn)}</span>`:''}${x.k?`<div class="mc-sub">${esc(x.k)}</div>`:''}<div class="mc-sub">${S.user.r!=='GURU'?'Pembuat: '+esc(screator(x.g))+' · ':''}${esc(x.mp||S.sm)} · Kelas ${esc(x.kl||S.sk)}</div></div></div>`+
     `<div style="margin-top:8px">${files||'<p class="mu">Tidak ada berkas.</p>'}</div>`+
-    `<div class="mc-f"><span class="mu">${timeShow(x.u)}</span><span class="acts">${own||kur?ib('',`suM('${esc(x.id)}')`,'edit','Ubah unggahan soal'):''}${del?ib('del',`suDel('${esc(x.id)}')`,'trash','Hapus unggahan soal'):''}</span></div></div>`;
+    `<div class="mc-f"><span class="mu">${timeShow(x.u)}</span><span class="acts">${del?ib('',`suM('${esc(x.id)}')`,'edit','Ubah unggahan soal'):''}${del?ib('del',`suDel('${esc(x.id)}')`,'trash','Hapus unggahan soal'):''}</span></div></div>`;
 }
 function suM(id){
-  if(!SJL||!SJL.length){sjLoad();return toast(SJL&&!SJL.length?'Daftar jenis soal masih kosong. Minta Admin mengisinya lewat tombol "Kelola jenis soal".':'Memuat jenis soal…');}
+  if(!SJL||!SJL.length){sjLoad();return toast(SJL&&!SJL.length?'Daftar jenis soal masih kosong. Minta Admin mengisinya di menu Pengaturan.':'Memuat jenis soal…');}
   const ex=id?(SUL||[]).find(x=>x.id===id):null;
   if(id&&!ex)return;
   SUD=id||'';
@@ -3139,17 +3143,6 @@ function suSave(){
     SUF=[];SU_KEEP=[];SUD='';suLoad();
   }).catch(e=>toast(e.message,'er'));
 }
-function suGabung(){
-  rpc('soUGabung',{dry:true}).then(r=>{
-    const i=r.info||{},gs=i.groups||[];
-    if(!gs.length)return toast('Tidak ditemukan unggahan kembar. Berkas yang sama (nama & ukuran) di beberapa kelas akan dideteksi di sini.','ok');
-    const tot=gs.reduce((a,g)=>a+g.n-1,0);
-    modal('Gabungkan unggahan kembar',
-      `<p class="mu" style="margin-top:0">Ditemukan <b>${gs.length}</b> kelompok berkas yang sama tetapi diunggah terpisah per kelas. Tiap kelompok digabung menjadi <b>satu unggahan</b> yang berlaku untuk semua kelasnya; <b>${tot}</b> unggahan ganda dihapus (berkasnya dibuang ke trash Google Drive). Judul dan keterangan yang dipertahankan adalah milik unggahan tertua.</p>`+
-      gs.map(g=>`<div class="card" style="margin:8px 0"><b>${esc(g.t)}</b><div class="mc-sub">${esc(g.mp)} · Kelas ${esc((g.kl||[]).join(', '))} · ${esc(g.gn)} · ${g.n} unggahan</div></div>`).join(''),
-      [CANCEL,{t:'Gabungkan',c:'pri',f:()=>{closeM();rpc('soUGabung',{}).then(r2=>{toast('Berhasil menggabungkan '+((r2.info&&r2.info.n)||0)+' kelompok unggahan','ok');SPKL=null;SPKK='';suLoad();}).catch(e=>toast(e.message,'er'));}}]);
-  }).catch(e=>toast(e.message,'er'));
-}
 function suDel(id){
   const x=(SUL||[]).find(t=>t.id===id);if(!x)return;
   confirmM('Hapus unggahan soal','"'+x.t+'" dan semua berkasnya akan dihapus (berkas dibuang ke trash Google Drive). Lanjutkan?',
@@ -3164,17 +3157,8 @@ function suDl(pid,fid){
     setTimeout(()=>URL.revokeObjectURL(url),4000);
   }).catch(e=>toast(e.message,'er'));
 }
-const sjListHTML=()=>(SJL||[]).map(j=>`<div class="att-i"><span class="tag" style="min-width:36px;text-align:center">#${esc(j.rt||'-')}</span><span class="att-n" title="${esc(j.n)}">${esc(j.n)}</span><span class="acts">${ib('',`sjFill('${esc(j.id)}')`,'edit','Ubah')}<button type="button" class="btn ghost sm" style="color:var(--er)" onclick="sjDel('${esc(j.id)}')">Hapus</button></span></div>`).join('')||'<p class="mu">Belum ada jenis. Tambahkan jenis pertama di bawah.</p>';
+const sjListHTML=()=>(SJL||[]).map(j=>`<div class="att-i"><span class="tag" style="min-width:36px;text-align:center">#${esc(j.rt||'-')}</span><span class="att-n" title="${esc(j.n)}">${esc(j.n)}</span><span class="acts">${ib('',`sjFill('${esc(j.id)}')`,'edit','Ubah')}${ib('del',`sjDel('${esc(j.id)}')`,'trash','Hapus')}</span></div>`).join('')||'<p class="mu">Belum ada jenis. Tambahkan jenis pertama di bawah.</p>';
 const sjRefresh=()=>{const e=$('sj-list');if(e)e.innerHTML=sjListHTML();};
-function sjM(){
-  SJJED='';sjReload();
-  modal('Kelola jenis soal',
-    ``+
-    `<div id="sj-list">${sjListHTML()}</div>`+
-    `<label for="sj-n" style="margin-top:12px">Nama jenis (baru / pilih "Ubah" di atas) *</label><input id="sj-n" class="in" maxlength="40" placeholder="Contoh: Ulangan Harian">`+
-    `<label for="sj-rt">Nomor urut tampil (kosong = otomatis)</label><input id="sj-rt" class="in" type="number" min="0" style="max-width:140px" placeholder="Otomatis">`,
-    [CANCEL,{t:'Simpan jenis',c:'pri',f:sjSave}]);
-}
 function sjFill(id){
   SJJED=id;const j=(SJL||[]).find(x=>x.id===id);
   if(j&&$('sj-n')){$('sj-n').value=j.n;$('sj-rt').value=j.rt||'';}
@@ -4161,7 +4145,7 @@ function vAdmin(){
   if(S.user.mc){setTimeout(autoAkun,80);return`<div class="card"><h2>Keamanan akun</h2><p class="mu mt">Anda wajib mengganti kata sandi bawaan sebelum dapat menggunakan aplikasi. Username bawaan juga dapat Anda ubah.</p><button class="btn pri" style="margin-top:16px" onclick="akunM()">Atur akun sekarang</button></div>`;}
   const al=tabsFor(S.user.r).map(t=>t.k);
   if(al.indexOf(S.tab)<0)S.tab=al[0]||'dbd';
-  return({dbd:vDbd,pengaturan:aCfg,absen:aAbsen,jadwal:aJadwal,usulan:aUsulan,tugas:aTugas,user:aUser,kop:aKop,tpl:aTpl,log:aLog,nilai:vNilai,nilaimgr:aNilaiMgr,siswa:aNilaiSw,pengkur:aPengKur,tahfidz:vTahfidz,perangkat:vPerangkat,soal:vSoal,ujian:vUjian,absmapel:vAbsMapel,abseskul:vAbsEkskul,izinver:vIzinAdmin,izinset:vIzinAdmin,bksesi:vBKSesi,bksp:vBKSP,saraduadm:vSarAduanAdmin,sarpinjamadm:vSarPinjamAdmin,sarinven:vSarInven,kespelanggaran:vKesLanggarAdmin,kesprest:vKesPrest,kespoin:vKesPoin,keskegiatan:vKesKeg}[S.tab]||vDbd)();
+  return({dbd:vDbd,pengaturan:aCfg,absen:aAbsen,jadwal:aJadwal,usulan:aUsulan,tugas:aTugas,user:aUser,kop:aKop,tpl:aTpl,log:aLog,nilai:vNilai,nilaimgr:aNilaiMgr,siswa:aNilaiSw,pengkur:aPengKur,tahfidz:vTahfidz,perangkat:vPerangkat,soal:vSoal,pengmateri:vPengMateri,ujian:vUjian,absmapel:vAbsMapel,abseskul:vAbsEkskul,izinver:vIzinAdmin,izinset:vIzinAdmin,bksesi:vBKSesi,bksp:vBKSP,saraduadm:vSarAduanAdmin,sarpinjamadm:vSarPinjamAdmin,sarinven:vSarInven,kespelanggaran:vKesLanggarAdmin,kesprest:vKesPrest,kespoin:vKesPoin,keskegiatan:vKesKeg}[S.tab]||vDbd)();
 }
 
 /* ===== Dashboard: rekap laporan, rekap perangkat ajar, rekap soal (+ analisis kinerja untuk Admin Operator) ===== */
@@ -5091,11 +5075,11 @@ function spkLoad(){
 function spkDraw(){const e=$('spk-l');if(e)e.innerHTML=spkListHTML();}
 const SPK_JN=[['PG','PG'],['PGK','PG Kompleks'],['BS','Benar/Salah'],['URAIAN','Uraian']];
 function spkCard(x,hs){
-  const can=S.user.r==='GURU'||isPAAdm(),own=S.user.r==='GURU'&&x.g===S.user.id,del=S.user.r==='ADMIN'||own,jn=x.jn||{},id=esc(x.id);
+  const can=S.user.r==='GURU'||isPAAdm(),own=S.user.r==='GURU'&&x.g===S.user.id,del=isPAAdm()||own,jn=x.jn||{},id=esc(x.id);
   const chips=SPK_JN.filter(j=>jn[j[0]]).map(j=>`<span class="spk-ch">${j[1]} <b>${jn[j[0]]}</b></span>`).join('')+(x.gb?`<span class="spk-ch g">Bergambar <b>${x.gb}</b></span>`:'');
   const btn=(t,f,c,w)=>`<button type="button" class="btn ${c||'ghost'} sm${w?' w':''}" onclick="${f}">${t}</button>`;
   let acts='';
-  if(can)acts=hs?btn('Buka Hasil &amp; Nilai',`spkHasil('${id}')`,'pri'):(x.fu?ib('',`spkOpen('${id}')`,'edit','Edit ujian'):btn('Buat Ujian',`spkUjian('${id}')`,'pri')+ib('',`spkOpen('${id}')`,'edit','Edit ujian'));
+  if(can)acts=hs?btn('Buka Hasil &amp; Nilai',`spkHasil('${id}')`,'pri'):(x.fu?ib('',`spkOpen('${id}')`,'edit','Edit ujian')+(del?ib('del',`spkDel('${id}')`,'trash','Hapus paket soal'):''):btn('Buat Ujian',`spkUjian('${id}')`,'pri')+ib('',`spkOpen('${id}')`,'edit','Edit ujian')+(del?ib('del',`spkDel('${id}')`,'trash','Hapus paket soal'):''));
   const meta=`${x.mp?`<span>${esc(x.mp)}</span>`:''}${x.mt?`<span>Materi: ${esc(x.mt)}</span>`:''}${x.kl?`<span>Kelas ${esc(x.kl)}</span>`:''}<span>${x.n} soal</span><span>Skor ${x.sk!=null?x.sk:'-'}</span>${x.fu?`<span>${x.fd?x.fd+' menit':'Tanpa batas waktu'}</span><span>${x.fb?'Maks. keluar '+x.fb+'×':'Tanpa batas keluar'}</span>`:''}${S.user.r!=='GURU'?`<span>${esc(x.gn)}</span>`:''}<span>${timeShow(x.u)}</span>`;
   const ck=can&&SPKM&&!hs?`<input type="checkbox" aria-label="Pilih paket ${esc(x.nm)}" ${SPKS[x.id]?'checked':''} onchange="spkPick('${id}',this.checked,this)">`:'';
   return`<div class="spk-c${SPKS[x.id]?' sel':''}"><div class="spk-i"><div class="spk-h"><div class="spk-k">${ck}<div class="spk-t" title="${esc(x.nm)}">${esc(x.nm)}</div></div>${x.fu?bd(x.fs||'BUKA'):''}</div></div>${acts?`<div class="spk-a">${acts}</div>`:''}</div>`;
@@ -6682,11 +6666,11 @@ function vSarInven(){
   if(!list.length)return head+fil+`<div class="card mu">Belum ada sarana pada kategori ini.${canSar()?' Klik "+ Tambah sarana" untuk menambahkan.':''}</div>`;
   if(isMob())return head+fil+`<div class="mcl">${list.map(sarItemCard).join('')}</div>`;
   return head+fil+`<div class="card tw"><table><thead><tr><th>Sarana<th>Kategori<th>Lokasi<th class="ctr">Jumlah<th>Kondisi<th>Keterangan<th>Aksi</thead><tbody>`+
-    list.map(x=>`<tr><td><b>${esc(x.n)}</b><td><span class="tag">${esc(x.kt)}</span><td>${esc(x.lk||'-')}<td class="ctr">${esc(x.j||'-')}<td>${sarKonBadge(x.kd)}<td>${esc(trunc(x.ke||'',60))}<td class="nw">${canSar()?`${ib('',`sarItemM('${esc(x.id)}')`,'edit','Ubah')} <button class="btn dng sm" onclick="sarItemDelF('${esc(x.id)}')">Hapus</button>`:`<button class="btn ghost sm" onclick="sarItemDet('${esc(x.id)}')">Detail</button>`}</tr>`).join('')+
+    list.map(x=>`<tr><td><b>${esc(x.n)}</b><td><span class="tag">${esc(x.kt)}</span><td>${esc(x.lk||'-')}<td class="ctr">${esc(x.j||'-')}<td>${sarKonBadge(x.kd)}<td>${esc(trunc(x.ke||'',60))}<td class="nw">${canSar()?`${ib('',`sarItemM('${esc(x.id)}')`,'edit','Ubah')} ${ib('del',`sarItemDelF('${esc(x.id)}')`,'trash','Hapus')}`:`<button class="btn ghost sm" onclick="sarItemDet('${esc(x.id)}')">Detail</button>`}</tr>`).join('')+
     `</tbody></table></div>`;
 }
 function sarItemCard(x){
-  return`<div class="mcard"><div class="mc-h"><div><b>${esc(x.n)}</b> <span class="tag">${esc(x.kt)}</span><div class="mc-sub">${x.lk?'Lokasi: '+esc(x.lk)+' · ':''}Jumlah: ${esc(x.j||'-')} · ${sarKonBadge(x.kd)}</div>${x.ke?`<div class="mc-sub mt">${esc(trunc(x.ke,100))}</div>`:''}</div></div>${canSar()?`<div class="mc-f" style="justify-content:flex-end">${ib('',`sarItemM('${esc(x.id)}')`,'edit','Ubah')}<button class="btn dng sm" style="color:var(--er)" onclick="sarItemDelF('${esc(x.id)}')">Hapus</button></div>`:''}</div>`;
+  return`<div class="mcard"><div class="mc-h"><div><b>${esc(x.n)}</b> <span class="tag">${esc(x.kt)}</span><div class="mc-sub">${x.lk?'Lokasi: '+esc(x.lk)+' · ':''}Jumlah: ${esc(x.j||'-')} · ${sarKonBadge(x.kd)}</div>${x.ke?`<div class="mc-sub mt">${esc(trunc(x.ke,100))}</div>`:''}</div></div>${canSar()?`<div class="mc-f" style="justify-content:flex-end">${ib('',`sarItemM('${esc(x.id)}')`,'edit','Ubah')}${ib('del',`sarItemDelF('${esc(x.id)}')`,'trash','Hapus')}</div>`:''}</div>`;
 }
 function sarItemM(id){
   const x=id?(SILS||[]).find(i=>i.id===id):null;
@@ -6899,7 +6883,7 @@ function vKesPrest(){
   const flt=semua?`<div class="row" style="margin:12px 0"><select class="in" aria-label="Filter kelas" onchange="S.kpf=this.value;render(true)"><option value="">Semua kelas (${pr.length})</option>${ks.map(k=>`<option value="${esc(k)}" ${kf===k?'selected':''}>Kelas ${esc(k)}</option>`).join('')}</select></div>`:'';
   if(!list.length)return head+flt+`<div class="card mu">Belum ada catatan prestasi.${boleh?' Klik "+ Catat prestasi" untuk mencatat prestasi pertama.':''}</div>`;
   const btns=x=>!boleh?`<button class="btn ghost sm" onclick="kesPrestDet('${esc(x.id)}')">Detail</button>`
-    :(kesAdmPrest()||x.ol===S.user.n)?`${ib('',`kesPrestM('${esc(x.id)}')`,'edit','Ubah')} <button class="btn dng sm" style="color:var(--er)" onclick="kesPrestDelF('${esc(x.id)}')">Hapus</button>`
+    :(kesAdmPrest()||x.ol===S.user.n)?`${ib('',`kesPrestM('${esc(x.id)}')`,'edit','Ubah')} ${ib('del',`kesPrestDelF('${esc(x.id)}')`,'trash','Hapus')}`
     :`<button class="btn ghost sm" onclick="kesPrestDet('${esc(x.id)}')">Detail</button>`;
   if(isMob())return head+flt+`<div class="mcl">${list.map(x=>kesPrestCard(x,btns)).join('')}</div>`;
   return head+flt+`<div class="card tw"><table><thead><tr><th>Siswa<th>Kelas<th>Jenis<th>Prestasi<th>Tingkat<th>Capaian<th>Tanggal<th>Aksi</thead><tbody>`+
@@ -7010,7 +6994,7 @@ function vKesKeg(){
   const flt=`<div class="row" style="margin:12px 0"><select class="in" aria-label="Filter jenis kegiatan" onchange="S.kegj=this.value;render(true)"><option value="" ${jf?'':'selected'}>Semua jenis (${kg.length})</option>${KES_KEG_J.map(j=>`<option value="${esc(j)}" ${jf===j?'selected':''}>${esc(j)} (${kg.filter(x=>x.j===j).length})</option>`).join('')}</select></div>`;
   if(!list.length)return head+stt+flt+`<div class="card mu">Belum ada catatan kegiatan.${boleh?' Klik "+ Catat kegiatan" untuk mencatat kegiatan pertama.':''}</div>`;
   const btns=x=>!boleh?`<button class="btn ghost sm" onclick="kesKegDet('${esc(x.id)}')">Detail</button>`
-    :`${ib('',`kesKegM('${esc(x.id)}')`,'edit','Ubah')} <button class="btn dng sm" style="color:var(--er)" onclick="kesKegDelF('${esc(x.id)}')">Hapus</button>`;
+    :`${ib('',`kesKegM('${esc(x.id)}')`,'edit','Ubah')} ${ib('del',`kesKegDelF('${esc(x.id)}')`,'trash','Hapus')}`;
   if(isMob())return head+stt+flt+`<div class="mcl">${list.map(x=>kesKegCard(x,btns)).join('')}</div>`;
   return head+stt+flt+`<div class="card tw"><table><thead><tr><th>Kegiatan<th>Jenis<th>Tingkat<th>Tanggal<th>Tempat<th>Peserta<th>Aksi</thead><tbody>`+
     list.map(x=>`<tr><td><b>${esc(x.n)}</b>${x.ke?`<div class="mu">${esc(trunc(x.ke,60))}</div>`:''}${umChip(x.a)}<td><span class="tag">${esc(x.j)}</span><td>${esc(x.tg)}<td class="nw">${esc(tglS(x.t))}<td>${esc(x.tm||'-')}<td>${x.ps?esc(x.ps)+' siswa':'-'}<td class="nw">${btns(x)}</tr>`).join('')+
@@ -8339,6 +8323,50 @@ function dtabFocus(){
   bar.scrollLeft=Math.max(0,on.offsetLeft-(bar.clientWidth-on.offsetWidth)/2-bar.offsetLeft);
 }
 
+/* ===== Tombol kembali bawaan HP = kembali di dalam aplikasi (bukan keluar) =====
+   Satu entri riwayat cadangan dipasang setelah pengguna menyentuh layar (syarat Chrome). Tiap tekan Kembali:
+   tutup popup/menu -> naik satu tingkat halaman -> ke Dashboard -> baru keluar dari aplikasi. */
+let NAVON=false;
+function navArm(){
+  if(NAVON||!S.user)return;
+  try{history.replaceState({app:0},'',location.href);history.pushState({app:1},'',location.href);NAVON=true;}catch(e){}
+}
+function appBack(){
+  const m=$('modal');
+  if(m&&m.classList.contains('show')){closeM();return true;}
+  if(document.body.classList.contains('mbn-open')){mbnMore(false);return true;}
+  if(document.body.classList.contains('sb-open')){closeSb();return true;}
+  const r=S.user.r,key=r==='GURU'?S.view:S.tab;
+  if(key==='perangkat'){
+    if(S.pj){S.pj='';render(true);return true;}
+    if(S.pm&&S.pk){ampuBack('perangkat');return true;}
+  }
+  if(key==='soal'&&S.sm&&S.sk){ampuBack('soal');return true;}
+  if(key==='ujian'){
+    if(S.up==='edit'&&SIM&&SIM.page){simPageBack();return true;}
+    if(S.up==='hasil'&&HSL){spkHasilTutup();return true;}
+    if(S.ujt){ujTab('');return true;}
+  }
+  if(key==='absmapel'&&S.ami&&S.ak){absBack();return true;}
+  if(key==='abseskul'&&S.ae){axBack();return true;}
+  if(key==='tahfidz'&&S.thm){thBack();return true;}
+  if(key==='form'&&r==='GURU'){leaveForm();return true;}
+  if(key==='dbd'){
+    if(S.dt==='ak'&&S.akc){absKelasBack();return true;}
+    if(S.dt&&S.dt!=='lap'){dbdTab('lap');return true;}
+  }
+  const home=viewAwal(r);
+  if(key!==home){go(home);return true;}
+  return false;
+}
+window.addEventListener('popstate',e=>{
+  if(!NAVON||!S.user||!e.state||e.state.app!==0)return;
+  let ok=false;
+  try{ok=appBack();}catch(x){ok=false;}
+  if(ok){try{history.pushState({app:1},'',location.href);}catch(x){}return;}
+  NAVON=false;history.back();
+});
+['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(S.user&&!NAVON)navArm();},{capture:true,passive:true}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();closeSb();mbnMore(false);}});
 document.addEventListener('click',e=>{const m=$('modal');if(m&&e.target===m)closeM();});
 document.addEventListener('keydown',e=>{
