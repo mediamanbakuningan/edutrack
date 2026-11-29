@@ -95,14 +95,6 @@ textarea.in{resize:vertical}
 input[type=checkbox]{accent-color:var(--pr);width:16px;height:16px;cursor:pointer}
 .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.72rem;font-weight:600}
 .b-ok{background:var(--okb);color:var(--ok)}.b-wa{background:var(--wab);color:var(--wa)}.b-er{background:var(--erb);color:var(--er)}
-.ring{position:relative;display:inline-flex;align-items:center;justify-content:center;width:var(--sz,48px);height:var(--sz,48px);flex:none}
-.ring svg{width:100%;height:100%;display:block}
-.ring circle{fill:none;stroke-width:5}
-.ring .rt{stroke:var(--bd)}
-.ring .rp{stroke:var(--pr);stroke-linecap:round;transition:stroke-dasharray .8s cubic-bezier(0.4,0,0.2,1)}
-.ring.low .rp{stroke:var(--ac)}.ring.ok .rp{stroke:var(--ok)}.ring.wa .rp{stroke:var(--wa)}.ring.er .rp{stroke:var(--er)}
-.ring b{position:absolute;font-size:calc(var(--sz,48px)*.27);font-weight:700;line-height:1;color:var(--tx)}
-.rg{display:flex;align-items:center;gap:10px;flex:none}
 .prog{height:8px;background:var(--bd);border-radius:9px;overflow:hidden;margin:12px 0 6px}.prog.sm{height:6px;margin:4px 0;min-width:80px}
 .prog i{display:block;height:100%;background:var(--pr);border-radius:9px;transition:width .8s cubic-bezier(0.4,0,0.2,1)}.prog.low i{background:var(--ac)}
 .note{background:var(--wab);color:var(--wa);padding:12px;border-radius:10px;margin:12px 0;font-size:.85rem}
@@ -1583,7 +1575,6 @@ function togF(id,b){
   const t=show?'Sembunyikan kata sandi':'Tampilkan kata sandi';
   b.setAttribute('aria-label',t);b.title=t;
 }
-const ring=(pct,sz,tone)=>{pct=Math.max(0,Math.min(100,Math.round(+pct||0)));const c=2*Math.PI*18;return`<span class="ring ${tone||(pct<50?'low':'')}" style="--sz:${sz||48}px" role="img" aria-label="${pct}%"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="rt" cx="22" cy="22" r="18"/><circle class="rp" cx="22" cy="22" r="18" stroke-dasharray="${(c*pct/100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 22 22)"/></svg><b>${pct}%</b></span>`;};
 const ico=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||''}</svg>`;
 function navItems(){
   const u=S.user;
@@ -2567,7 +2558,7 @@ function umPrevAll(list){
 function vGuru(){
   if(S.user.mc){setTimeout(autoAkun,80);return`<div class="card"><h2>Keamanan akun</h2><p class="mu mt">Anda wajib mengganti kata sandi bawaan sebelum dapat menggunakan aplikasi. Username bawaan juga dapat Anda ubah.</p><button class="btn pri" style="margin-top:16px" onclick="akunM()">Atur akun sekarang</button></div>`;}
   const g=S.user.id,x=gs(S.vp,g),lk=locked(S.vp,g),pc=x.tot?Math.round(x.n/x.tot*100):0;
-  return`<div class="card"><div class="bt" style="flex-wrap:wrap"><div><div class="mu">Laporan bulan</div>${perSel()}</div>${bd(per().s)}</div><div class="rg" style="margin:12px 0">${ring(pc,64)}<b>${x.n} dari ${x.tot} tugas terkirim</b></div>${!P.length?'<div class="note">Belum ada periode bulanan. Hubungi admin kurikulum.</div>':lk?`<div class="note">${per().s!=='BUKA'?'Periode bulan ini sudah ditutup.':'Pengisian Anda dikunci oleh admin.'} Laporan hanya bisa dilihat.</div>`:''}</div>
+  return`<div class="card"><div class="bt" style="flex-wrap:wrap"><div><div class="mu">Laporan bulan</div>${perSel()}</div>${bd(per().s)}</div><div class="prog"><i style="width:${pc}%"></i></div><div class="bt"><b>${x.n} dari ${x.tot} tugas terkirim</b><span class="mu">${pc}%</span></div>${!P.length?'<div class="note">Belum ada periode bulanan. Hubungi admin kurikulum.</div>':lk?`<div class="note">${per().s!=='BUKA'?'Periode bulan ini sudah ditutup.':'Pengisian Anda dikunci oleh admin.'} Laporan hanya bisa dilihat.</div>`:''}</div>
 <h3>Daftar tugas</h3>
  ${x.u.map(t=>{const s=st(S.vp,g,t.id),l=L[K(S.vp,g,t.id)];return`<div class="card bt" style="flex-wrap:wrap"><div><b>${esc(t.n)}</b><div class="mu">${esc(t.c)} · ${JLABEL(t.j)}</div><div class="mt">${bd(s)}${l?.c?` <span class="badge b-wa" title="Catatan revisi dari admin">Catatan revisi</span>`:''}${l&&l.a&&l.a.length?` <span class="badge b-ok" title="Jumlah lampiran">${l.a.length} lampiran</span>`:''}</div>${l?.c?`<div class="mu mt" style="color:var(--wa)">Catatan: ${esc(l.c)}</div>`:''}</div><button class="btn pri" onclick="openForm('${t.id}')">${lk?'Lihat':s==='TERKIRIM'?'Ubah':s==='DRAFT'?'Lanjutkan':'Isi laporan'}</button></div>`}).join('')||'<div class="card mu">Belum ada tugas untuk Anda. Hubungi admin kurikulum.</div>'}`;
 }
@@ -3941,7 +3932,8 @@ function agrBody(){
   return`<div class="mcl" style="margin-top:12px">${rows.map(x=>{
     const k=x.skor===null?'':x.skor>=80?'ok':x.skor>=60?'wa':'er';
     const tags=Object.keys(AGR_LBL).filter(c=>x.comp[c].p!==null).map(c=>`<span class="tag">${esc(AGR_LBL[c])}: ${x.comp[c].p}%</span>`).join('');
-    return`<div class="mcard"><div class="mc-h"><div><b>${x.rank===null?'–':'#'+x.rank} · ${esc(x.n)}</b>${x.un?`<div class="mc-sub">${esc(x.un)}</div>`:''}<div class="mc-sub">${x.skor===null?'Belum ada kewajiban yang bisa dinilai':'Capaian kewajiban '+x.base+'%'}</div></div>${x.skor===null?'<span class="badge b-wa">Tanpa data</span>':ring(x.skor,52,k)}</div>`+
+    return`<div class="mcard"><div class="mc-h"><div><b>${x.rank===null?'–':'#'+x.rank} · ${esc(x.n)}</b>${x.un?`<div class="mc-sub">${esc(x.un)}</div>`:''}<div class="mc-sub">${x.skor===null?'Belum ada kewajiban yang bisa dinilai':'Capaian kewajiban '+x.base+'%'}</div></div>${x.skor===null?'<span class="badge b-wa">Tanpa data</span>':`<span class="badge b-${k}" style="font-size:1em">${x.skor}</span>`}</div>`+
+      (x.skor===null?'':`<div class="prog sm" style="margin:10px 0 0"><i style="width:${Math.round(x.skor)}%"></i></div>`)+
       (tags?`<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">${tags}</div>`:'')+
       `<div class="mc-f"><span class="mu">Skor 0–100</span><span class="acts"><button class="btn ghost sm" onclick="agrDet('${esc(x.id)}')">Detail</button></span></div></div>`;
   }).join('')}</div>`;
@@ -4194,7 +4186,7 @@ function vRekapLap(){
   const gr=RLP.gr,c=x=>gr.filter(y=>y.s===x).length;
   const sel=RLP.ps.length?`<select class="in" style="width:auto" aria-label="Pilih bulan" onchange="rlPick(this.value)">${RLP.ps.map(p=>`<option value="${esc(p.k)}" ${p.k===RLP.per?'selected':''}>${esc(p.l)}</option>`).join('')}</select>`:'';
   const stats=`<div class="stats">${[['Total guru',gr.length,''],['Lengkap',c('LENGKAP'),'ok'],['Sebagian',c('SEBAGIAN'),'wa'],['Belum isi',c('BELUM'),'er']].map(([l,v,k])=>`<div class="stat ${k}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
-  const list=gr.length?`<div class="mcl">${gr.map(x=>`<div class="mcard"><div class="mc-h"><div><b>${esc(x.n)}</b><div class="mc-sub">${x.c}/${x.tot} tugas terkirim</div></div><span class="rg">${bd(x.s)}${x.tot?ring(x.c/x.tot*100):''}</span></div><div class="mc-f"><span class="mu">${RLP.pl?esc(RLP.pl):''}</span><span class="acts"><button class="btn ghost sm" onclick="rlDet('${esc(x.id)}')">Detail</button></span></div></div>`).join('')}</div>`:'<div class="card mu">Belum ada guru terdaftar.</div>';
+  const list=gr.length?`<div class="mcl">${gr.map(x=>`<div class="mcard"><div class="mc-h"><div><b>${esc(x.n)}</b><div class="mc-sub">${x.c}/${x.tot} tugas terkirim</div></div>${bd(x.s)}</div>${x.tot?`<div class="prog sm" style="margin:10px 0 0"><i style="width:${Math.round(x.c/x.tot*100)}%"></i></div>`:''}<div class="mc-f"><span class="mu">${RLP.pl?esc(RLP.pl):''}</span><span class="acts"><button class="btn ghost sm" onclick="rlDet('${esc(x.id)}')">Detail</button></span></div></div>`).join('')}</div>`:'<div class="card mu">Belum ada guru terdaftar.</div>';
   return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Rekap laporan</h2></div><div class="row">${sel}<button class="btn ghost" onclick="RLP=null;rlLoad(S.rlp);render(true)">Muat ulang</button></div></div>`+stats+list;
 }
 
@@ -4244,9 +4236,9 @@ function rkBody(k){
   return`<div class="mcl" style="margin-top:12px">${list.map(x=>{
     const sum=(pa?x.dc+' dokumen':x.nu+' unggahan')+' · '+x.fc+' berkas';
     const jn=pa?Object.keys(x.bj||{}).filter(j=>x.bj[j]>0).map(j=>`<span class="tag">${esc(j)}: ${x.bj[j]}</span>`).join(''):'';
-    const prog=x.ct?`<div class="mc-sub" style="margin-top:8px">${x.cv}/${x.ct} mapel-kelas terisi</div>`
+    const prog=x.ct?`<div class="prog sm" style="margin:10px 0 0"><i style="width:${Math.round(x.cv/x.ct*100)}%"></i></div><div class="mc-sub" style="margin-top:4px">${x.cv}/${x.ct} mapel-kelas terisi</div>`
       :`<div class="mc-sub" style="margin-top:10px">Belum ada mapel &amp; kelas ampu</div>`;
-    return`<div class="mcard"><div class="mc-h"><div><b>${esc(x.n)}</b>${x.un?`<div class="mc-sub">${esc(x.un)}</div>`:''}<div class="mc-sub">${sum}</div></div><span class="rg">${rkBd(x.s)}${x.ct?ring(x.cv/x.ct*100):''}</span></div>`+
+    return`<div class="mcard"><div class="mc-h"><div><b>${esc(x.n)}</b>${x.un?`<div class="mc-sub">${esc(x.un)}</div>`:''}<div class="mc-sub">${sum}</div></div>${rkBd(x.s)}</div>`+
       (jn?`<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">${jn}</div>`:'')+prog+
       `<div class="mc-f"><span class="mu">Terakhir: ${esc(rkTime(x.la))}</span><span class="acts"><button class="btn ghost sm" onclick="rkDet('${k}','${esc(x.id)}')">Detail</button></span></div></div>`;
   }).join('')}</div>`;
@@ -5507,10 +5499,10 @@ function rows(){
   const list=G.filter(g=>hasR(g,'GURU')&&g.n.toLowerCase().includes(q)).map(g=>({g,x:gs(S.vp,g.id),k:!!KC[K(S.vp,g.id)]})).filter(o=>!S.fs||(S.fs==='DITUTUP'?o.k:o.x.s===S.fs));
   if(isMob()){
     tb.innerHTML=list.map(o=>`<div class="mcard">${mzone(`detail('${o.g.id}')`,
-      `<div class="mc-h"><div><b>${esc(o.g.n)}</b><div class="mc-sub">${esc(o.g.u)} · ${o.x.n}/${o.x.tot} tugas terkirim</div></div><span class="rg">${bd(o.x.s)}${ring(o.x.tot?o.x.n/o.x.tot*100:0)}</span></div><div class="mc-more" style="text-align:right;margin-top:6px">Detail</div>`)}<div class="mc-f">${o.k?bd('DITUTUP'):'<span class="mu">Terbuka</span>'}${pim?'':`<button class="btn ghost sm" onclick="togK('${o.g.id}')">${o.k?'Buka kunci':'Kunci'}</button>`}</div></div>`).join('')||'<div class="mcard"><span class="mu">Tidak ada guru yang cocok dengan filter.</span></div>';
+      `<div class="mc-h"><div><b>${esc(o.g.n)}</b><div class="mc-sub">${esc(o.g.u)} · ${o.x.n}/${o.x.tot} tugas terkirim</div></div>${bd(o.x.s)}</div><div class="prog sm" style="margin:10px 0 0"><i style="width:${o.x.tot?o.x.n/o.x.tot*100:0}%"></i></div><div class="mc-more" style="text-align:right;margin-top:6px">Detail</div>`)}<div class="mc-f">${o.k?bd('DITUTUP'):'<span class="mu">Terbuka</span>'}${pim?'':`<button class="btn ghost sm" onclick="togK('${o.g.id}')">${o.k?'Buka kunci':'Kunci'}</button>`}</div></div>`).join('')||'<div class="mcard"><span class="mu">Tidak ada guru yang cocok dengan filter.</span></div>';
     return;
   }
-  tb.innerHTML=list.map(o=>`<tr><td><b>${esc(o.g.n)}</b><div class="mu">${esc(o.g.u)}</div><td><span class="rg">${ring(o.x.tot?o.x.n/o.x.tot*100:0,40)}<span>${o.x.n}/${o.x.tot} tugas</span></span><td>${bd(o.x.s)}<td>${o.k?bd('DITUTUP'):'<span class="mu">Terbuka</span>'}<td class="nw"><button class="btn ghost sm" onclick="detail('${o.g.id}')">Detail</button>${pim?'':` <button class="btn ghost sm" onclick="togK('${o.g.id}')">${o.k?'Buka kunci':'Kunci'}</button>`}`).join('')||'<tr><td colspan="5" class="mu">Tidak ada guru yang cocok dengan filter.</tr>';
+  tb.innerHTML=list.map(o=>`<tr><td><b>${esc(o.g.n)}</b><div class="mu">${esc(o.g.u)}</div><td><div class="prog sm"><i style="width:${o.x.tot?o.x.n/o.x.tot*100:0}%"></i></div>${o.x.n}/${o.x.tot} tugas<td>${bd(o.x.s)}<td>${o.k?bd('DITUTUP'):'<span class="mu">Terbuka</span>'}<td class="nw"><button class="btn ghost sm" onclick="detail('${o.g.id}')">Detail</button>${pim?'':` <button class="btn ghost sm" onclick="togK('${o.g.id}')">${o.k?'Buka kunci':'Kunci'}</button>`}`).join('')||'<tr><td colspan="5" class="mu">Tidak ada guru yang cocok dengan filter.</tr>';
 }
 const ul=a=>a&&a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'-';
 const kv=(l,v)=>`<div class="kv"><b>${esc(l)}</b><div>${v}</div></div>`;
