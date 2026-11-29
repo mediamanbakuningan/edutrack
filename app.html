@@ -4960,6 +4960,37 @@ function ruUnduh(j){
   modal('Unduh '+RU_T[j].h.toLowerCase(),`<p class="mu" style="margin-top:0"><b>${r.length}</b> link dari ujian yang tampil (sesuai dropdown) akan dimasukkan ke tabel dengan kolom No, Nama paket soal, dan ${esc(RU_T[j].h)}. Pilih format file. Tautan di kedua format bisa diklik.</p>`,
     [CANCEL,{t:'PDF',c:'ghost',f:()=>{closeM();if(needP(ruPdf,[j]))return;ruPdf(j);}},{t:'Excel',c:'pri',f:()=>{closeM();ruXlsx(j);}}]);
 }
+/* ===== Share link ujian (grup siswa) / link pengawas (grup pengawas) langsung ke WhatsApp ===== */
+function ruCaption(j,items,part,total){
+  const sis=j==='u';
+  const jud=sis?'*LINK UJIAN ONLINE*':'*LINK MONITORING PENGAWAS*';
+  const hal=total>1?' ('+part+'/'+total+')':'';
+  const buka=sis?"Assalamu'alaikum wr. wb.\nBerikut link ujian online yang dikerjakan oleh siswa:":"Assalamu'alaikum wr. wb.\nBerikut link monitoring ujian untuk bapak/ibu pengawas:";
+  const body=items.map(x=>{
+    const info=[x.mp,x.kl,x.fd?x.fd+' menit':''].filter(Boolean).join(' | ');
+    return x.no+'. *'+x.nm+'*\n'+(info?info+'\n':'')+x.url;
+  }).join('\n\n');
+  const tutup=sis?'Catatan:\n- Buka link dengan koneksi internet yang stabil.\n- Isi identitas dengan benar dan kerjakan dengan jujur.\n- Jangan membagikan link ini di luar grup.':'Catatan:\n- Link ini khusus untuk memantau jalannya ujian.\n- Mohon tidak dibagikan kepada siswa.';
+  return jud+hal+'\n\n'+buka+'\n\n'+body+(part===total?'\n\n'+tutup+'\n\nJazakumullah khairan.':'');
+}
+function ruWa(t){window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener');}
+function ruShare(j){
+  const r=ruRows(j);
+  if(!r.length)return toast(j==='m'?'Belum ada link pengawas. Perbarui kode Apps Script lalu deploy ulang.':'Tidak ada ujian untuk dibagikan','er');
+  const dt=SPKL||[];
+  r.forEach(x=>{const o=dt.find(t=>t.nm===x.nm&&t.fu);if(o){x.mp=o.mp;x.kl=o.kl;x.fd=o.fd;}});
+  const MAX=3000,parts=[];let cur=[];
+  r.forEach(x=>{
+    const t=ruCaption(j,cur.concat([x]),1,1);
+    if(cur.length&&encodeURIComponent(t).length>MAX){parts.push(cur);cur=[];}
+    cur.push(x);
+  });
+  if(cur.length)parts.push(cur);
+  const txt=parts.map((a,i)=>ruCaption(j,a,i+1,parts.length));
+  if(txt.length===1)return ruWa(txt[0]);
+  modal('Share '+RU_T[j].h.toLowerCase(),`<p class="mu" style="margin-top:0">Daftar terlalu panjang untuk satu pesan, jadi dibagi menjadi <b>${txt.length}</b> pesan. Kirim berurutan ke grup ${j==='u'?'siswa':'pengawas'}.</p>`,
+    [{t:'Tutup',c:'ghost',f:()=>closeM()}].concat(txt.map((t,i)=>({t:'Kirim '+(i+1)+'/'+txt.length,c:'pri',f:()=>ruWa(t)}))));
+}
 function ruXlsx(j){
   if(needX())return;
   const r=ruRows(j);if(!r.length)return toast('Tidak ada link untuk diunduh','er');
@@ -4985,7 +5016,7 @@ function ujRuangHTML(){
   const L=spkVisible().filter(x=>x.fu);
   if(!L.length)return'<p class="mu">Tidak ada ujian yang cocok dengan filter.</p>';
   const row=(lbl,id,url,ket)=>`<div style="margin-top:10px"><label for="${id}" style="font-weight:600">${lbl}</label><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:4px"><input id="${id}" class="in" style="flex:1;min-width:220px" readonly value="${esc(url)}" onfocus="this.select()"><button type="button" class="btn pri sm" onclick="ruCopy('${id}')">Salin</button><a class="btn ghost sm" href="${esc(url)}" target="_blank" rel="noopener">Buka</a></div>${ket?'<div class="mc-sub">'+ket+'</div>':''}</div>`;
-  const bar=`<div class="row" style="margin-bottom:10px;flex-wrap:wrap"><button type="button" class="btn ghost" onclick="ruUnduh('u')">Unduh link ujian</button><button type="button" class="btn ghost" onclick="ruUnduh('m')">Unduh link monitoring</button></div>`;
+  const bar=`<div class="row" style="margin-bottom:10px;flex-wrap:wrap"><button type="button" class="btn ghost" onclick="ruShare('u')">Share link ujian</button><button type="button" class="btn ghost" onclick="ruShare('m')">Share link pengawas</button></div>`;
   return bar+'<div class="spk">'+L.map(x=>{
     const i=esc(x.id);
     const mon=x.pk?row('Link monitoring (pengawas)','ru-m-'+i,pmUrl(x.pk)):`<div class="mc-sub" style="margin-top:10px">Link monitoring belum tersedia. Perbarui kode Apps Script lalu deploy ulang.</div>`;
@@ -5108,7 +5139,7 @@ function spkBarHTML(){
   const b=(t,a,c)=>`<button type="button" class="btn ${c||'ghost'} sm"${off} onclick="spkMassal('${a}')">${t}</button>`;
   const hapus=spkCan();
   if(!SPKM)return`<div class="spk-bar off"><button type="button" class="btn ghost sm" onclick="spkMode(true)">Pilih ujian</button></div>`;
-  return`<div class="spk-bar on"><div class="top"><label><input type="checkbox" ${k&&k===L.length?'checked':''} onchange="spkPickAll(this.checked)"> Pilih semua (${L.length})</label>${k?`<span class="mu">${k} dipilih</span>`:''}</div><div class="row">${b('Unduh tautan','link','ghost pri')}${b('Buka ujian','buka')}${b('Tutup ujian','tutup')}${hapus?b('Hapus ujian','hapus','ghost dg'):''}<button type="button" class="btn ghost sm" onclick="spkMode(false)">Batal</button></div></div>`;
+  return`<div class="spk-bar on"><div class="top"><label><input type="checkbox" ${k&&k===L.length?'checked':''} onchange="spkPickAll(this.checked)"> Pilih semua (${L.length})</label>${k?`<span class="mu">${k} dipilih</span>`:''}</div><div class="row">${b('Buka ujian','buka')}${b('Tutup ujian','tutup')}${hapus?b('Hapus ujian','hapus','ghost dg'):''}<button type="button" class="btn ghost sm" onclick="spkMode(false)">Batal</button></div></div>`;
 }
 function spkBarDraw(){const e=$('spk-bar');if(e)e.innerHTML=spkBarHTML();}
 function spkPick(id,on,el){
@@ -5120,45 +5151,10 @@ function spkPickAll(on){
   spkVisible().forEach(x=>{if(on)SPKS[x.id]=1;else delete SPKS[x.id];});
   spkDraw();
 }
-function spkLinkRows(){
-  const L=spkSelIds().map(id=>(SPKL||[]).find(t=>t.id===id)).filter(Boolean);
-  const ada=L.filter(x=>x.fu);
-  return{ada:ada.map((x,i)=>({no:i+1,nm:x.nm,url:ujUrl(x.fk,x.fp)})),tanpa:L.length-ada.length};
-}
-function spkLinkUnduh(){
-  const r=spkLinkRows();
-  if(!r.ada.length)return toast('Paket yang dipilih belum punya ujian, jadi belum ada tautan. Buat ujian terlebih dahulu.','er');
-  modal('Unduh tautan ujian',`<p class="mu" style="margin-top:0"><b>${r.ada.length}</b> tautan ujian akan dimasukkan ke dalam tabel dengan kolom No, Nama paket soal, dan Link ujian online.${r.tanpa?` <b>${r.tanpa}</b> paket yang belum dibuatkan ujian dilewati.`:''} Pilih format file. Tautan di kedua format bisa diklik.</p>`,
-    [CANCEL,{t:'PDF',c:'ghost',f:()=>{closeM();if(needP(spkLinkPdf,[]))return;spkLinkPdf();}},{t:'Excel',c:'pri',f:()=>{closeM();spkLinkXlsx();}}]);
-}
-function spkLinkNama(ext){
-  const d=new Date(),p=n=>String(n).padStart(2,'0');
-  return'tautan-ujian-online-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.'+ext;
-}
-function spkLinkXlsx(){
-  if(needX())return;
-  const r=spkLinkRows();if(!r.ada.length)return toast('Tidak ada tautan untuk diunduh','er');
-  const ws=XLSX.utils.aoa_to_sheet([['No','Nama paket soal','Link ujian online']].concat(r.ada.map(x=>[x.no,x.nm,x.url])));
-  r.ada.forEach((x,i)=>{ws['C'+(i+2)]={t:'s',v:x.url,l:{Target:x.url,Tooltip:'Buka ujian'}};});
-  ws['!cols']=[{wch:5},{wch:52},{wch:90}];
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Tautan ujian');
-  XLSX.writeFile(wb,spkLinkNama('xlsx'));
-  toast('Tabel tautan diunduh','ok');
-}
-function spkLinkPdf(){
-  const r=spkLinkRows();if(!r.ada.length)return toast('Tidak ada tautan untuk diunduh','er');
-  savePdf({land:true,title:'DAFTAR TAUTAN UJIAN ONLINE',sub:r.ada.length+' paket soal',
-    head:['No','Nama paket soal','Link ujian online'],body:r.ada.map(x=>[String(x.no),x.nm,x.url]),
-    widths:[12,90,175],ctr:[0],fs:9,name:spkLinkNama('pdf'),
-    cellFx:d=>{if(d.column.index===2){d.cell.styles.textColor=[0,0,200];}},
-    drawFx:(d,doc)=>{if(d.column.index===2){const x=r.ada[d.row.index];if(x)doc.link(d.cell.x,d.cell.y,d.cell.width,d.cell.height,{url:x.url});}}});
-  toast('Tabel tautan diunduh','ok');
-}
 function spkMassalSelesai(msg){SPKS={};SPKM=false;SPKK='';toast(msg,'ok');spkLoad();}
 function spkMassal(aksi){
   const ids=spkSelIds();
   if(!ids.length)return toast('Centang paket soal terlebih dahulu','er');
-  if(aksi==='link')return spkLinkUnduh();
   const jml=ids.length;
   if(aksi==='hapus'){
     rpc('soalPaketMassal',{ids:ids,aksi:'hapus',dry:true}).then(r=>{
