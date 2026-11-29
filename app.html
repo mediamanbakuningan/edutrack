@@ -2567,7 +2567,7 @@ function vInbox(){
   return`<div class="card"><div class="bt" style="flex-wrap:wrap"><div><h2>Kritik/Saran/Usulan masuk</h2></div>${perSel()}</div>`+
   (isMob()
     ?`<div class="mcl" style="margin-top:12px">`+(list.map((u,i)=>mcard(`inboxDet(${i})`,
-      `<div class="mc-h"><span class="tag">${esc(u.t)}</span><span class="mu nw">${esc(u.at)}</span></div><div class="mc-sub">${esc(trunc(u.i,90))}</div><div class="mc-more" style="text-align:right;margin-top:8px">Buka</div>`)).join('')||'<div class="mcard"><span class="mu">Belum ada Kritik/Saran/Usulan untuk tugas Anda pada periode ini.</span></div>')+`</div>`
+      `<div class="mc-h"><span class="tag">${esc(u.t)}</span><span class="mu nw">${esc(u.at)}</span></div><div class="mc-sub">${esc(trunc(u.i,90))}</div><div class="mc-more" style="text-align:right;margin-top:8px">Detail</div>`)).join('')||'<div class="mcard"><span class="mu">Belum ada Kritik/Saran/Usulan untuk tugas Anda pada periode ini.</span></div>')+`</div>`
     :`<div class="tw" style="margin-top:12px"><table><thead><tr><th>Tugas tujuan<th>Isi usulan<th>Tanggal</thead><tbody>`+
   (list.map(u=>`<tr><td><span class="tag">${esc(u.t)}</span><td>${esc(u.i)}<td class="nw">${esc(u.at)}`).join('')||'<tr><td colspan="3" class="mu">Belum ada Kritik/Saran/Usulan untuk tugas Anda pada periode ini.</tr>')+
   `</tbody></table></div>`)+`</div>`;
@@ -3322,7 +3322,7 @@ function absRekapBody(){
   const oleh=dts.map(t=>t.slice(8,10)+': '+esc(AMR.oleh[t]||'-')).join(', ');
   if(isMob()){
     return head+`<div class="mcl" style="margin-top:12px">${AMR.rows.map((x,i)=>mcard(`absRekapDet(${i})`,
-      `<div class="mc-h"><div><b>${esc(x.n)}</b><div class="mc-sub">Hadir ${x.c.Hadir} · Izin ${x.c.Izin} · Sakit ${x.c.Sakit} · Alpa ${x.c.Alpa} dari ${x.tot} pertemuan terisi</div></div><b>${x.pct===null?'-':x.pct+'%'}</b></div><div class="mc-more" style="text-align:right;margin-top:8px">Buka</div>`)).join('')}</div>`+
+      `<div class="mc-h"><div><b>${esc(x.n)}</b><div class="mc-sub">Hadir ${x.c.Hadir} · Izin ${x.c.Izin} · Sakit ${x.c.Sakit} · Alpa ${x.c.Alpa} dari ${x.tot} pertemuan terisi</div></div><b>${x.pct===null?'-':x.pct+'%'}</b></div><div class="mc-more" style="text-align:right;margin-top:8px">Detail</div>`)).join('')}</div>`+
       `<p class="mu mt">Diisi oleh (tanggal: guru): ${oleh}.</p>`;
   }
   return head+`<div class="card tw" style="margin-top:12px"><table><thead><tr><th>No<th>Siswa${dts.map(t=>`<th class="ctr">${+t.slice(8,10)}`).join('')}<th class="ctr">H<th class="ctr">I<th class="ctr">S<th class="ctr">A<th class="ctr">%</thead><tbody>`+
@@ -3461,7 +3461,7 @@ function axeRekapBody(){
   const oleh=dts.map(t=>t.slice(8,10)+': '+esc(AXR.oleh[t]||'-')).join(', ');
   if(isMob()){
     return head+`<div class="mcl" style="margin-top:12px">${AXR.rows.map((x,i)=>mcard(`axRekapDet(${i})`,
-      `<div class="mc-h"><div><b>${esc(x.n)}</b><div class="mc-sub">${esc(x.k||'-')} · Hadir ${x.c.Hadir} · Izin ${x.c.Izin} · Sakit ${x.c.Sakit} · Alpa ${x.c.Alpa} dari ${x.tot} pertemuan terisi</div></div><b>${x.pct===null?'-':x.pct+'%'}</b></div><div class="mc-more" style="text-align:right;margin-top:8px">Buka</div>`)).join('')}</div>`+
+      `<div class="mc-h"><div><b>${esc(x.n)}</b><div class="mc-sub">${esc(x.k||'-')} · Hadir ${x.c.Hadir} · Izin ${x.c.Izin} · Sakit ${x.c.Sakit} · Alpa ${x.c.Alpa} dari ${x.tot} pertemuan terisi</div></div><b>${x.pct===null?'-':x.pct+'%'}</b></div><div class="mc-more" style="text-align:right;margin-top:8px">Detail</div>`)).join('')}</div>`+
       `<p class="mu mt">Diisi oleh (tanggal: guru): ${oleh}.</p>`;
   }
   return head+`<div class="card tw" style="margin-top:12px"><table><thead><tr><th>No<th>Anggota<th>Kelas${dts.map(t=>`<th class="ctr">${+t.slice(8,10)}`).join('')}<th class="ctr">H<th class="ctr">I<th class="ctr">S<th class="ctr">A<th class="ctr">%</thead><tbody>`+
@@ -4093,7 +4093,7 @@ function absKelasBody(){
   const chips=`<p class="mu mt">Ringkasan per tanggal: ${dts.map(t=>`<span class="tag" style="cursor:pointer" role="button" tabindex="0" onclick="absKelasTgl('${t}')">${+t.slice(8,10)}: ${(g=>g.A||g.B?[g.A?g.A+' alpa':'',g.B?g.B+' bolos':''].filter(Boolean).join(', '):'aman')(akrTgl(t))}</span>`).join(' ')}</p>`;
   const tbl=isMob()
     ?`<div class="mcl" style="margin-top:12px">${AKR.rows.map((x,i)=>mcard(`absKelasSiswa(${i})`,
-      `<div class="mc-h"><div><b>${esc(x.n)}</b><div class="mc-sub">Hadir ${x.k.H} · Bolos ${x.k.B} · Alpa ${x.k.A} dari ${x.k.tot} hari terisi</div></div><b>${x.k.pct===null?'-':x.k.pct+'%'}</b></div><div class="mc-more" style="text-align:right;margin-top:8px">Buka</div>`)).join('')}</div>`
+      `<div class="mc-h"><div><b>${esc(x.n)}</b><div class="mc-sub">Hadir ${x.k.H} · Bolos ${x.k.B} · Alpa ${x.k.A} dari ${x.k.tot} hari terisi</div></div><b>${x.k.pct===null?'-':x.k.pct+'%'}</b></div><div class="mc-more" style="text-align:right;margin-top:8px">Detail</div>`)).join('')}</div>`
     :`<div class="card tw" style="margin-top:12px"><table><thead><tr><th class="ctr">No<th class="ctr">Siswa${dts.map(t=>`<th class="ctr">${+t.slice(8,10)}`).join('')}<th class="ctr">H / I / S<th class="ctr">B<th class="ctr">A<th class="ctr">%</thead><tbody>`+
       AKR.rows.map((x,i)=>`<tr><td class="ctr">${i+1}<td class="nw"><b>${esc(x.n)}</b></td>${dts.map(t=>`<td class="ctr">${absKCell(x.cells[t])}</td>`).join('')}<td class="ctr">${x.k.H}</td><td class="ctr">${x.k.B}</td><td class="ctr">${x.k.A}</td><td class="ctr"><b>${x.k.pct===null?'-':x.k.pct+'%'}</b></td></tr>`).join('')+
       `</tbody></table></div><p class="mu mt">Kolom tanggal = tanggal ${esc(bulanL(S.akb))}. .=Hadir, B=Bolos, A=Alpa, -=belum dinilai. H / I / S = jumlah hari Hadir (termasuk Izin &amp; Sakit).</p>`;
@@ -5499,7 +5499,7 @@ function rows(){
   const list=G.filter(g=>hasR(g,'GURU')&&g.n.toLowerCase().includes(q)).map(g=>({g,x:gs(S.vp,g.id),k:!!KC[K(S.vp,g.id)]})).filter(o=>!S.fs||(S.fs==='DITUTUP'?o.k:o.x.s===S.fs));
   if(isMob()){
     tb.innerHTML=list.map(o=>`<div class="mcard">${mzone(`detail('${o.g.id}')`,
-      `<div class="mc-h"><div><b>${esc(o.g.n)}</b><div class="mc-sub">${esc(o.g.u)} · ${o.x.n}/${o.x.tot} tugas terkirim</div></div>${bd(o.x.s)}</div><div class="prog sm" style="margin:10px 0 0"><i style="width:${o.x.tot?o.x.n/o.x.tot*100:0}%"></i></div><div class="mc-more" style="text-align:right;margin-top:6px">Buka</div>`)}<div class="mc-f">${o.k?bd('DITUTUP'):'<span class="mu">Terbuka</span>'}${pim?'':`<button class="btn ghost sm" onclick="togK('${o.g.id}')">${o.k?'Buka kunci':'Kunci'}</button>`}</div></div>`).join('')||'<div class="mcard"><span class="mu">Tidak ada guru yang cocok dengan filter.</span></div>';
+      `<div class="mc-h"><div><b>${esc(o.g.n)}</b><div class="mc-sub">${esc(o.g.u)} · ${o.x.n}/${o.x.tot} tugas terkirim</div></div>${bd(o.x.s)}</div><div class="prog sm" style="margin:10px 0 0"><i style="width:${o.x.tot?o.x.n/o.x.tot*100:0}%"></i></div><div class="mc-more" style="text-align:right;margin-top:6px">Detail</div>`)}<div class="mc-f">${o.k?bd('DITUTUP'):'<span class="mu">Terbuka</span>'}${pim?'':`<button class="btn ghost sm" onclick="togK('${o.g.id}')">${o.k?'Buka kunci':'Kunci'}</button>`}</div></div>`).join('')||'<div class="mcard"><span class="mu">Tidak ada guru yang cocok dengan filter.</span></div>';
     return;
   }
   tb.innerHTML=list.map(o=>`<tr><td><b>${esc(o.g.n)}</b><div class="mu">${esc(o.g.u)}</div><td><div class="prog sm"><i style="width:${o.x.tot?o.x.n/o.x.tot*100:0}%"></i></div>${o.x.n}/${o.x.tot} tugas<td>${bd(o.x.s)}<td>${o.k?bd('DITUTUP'):'<span class="mu">Terbuka</span>'}<td class="nw"><button class="btn ghost sm" onclick="detail('${o.g.id}')">Detail</button>${pim?'':` <button class="btn ghost sm" onclick="togK('${o.g.id}')">${o.k?'Buka kunci':'Kunci'}</button>`}`).join('')||'<tr><td colspan="5" class="mu">Tidak ada guru yang cocok dengan filter.</tr>';
@@ -5621,7 +5621,7 @@ function aUsulan(){
   ``+
   (isMob()
     ?`<div class="mcl">`+(l.map((u,i)=>mcard(`usulanDet(${i})`,
-      `<div class="mc-h"><div>${usulanTujuanHTML(u)}</div><span class="mu nw">${esc(u.at)}</span></div><div class="mc-sub">${esc(trunc(u.i,90))}</div><div class="mc-more" style="text-align:right;margin-top:8px">Buka</div>`)).join('')||'<div class="mcard"><span class="mu">Belum ada usulan pada periode ini.</span></div>')+`</div>`
+      `<div class="mc-h"><div>${usulanTujuanHTML(u)}</div><span class="mu nw">${esc(u.at)}</span></div><div class="mc-sub">${esc(trunc(u.i,90))}</div><div class="mc-more" style="text-align:right;margin-top:8px">Detail</div>`)).join('')||'<div class="mcard"><span class="mu">Belum ada usulan pada periode ini.</span></div>')+`</div>`
     :`<div class="card tw"><table><thead><tr><th>Tujuan<th>Isi usulan<th>Tanggal</thead><tbody>`+
   (l.map(u=>`<tr><td>${usulanTujuanHTML(u)}<td>${esc(u.i)}<td class="nw">${esc(u.at)}`).join('')||'<tr><td colspan="3" class="mu">Belum ada usulan pada periode ini.</tr>')+
   `</tbody></table></div>`);
@@ -5731,7 +5731,7 @@ function aUser(){
   `</div>`+
   (isMob()
     ?`<div class="mcl">`+(G.map(g=>`<div class="mcard">${mzone(`uDet('${g.id}')`,
-      `<div class="mc-h"><div><b>${esc(g.n)}</b><div class="mc-sub">${esc(g.u)}</div></div>${sdBadge(g)}</div><div class="mc-more" style="text-align:right;margin-top:6px">Buka</div>`)}<div class="mc-f"><span class="row" style="gap:4px">${roleBadge(rsOf(g).join(','))}</span><span class="acts">${ib('',`uModal('${g.id}')`,'edit','Ubah user')}${ib('',`resetUn('${g.id}')`,'idreset','Reset username')}${hasR(g,'ADMIN')?'':ib('',`resetPw('${g.id}')`,'key','Reset sandi')+ib('del',`delU('${g.id}')`,'trash','Hapus user')}</span></div></div>`).join('')||'<div class="mcard"><span class="mu">Belum ada user.</span></div>')+`</div>`
+      `<div class="mc-h"><div><b>${esc(g.n)}</b><div class="mc-sub">${esc(g.u)}</div></div>${sdBadge(g)}</div><div class="mc-more" style="text-align:right;margin-top:6px">Detail</div>`)}<div class="mc-f"><span class="row" style="gap:4px">${roleBadge(rsOf(g).join(','))}</span><span class="acts">${ib('',`uModal('${g.id}')`,'edit','Ubah user')}${ib('',`resetUn('${g.id}')`,'idreset','Reset username')}${hasR(g,'ADMIN')?'':ib('',`resetPw('${g.id}')`,'key','Reset sandi')+ib('del',`delU('${g.id}')`,'trash','Hapus user')}</span></div></div>`).join('')||'<div class="mcard"><span class="mu">Belum ada user.</span></div>')+`</div>`
     :`<div class="card tw"><table class="tu"><thead><tr><th>Username<th>Nama<th class="hm2">Peran<th class="hm">Tugas aktif<th>Status sandi<th>Aksi</thead><tbody>`+
   (G.map(g=>`<tr><td><b>${esc(g.u)}</b><td>${esc(g.n)}<td class="hm2">${roleBadge(rsOf(g).join(','))}<td class="hm">${hasR(g,'GURU')?units(g.id).length:'—'}<td>${sdBadge(g)}<td><div class="acts">${ib('',`uModal('${g.id}')`,'edit','Ubah user')}${ib('',`resetUn('${g.id}')`,'idreset','Reset username')}${hasR(g,'ADMIN')?'':ib('',`resetPw('${g.id}')`,'key','Reset sandi')+ib('del',`delU('${g.id}')`,'trash','Hapus user')}</div>`).join('')||'<tr><td colspan="6" class="mu">Belum ada user.</tr>')+
   `</tbody></table></div>`);
@@ -5984,7 +5984,7 @@ function recapG(g){
 function recapTable(gr){
   if(isMob()){
     return`<div class="mcl">`+(gr.map(g=>{const r=recapG(g);return mcard(`rekapDet('${g.id}')`,
-      `<div class="mc-h"><div><b>${esc(g.n)}</b><div class="mc-sub">Hadir ${r.c.Hadir} dari ${r.n} hari terjadwal</div></div><b>${r.pc===null?'-':r.pc+'%'}</b></div><div class="mc-more" style="text-align:right;margin-top:8px">Buka</div>`);}).join('')||'<div class="mcard"><span class="mu">Belum ada guru.</span></div>')+`</div>`;
+      `<div class="mc-h"><div><b>${esc(g.n)}</b><div class="mc-sub">Hadir ${r.c.Hadir} dari ${r.n} hari terjadwal</div></div><b>${r.pc===null?'-':r.pc+'%'}</b></div><div class="mc-more" style="text-align:right;margin-top:8px">Detail</div>`);}).join('')||'<div class="mcard"><span class="mu">Belum ada guru.</span></div>')+`</div>`;
   }
   return`<div class="card tw"><table class="tu"><thead><tr><th>Guru<th class="ctr hm">Wajib<th class="ctr">Hadir<th class="ctr">Izin<th class="ctr">Sakit<th class="ctr">Alpa<th class="ctr">%</thead><tbody>`+
   (gr.map(g=>{const r=recapG(g);return`<tr><td><b>${esc(g.n)}</b><div class="mu">${esc(jdL(JD[g.id]))}</div><td class="ctr hm">${r.n}<td class="ctr">${r.c.Hadir}<td class="ctr">${r.c.Izin}<td class="ctr">${r.c.Sakit}<td class="ctr">${r.c.Alpa}<td class="ctr"><b>${r.pc===null?'-':r.pc+'%'}</b>`;}).join('')||'<tr><td colspan="7" class="mu">Belum ada guru.</tr>')+
@@ -6052,7 +6052,7 @@ function ragTable(gr){
   const pc=x=>x===null?'-':x+'%';
   if(isMob()){
     return`<div class="mcl">`+(gr.map((g,i)=>mcard(`ragDet(${i})`,
-      `<div class="mc-h"><div><b>${esc(g.n)}</b><div class="mc-sub">Hadir ${g.h} dari ${g.w} hari terjadwal</div></div><b>${pc(g.pc)}</b></div><div class="mc-more" style="text-align:right;margin-top:8px">Buka</div>`)).join('')||'<div class="mcard"><span class="mu">Belum ada guru.</span></div>')+`</div>`;
+      `<div class="mc-h"><div><b>${esc(g.n)}</b><div class="mc-sub">Hadir ${g.h} dari ${g.w} hari terjadwal</div></div><b>${pc(g.pc)}</b></div><div class="mc-more" style="text-align:right;margin-top:8px">Detail</div>`)).join('')||'<div class="mcard"><span class="mu">Belum ada guru.</span></div>')+`</div>`;
   }
   return`<div class="card tw"><table class="tu"><thead><tr><th>Guru<th class="ctr hm">Wajib<th class="ctr">Hadir<th class="ctr">Izin<th class="ctr">Sakit<th class="ctr">Alpa<th class="ctr">%</thead><tbody>`+
   (gr.map(g=>`<tr><td><b>${esc(g.n)}</b><div class="mu">${esc(jdL(g.jd))}</div><td class="ctr hm">${g.w}<td class="ctr">${g.h}<td class="ctr">${g.i}<td class="ctr">${g.s}<td class="ctr">${g.a}<td class="ctr"><b>${pc(g.pc)}</b>`).join('')||'<tr><td colspan="7" class="mu">Belum ada guru.</tr>')+
@@ -7939,7 +7939,7 @@ function aLog(){
   return`<div class="card"><h2>Log aktivitas admin</h2>`+
   (isMob()
     ?`<div class="mcl" style="margin-top:12px">`+(LG.map((x,i)=>mcard(`logDet(${i})`,
-      `<div class="mc-h"><div><b>${esc(x.a)}</b><div class="mc-sub">${esc(x.t)}</div></div><span class="tag">${esc(x.x)}</span></div><div class="mc-more" style="text-align:right;margin-top:8px">Buka</div>`)).join('')||'<div class="mcard"><span class="mu">Belum ada log aktivitas.</span></div>')+`</div>`
+      `<div class="mc-h"><div><b>${esc(x.a)}</b><div class="mc-sub">${esc(x.t)}</div></div><span class="tag">${esc(x.x)}</span></div><div class="mc-more" style="text-align:right;margin-top:8px">Detail</div>`)).join('')||'<div class="mcard"><span class="mu">Belum ada log aktivitas.</span></div>')+`</div>`
     :`<div class="tw" style="margin-top:12px"><table><thead><tr><th>Waktu<th>Aktor<th>Aksi<th>Rincian</thead><tbody>${LG.map(x=>`<tr><td class="nw">${esc(x.t)}<td><b>${esc(x.a)}</b><td><span class="tag">${esc(x.x)}</span><td>${esc(x.d)}`).join('')||'<tr><td colspan="4" class="mu">Belum ada log aktivitas.</tr>'}</tbody></table></div>`)+
   `</div>`;
 }
