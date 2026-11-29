@@ -1011,7 +1011,7 @@ body.uj-mode>*:not(#uj){display:none!important}
    Jawaban hanya disimpan di memori halaman ini (tidak di localStorage/sessionStorage). Menutup atau me-refresh halaman = jawaban hilang. */
 var UJ={};
 function ujPath(){try{var p=location.pathname.split('/').filter(Boolean).map(decodeURIComponent);return p.length===4?p.join('/'):'';}catch(e){return '';}}
-function ujAda(){try{return new URLSearchParams(location.search).has('ujian')||new URLSearchParams(location.search).has('pantau')||!!ujPath();}catch(e){return false;}}
+function ujAda(){try{return new URLSearchParams(location.search).has('ujian')||new URLSearchParams(location.search).has('pantau')||new URLSearchParams(location.search).has('lihat')||!!ujPath();}catch(e){return false;}}
 function ujEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function ujApi(a,p){
   return fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:a,token:null,p:p||{}})})
@@ -1068,7 +1068,29 @@ function pmRows(){
   });
   b.innerHTML=h+'</tbody></table>';
 }
+/* ===== Halaman lihat soal (publik, hanya baca, tanpa kunci jawaban): ?lihat=<kunci> ===== */
+function lhBoot(){
+  document.body.classList.add('uj-mode');
+  var k=(new URLSearchParams(location.search).get('lihat')||'').trim();
+  ujShow('<div class="ujw"><div class="ujc ujm">Memuat soal…</div></div>');
+  if(!/^[A-Za-z0-9_-]{6,60}$/.test(k)){ujShow(ujErrHTML('Tautan lihat soal tidak valid'));return;}
+  ujApi('ujianLihat',{lk:k}).then(lhDraw).catch(function(e){ujShow(ujErrHTML(/tidak dikenal|unknown/i.test(e.message)?'Fitur lihat soal belum aktif di server. Perbarui kode Apps Script lalu deploy ulang.':e.message));});
+}
+function lhDraw(d){
+  var TP={PG:'Pilihan ganda',PGK:'Pilihan ganda kompleks (lebih dari satu jawaban)',BS:'Benar / Salah',URAIAN:'Uraian'};
+  var meta=[d.mp,d.mt?'Materi: '+d.mt:'',d.kl?'Kelas '+d.kl:'',(d.soal||[]).length+' soal'].filter(Boolean).map(ujEsc).join(' · ');
+  var h='<div class="ujw" style="max-width:860px"><div class="ujc"><h2 style="margin:0 0 4px">'+ujEsc(d.nm||'')+'</h2><div class="ujm" style="text-align:left">'+meta+'</div><div class="ujm" style="text-align:left;margin-top:6px">Tampilan hanya baca, tanpa kunci jawaban.</div></div>';
+  (d.soal||[]).forEach(function(q,i){
+    h+='<div class="ujc"><div style="display:flex;gap:10px"><b style="min-width:26px">'+(i+1)+'.</b><div style="flex:1;min-width:0"><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+ujEsc(q.s)+'</div>';
+    (q.gq||[]).forEach(function(g){h+='<img class="ujimg" src="'+g+'" alt="Gambar soal" style="max-width:100%;margin-top:8px">';});
+    if(q.op&&q.op.length){h+='<ol type="A" style="margin:8px 0 0;padding-left:22px">'+q.op.map(function(o){return '<li style="margin:4px 0;overflow-wrap:anywhere">'+ujEsc(o.t)+(o.g?'<br><img src="'+o.g+'" alt="Gambar pilihan" style="max-width:100%;max-height:200px">':'')+'</li>';}).join('')+'</ol>';}
+    else if(q.t==='BS'){h+='<div class="ujm" style="text-align:left;margin-top:6px">Pilihan: Benar / Salah</div>';}
+    h+='<div class="ujm" style="text-align:left;margin-top:6px;font-size:.8rem">'+ujEsc(TP[q.t]||q.t)+'</div></div></div></div>';
+  });
+  ujShow(h+'</div>');
+}
 function ujBoot(){
+  if(new URLSearchParams(location.search).has('lihat'))return lhBoot();
   if(new URLSearchParams(location.search).has('pantau'))return pmBoot();
   document.body.classList.add('uj-mode');
   var k=(ujPath()||new URLSearchParams(location.search).get('ujian')||'').toLowerCase();
@@ -2445,7 +2467,7 @@ function ampuGuruIds(m,k){
 const ampuGurus=(m,k)=>ampuGuruIds(m,k).map(id=>gname(id)).filter(n=>n&&n!=='-');
 /* Baris relasi kelas-mapel-guru untuk tiga dropdown yang saling terhubung */
 function cascRows(view){
-  if(view==='ujian')return(SPKL||[]).filter(x=>(S.ujt!=='hasil'||x.fu)&&(!S.fus||spkSt(x)===S.fus)).flatMap(x=>klSel(x.kl).map(k=>({k,m:x.mp||'',g:x.g||'',gn:x.gn||gname(x.g)})));
+  if(view==='ujian')return(SPKL||[]).filter(x=>(S.ujt!=='hasil'&&S.ujt!=='ruang'||x.fu)&&(!S.fus||spkSt(x)===S.fus)).flatMap(x=>klSel(x.kl).map(k=>({k,m:x.mp||'',g:x.g||'',gn:x.gn||gname(x.g)})));
   const out=[];
   (AMP||[]).forEach(a=>(a.ks||[]).forEach(k=>{
     const ids=ampuGuruIds(a.m,k);
@@ -4709,15 +4731,68 @@ function vUjian(){
   S.up='';
   const head=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Ujian Online</h2></div>`;
   if(S.ujt==='set')return tabs+head+`</div>`+ujSetHTML();
+  if(S.ujt==='ruang')return tabs+head+`<div class="row">${spkFilterHTML()}</div></div>`+ujRuangHTML();
   if(S.ujt==='hasil')return tabs+head+`<div class="row">${spkFilterHTML()}</div></div>`+ujHasilListHTML();
   return tabs+head+`<div class="row">${spkFilterHTML()}</div></div>`+spkHTML();
 }
 /* Tiga tab: Ujian Online - Hasil & Nilai - Pengaturan */
 function ujTabsHTML(){
   const t=S.ujt||'',b=(k,l)=>`<button class="btn ${t===k?'pri':'ghost'}" onclick="ujTab('${k}')">${l}</button>`;
-  return`<div class="dnav" style="margin:0 0 12px">${b('','Ujian Online')}${b('hasil','Hasil &amp; Nilai')}${b('set','Pengaturan')}</div>`;
+  return`<div class="dnav" style="margin:0 0 12px">${b('','Ujian Online')}${b('ruang','Ruang Ujian')}${b('hasil','Hasil &amp; Nilai')}${b('set','Pengaturan')}</div>`;
 }
 function ujTab(k){S.ujt=k;HSL=null;S.up='';render(true);}
+function ruCopy(id){
+  const e=$(id);if(!e)return;e.select();const url=e.value;
+  (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(url):Promise.reject()).then(()=>toast('Tautan disalin','ok')).catch(()=>{try{document.execCommand('copy');toast('Tautan disalin','ok');}catch(x){toast('Salin manual dari kotak tautan','er');}});
+}
+/* ===== Unduh link ujian / link monitoring (Ruang Ujian) ===== */
+const RU_T={u:{h:'Link ujian online',t:'DAFTAR LINK UJIAN ONLINE',f:'link-ujian-online',sh:'Link ujian'},m:{h:'Link monitoring pengawas',t:'DAFTAR LINK MONITORING PENGAWAS',f:'link-monitoring-ujian',sh:'Link monitoring'}};
+function ruRows(j){
+  const L=spkVisible().filter(x=>x.fu&&(j==='u'||x.pk));
+  return L.map((x,i)=>({no:i+1,nm:x.nm,url:j==='u'?ujUrl(x.fk,x.fp):pmUrl(x.pk)}));
+}
+function ruNama(j,ext){
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  return RU_T[j].f+'-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.'+ext;
+}
+function ruUnduh(j){
+  const r=ruRows(j);
+  if(!r.length)return toast(j==='m'?'Belum ada link monitoring. Perbarui kode Apps Script lalu deploy ulang.':'Tidak ada ujian untuk diunduh','er');
+  modal('Unduh '+RU_T[j].h.toLowerCase(),`<p class="mu" style="margin-top:0"><b>${r.length}</b> link dari ujian yang tampil (sesuai dropdown) akan dimasukkan ke tabel dengan kolom No, Nama paket soal, dan ${esc(RU_T[j].h)}. Pilih format file. Tautan di kedua format bisa diklik.</p>`,
+    [CANCEL,{t:'PDF',c:'ghost',f:()=>{closeM();if(needP(ruPdf,[j]))return;ruPdf(j);}},{t:'Excel',c:'pri',f:()=>{closeM();ruXlsx(j);}}]);
+}
+function ruXlsx(j){
+  if(needX())return;
+  const r=ruRows(j);if(!r.length)return toast('Tidak ada link untuk diunduh','er');
+  const ws=XLSX.utils.aoa_to_sheet([['No','Nama paket soal',RU_T[j].h]].concat(r.map(x=>[x.no,x.nm,x.url])));
+  r.forEach((x,i)=>{ws['C'+(i+2)]={t:'s',v:x.url,l:{Target:x.url,Tooltip:'Buka tautan'}};});
+  ws['!cols']=[{wch:5},{wch:52},{wch:90}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,RU_T[j].sh);
+  XLSX.writeFile(wb,ruNama(j,'xlsx'));
+  toast('Tabel link diunduh','ok');
+}
+function ruPdf(j){
+  const r=ruRows(j);if(!r.length)return toast('Tidak ada link untuk diunduh','er');
+  savePdf({land:true,title:RU_T[j].t,sub:r.length+' paket soal',
+    head:['No','Nama paket soal',RU_T[j].h],body:r.map(x=>[String(x.no),x.nm,x.url]),
+    widths:[12,90,175],ctr:[0],fs:9,name:ruNama(j,'pdf'),
+    cellFx:d=>{if(d.column.index===2){d.cell.styles.textColor=[0,0,200];}},
+    drawFx:(d,doc)=>{if(d.column.index===2){const x=r[d.row.index];if(x)doc.link(d.cell.x,d.cell.y,d.cell.width,d.cell.height,{url:x.url});}}});
+  toast('Tabel link diunduh','ok');
+}
+function ujRuangHTML(){
+  if(SPKL===null){spkLoad();return`<div class="card mu">${lbar('Memuat…')}</div>`;}
+  if(!SPKL.some(x=>x.fu))return'<p class="mu">Belum ada ujian yang dibuat. Buat ujian di tab Ujian Online, lalu tautannya muncul di sini.</p>';
+  const L=spkVisible().filter(x=>x.fu);
+  if(!L.length)return'<p class="mu">Tidak ada ujian yang cocok dengan filter.</p>';
+  const row=(lbl,id,url,ket)=>`<div style="margin-top:10px"><label for="${id}" style="font-weight:600">${lbl}</label><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:4px"><input id="${id}" class="in" style="flex:1;min-width:220px" readonly value="${esc(url)}" onfocus="this.select()"><button type="button" class="btn pri sm" onclick="ruCopy('${id}')">Salin</button><a class="btn ghost sm" href="${esc(url)}" target="_blank" rel="noopener">Buka</a></div><div class="mc-sub">${ket}</div></div>`;
+  const bar=`<div class="row" style="margin-bottom:10px;flex-wrap:wrap"><button type="button" class="btn ghost" onclick="ruUnduh('u')">Unduh link ujian</button><button type="button" class="btn ghost" onclick="ruUnduh('m')">Unduh link monitoring</button></div>`;
+  return bar+'<div class="spk">'+L.map(x=>{
+    const i=esc(x.id);
+    const mon=x.pk?row('Link monitoring (pengawas)','ru-m-'+i,pmUrl(x.pk),'Untuk pengawas: memantau siswa yang belum masuk, mengerjakan, dan selesai. Tanpa login. Jangan bagikan ke siswa.'):`<div class="mc-sub" style="margin-top:10px">Link monitoring belum tersedia. Perbarui kode Apps Script lalu deploy ulang.</div>`;
+    return`<div class="spk-c"><div class="spk-i"><div class="spk-h"><div class="spk-k"><div class="spk-t" title="${esc(x.nm)}">${esc(x.nm)}</div></div>${bd(x.fs||'BUKA')}</div>${row('Link ujian (siswa)','ru-u-'+i,ujUrl(x.fk,x.fp),'Bagikan ke siswa. Siswa wajib mengisi NISN yang terdaftar sebelum bisa melanjutkan ke soal.')}${mon}</div></div>`;
+  }).join('')+'</div>';
+}
 function ujHasilListHTML(){
   if(SPKL===null){spkLoad();return`<div class="card mu">${lbar('Memuat…')}</div>`;}
   const all=SPKL.filter(x=>x.fu);
@@ -4781,7 +4856,7 @@ function ujSetSave(all){
 const spkSortId=(a,b)=>String(a).localeCompare(String(b),'id',{numeric:true});
 function spkFilterHTML(){
   if(!(SPKL||[]).length)return'';
-  const hs=S.ujt==='hasil',ops=[['BUKA','Buka'],['TUTUP','Tutup']].concat(hs?[]:[['BELUM','Belum dibuat']]);
+  const hs=S.ujt==='hasil'||S.ujt==='ruang',ops=[['BUKA','Buka'],['TUTUP','Tutup']].concat(hs?[]:[['BELUM','Belum dibuat']]);
   if(hs&&S.fus==='BELUM')S.fus='';
   const st=`<select class="in" style="width:auto" aria-label="Pilih status" onchange="S.fus=this.value;render(true)"><option value="">Pilih status</option>${ops.map(o=>`<option value="${o[0]}" ${S.fus===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`;
   return st+ampuFilters('ujian');
@@ -4937,6 +5012,14 @@ function spkPantau(id){
   if(!x.pk)return toast('Kunci monitoring belum tersedia. Perbarui kode Apps Script lalu deploy ulang.','er');
   const url=pmUrl(x.pk);
   modal('Tautan monitoring pengawas',`<p class="mu" style="margin-top:0">Berikan tautan ini kepada pengawas ujian. Pengawas tidak perlu login dan hanya bisa melihat status siswa (belum masuk, mengerjakan, selesai, jumlah keluar halaman). Jangan bagikan ke siswa.</p><input id="spk-url" class="in" readonly value="${esc(url)}" onfocus="this.select()"><p class="mu"><a href="${esc(url)}" target="_blank" rel="noopener">Buka di tab baru</a></p>`,
+    [{t:'Tutup',c:'ghost',f:()=>closeM()},{t:'Salin',c:'pri',f:()=>spkCopyUrl()}]);
+}
+const lhUrl=k=>{const u=new URL(location.href);u.search='';u.hash='';u.pathname='/';u.searchParams.set('lihat',k);return u.href;};
+function spkLihat(id){
+  const x=(SPKL||[]).find(t=>t.id===id);if(!x)return;
+  if(!x.lk)return toast('Kunci belum tersedia. Perbarui kode Apps Script lalu deploy ulang.','er');
+  const url=lhUrl(x.lk);
+  modal('Tautan lihat soal',`<p class="mu" style="margin-top:0">Tautan ini bisa dibuka guru tanpa login untuk melihat soal (hanya baca, tanpa kunci jawaban), misalnya saat siswa bertanya tentang soal. Jangan bagikan ke siswa.</p><input id="spk-url" class="in" readonly value="${esc(url)}" onfocus="this.select()"><p class="mu"><a href="${esc(url)}" target="_blank" rel="noopener">Buka di tab baru</a></p>`,
     [{t:'Tutup',c:'ghost',f:()=>closeM()},{t:'Salin',c:'pri',f:()=>spkCopyUrl()}]);
 }
 function spkLink(url){
@@ -5147,9 +5230,7 @@ function simPageHTML(){
   let idn='';
   if(fu){
     const url=ujUrl(x.fk,x.fp);
-    idn+=`<label>Tautan ujian</label><input id="spk-url" class="in" readonly value="${esc(url)}" onfocus="this.select()"><div class="spk-r e mt">${btn('Salin tautan','spkCopyUrl()','pri')}<a class="btn ghost" href="${esc(url)}" target="_blank" rel="noopener">Buka di tab baru</a></div><div class="mc-sub" style="margin-bottom:10px">Bagikan tautan ini kepada siswa. Siswa wajib mengisi NISN yang terdaftar sebelum bisa melanjutkan ke soal.</div>`+
-      `<label>Tautan monitoring pengawas</label><div class="spk-r e">${btn('Lihat &amp; salin tautan',`spkPantau('${id}')`,'pri')}</div><div class="mc-sub" style="margin-bottom:10px">Untuk pengawas ujian: memantau siapa yang sudah masuk, sedang mengerjakan, selesai, dan berapa kali keluar halaman. Tanpa login.</div>`+
-      `<label>Status ujian</label><div class="spk-r">${bd(x.fs||'BUKA')}${btn(tutup?'Buka Ujian':'Tutup Ujian',`spkStatus('${id}')`,'ghost rt')}</div><div class="mc-sub" style="margin-bottom:10px">${tutup?'Ujian ditutup: siswa tidak bisa masuk dan jawaban tidak diterima.':'Ujian dibuka: siswa bisa masuk dan mengirim jawaban.'}</div>`;
+    idn+=`<label>Status ujian</label><div class="spk-r">${bd(x.fs||'BUKA')}${btn(tutup?'Buka Ujian':'Tutup Ujian',`spkStatus('${id}')`,'ghost rt')}</div><div class="mc-sub" style="margin-bottom:10px">${tutup?'Ujian ditutup: siswa tidak bisa masuk dan jawaban tidak diterima.':'Ujian dibuka: siswa bisa masuk dan mengirim jawaban.'}</div>`;
   }
   if(AMP===null&&!AMPB)ampLoad();
   const a=(AMP||[]).find(q=>String(q.m).trim().toLowerCase()===String(m.mapel||'').trim().toLowerCase());
@@ -5158,6 +5239,7 @@ function simPageHTML(){
   const ban=simUj()?'<p style="margin-top:0;color:var(--er)">Ujian masih dibuka, sehingga soal belum bisa disimpan. Klik Tutup Ujian di kanan atas, lalu simpan perubahan. Identitas ujian (materi, peserta) tetap bisa disimpan saat ujian dibuka.</p>':'';
   idn+=`<label for="sim-nm">Nama paket soal *</label><input id="sim-nm" class="in" dir="auto" maxlength="150" value="${esc(SIM.nama||'')}" oninput="SIM.nama=this.value" style="margin-bottom:10px"><div id="sim-kg" style="margin-bottom:10px">${simKgHTML()}</div>`+
     `<label for="ed-mt">Materi ujian</label><input id="ed-mt" class="in" dir="auto" maxlength="100" value="${esc(ed.mt)}" placeholder="${m.mapel?'Contoh: Shorof (kosong = '+esc(m.mapel)+')':'Contoh: Shorof'}"><div class="mc-sub" style="margin-bottom:10px">Tampil di halaman awal ujian siswa, tepat di bawah judul. Boleh berbeda dari nama mapel${m.mapel?' ('+esc(m.mapel)+')':''}.</div>`+
+    `<label>Tautan lihat soal (tanpa login)</label><div class="spk-r e">${btn('Lihat &amp; salin tautan',`spkLihat('${id}')`,'pri')}</div><div class="mc-sub" style="margin-bottom:10px">Untuk guru yang ingin melihat soal tanpa login (hanya baca, tanpa kunci jawaban), misalnya saat siswa bertanya tentang soal.</div>`+
     `<label>Peserta ujian (kelas)</label><div id="spk-kl" class="in" style="display:flex;flex-wrap:wrap;gap:8px 16px;height:auto;max-height:180px;overflow:auto">${klBoxes('spk',ks,ed.kl)}</div><div class="mc-sub" style="margin-bottom:10px">Satu paket soal bisa dipakai beberapa kelas. Nilai dipisah per kelas di Hasil &amp; Nilai.</div>`+
     `<div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-start"><div><label for="ed-n">Jumlah soal</label><input id="ed-n" class="in" style="max-width:140px" readonly value="${SIM.soal.length} soal"><div class="mc-sub">Terisi otomatis</div></div>`+
     (fu?'':`<div><label for="ed-jn">Jenis soal</label><select id="ed-jn" class="in" style="max-width:220px">${jl.map(j=>`<option ${j===ed.jn?'selected':''}>${esc(j)}</option>`).join('')}</select><div class="mc-sub">Jadi bagian tautan ujian.</div></div>`)+
