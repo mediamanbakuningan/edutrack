@@ -1517,6 +1517,7 @@ const kopDef=()=>KOPS.find(k=>k.def)||KOPS[0]||null;
 const kopCur=()=>Object.assign({},KOP_DEF,KOPUSE||kopDef()||{});
 
 const ICO={
+  back:'<path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>',
   task:'<path d="M9 4h6v3H9z"/><path d="M7 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="M8 14l2.5 2.5L16 11"/>',
   ai:'<path d="M12 2.5l2.3 5.6 5.6 2.3-5.6 2.3L12 18.3l-2.3-5.6-5.6-2.3 5.6-2.3z"/><path d="M18.6 14.6l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z"/>',
   dash:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
@@ -4877,7 +4878,7 @@ function simJ(i,v){
 function simAddO(i){SIM.soal[i].opsi.push({t:'',k:false});$('sq-'+i).outerHTML=simCard(i);simSum();}
 function simDelO(i,j){SIM.soal[i].opsi.splice(j,1);$('sq-'+i).outerHTML=simCard(i);simSum();}
 function simDelQ(i){SIM.soal.splice(i,1);simList();}
-function simAddQ(){if(SIM.page&&SIM.open&&SIM.open.soal===false){SIM.open.soal=true;render(true);}SIM.soal.push({jenis:'PG',teks:'',skor:2,rubrik:'',bs:'',w0:[],gq:[],opsi:[{t:'',k:false},{t:'',k:false},{t:'',k:false},{t:'',k:false}]});simList();const l=$('sim-list');if(l){if(SIM.page){const c=l.lastElementChild;if(c)c.scrollIntoView({behavior:'smooth',block:'center'});}else l.scrollTop=l.scrollHeight;}}
+function simAddQ(){simOpenSoal();SIM.soal.push({jenis:'PG',teks:'',skor:2,rubrik:'',bs:'',w0:[],gq:[],opsi:[{t:'',k:false},{t:'',k:false},{t:'',k:false},{t:'',k:false}]});simList();const l=$('sim-list');if(l){if(SIM.page){const c=l.lastElementChild;if(c)c.scrollIntoView({behavior:'smooth',block:'center'});}else l.scrollTop=l.scrollHeight;}}
 function simBuild(){
   return SIM.soal.map((q,i)=>{
     const opt=q.jenis==='PG'||q.jenis==='PGK',o={no:i+1,jenis:q.jenis,teks:String(q.teks).trim(),skor:+q.skor||0};
@@ -4939,7 +4940,7 @@ function simLanjut(info,nama,upl,tot){
 function vUjian(){
   if(S.up==='edit'&&SIM&&SIM.page)return simPageHTML();
   const can=spkCan();
-  if(!can)S.ujt='';
+  if(!can||(S.ujt==='set'&&S.user.r==='GURU'))S.ujt='';
   const tabs=can?ujTabsHTML():'';
   if(S.up==='hasil'&&HSL){S.ujt='hasil';return(can?ujTabsHTML():'')+hsPageHTML();}
   S.up='';
@@ -4952,7 +4953,7 @@ function vUjian(){
 /* Tiga tab: Ujian Online - Hasil & Nilai - Pengaturan */
 function ujTabsHTML(){
   const t=S.ujt||'',b=(k,l)=>`<button type="button" class="ujtab${t===k?' on':''}" onclick="ujTab('${k}')"${t===k?' aria-current="page"':''}>${l}</button>`;
-  return`<div class="ujtabs">${b('','Ujian Online')}${b('ruang','Ruang Ujian')}${b('hasil','Hasil &amp; Nilai')}${b('set','Pengaturan')}</div>`;
+  return`<div class="ujtabs">${b('','Ujian Online')}${b('ruang','Ruang Ujian')}${b('hasil','Hasil &amp; Nilai')}${S.user.r==='GURU'?'':b('set','Pengaturan')}</div>`;
 }
 function ujTab(k){S.ujt=k;HSL=null;S.up='';render(true);}
 function ruCopy(id){
@@ -5309,7 +5310,7 @@ function hsPageHTML(){
   const tak=(H.tak||[]).length?`<p class="mu" style="color:var(--er)">${H.tak.length} jawaban dengan NISN yang tidak dikenali tidak ikut dihitung: ${esc(H.tak.map(t=>t.nisn||'(kosong)').join(', '))}.</p>`:'';
   const tn=H.tanpaNisn?`<p class="mu">${H.tanpaNisn} siswa pada kelas paket ini belum memiliki NISN di data siswa, sehingga tidak dapat dicocokkan.</p>`:'';
   const sel=(id,lab,opts,fn)=>`<select id="${id}" class="in" style="width:auto" aria-label="${lab}" onchange="${fn}"><option value="">${lab}</option>${opts}</select>`;
-  return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Hasil Ujian: ${esc(H.nm)}</h2></div><div class="row"><button type="button" class="btn ghost" onclick="spkHasilTutup()">← Kembali</button><button type="button" class="btn ghost" onclick="spkHasilMuat()">Muat ulang jawaban</button><button type="button" class="btn pri" onclick="spkHasilSimpan()">Simpan ke Nilai</button></div></div>`+
+  return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Hasil Ujian: ${esc(H.nm)}</h2></div><div class="row"><button type="button" class="btn ghost ib" onclick="spkHasilTutup()" title="Kembali" aria-label="Kembali">${ico('back')}</button><button type="button" class="btn ghost" onclick="spkHasilMuat()">Muat ulang jawaban</button><button type="button" class="btn pri" onclick="spkHasilSimpan()">Simpan ke Nilai</button></div></div>`+
     `<div class="card"><div style="margin-bottom:8px">${info}</div>${tak}${tn}`+
     `<div class="row" style="margin:8px 0;flex-wrap:wrap">`+
       sel('hs-m','Mapel tujuan',mps.map(m=>`<option value="${esc(m.id)}" ${m.id===HSL.mp?'selected':''}>${esc(m.n)}</option>`).join(''),"hsSet('mp',this.value)")+
@@ -5401,7 +5402,7 @@ function ujEdSave(buat){
   const dirty=ujEdSnap()!==SIM.snap;
   if(dirty){
     const bad=SIM.soal.filter(q=>simWarns(q).some(w=>!/gambar|tabel|Mirip|Kunci di berkas/.test(w))).length;
-    if(bad){SIM.open=SIM.open||{};if(SIM.open.soal===false){SIM.open.soal=true;render(true);}}
+    if(bad)simOpenSoal();
     if(bad)return toast(bad+' soal belum lengkap (teks, opsi, atau kunci). Lihat tulisan merah pada kartu soal.','er');
     if(simUj())return toast('Ujian masih dibuka, jadi perubahan soal belum bisa disimpan. Klik Tutup Ujian dulu.','er');
   }
@@ -5431,6 +5432,15 @@ function simTutupUj(){
   confirmM('Tutup ujian','Ujian tidak lagi menerima siswa baru maupun jawaban baru; siswa yang sedang mengerjakan tidak dapat mengirim. Jawaban yang sudah masuk tetap aman. Perubahan soal yang belum disimpan di halaman ini tidak hilang. Lanjutkan?',
     ()=>rpc('soalFormStatus',{paketId:x.id,buka:false}).then(()=>{x.fs='TUTUP';toast('Ujian ditutup. Soal sekarang bisa disimpan.','ok');SPKK='';spkLoad();if(SIM&&SIM.page)render(true);}).catch(e=>toast(e.message,'er')));
 }
+function simAcc(el,key){
+  if(!SIM)return;
+  SIM.open=SIM.open||{};SIM.open[key]=el.open;
+  if(el.open)document.querySelectorAll('details[data-acc]').forEach(d=>{if(d!==el&&d.open)d.open=false;});
+}
+function simOpenSoal(){
+  if(!SIM||!SIM.page)return;
+  if(!(SIM.open&&SIM.open.soal===true)){SIM.open={soal:true};render(true);}
+}
 function simPageHTML(){
   ujEdCap();
   const ed=SIM.ed||{jd:'',sm:'',mt:'',kl:[],dur:'',bk:'',jn:''},id=esc(SIM.paketId||'');
@@ -5439,8 +5449,8 @@ function simPageHTML(){
   const btn=(t,f,c)=>`<button type="button" class="btn ${c||'ghost'}" onclick="${f}">${t}</button>`;
   const sec=(t,d,body)=>`<div class="card" style="margin-top:12px"><h3 style="margin:0 0 4px">${t}</h3>${d?`<p class="mu" style="margin:0 0 10px">${d}</p>`:''}${body}</div>`;
   const buat=!fu?btn('Buat Ujian','ujEdSave(true)','pri'):'';
-  let h=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div class="row" style="align-items:center;gap:12px;flex-wrap:nowrap">${btn('← Kembali','simPageBack()')}<div><h2>Edit ujian: ${esc(SIM.nm)}</h2><div class="mu">${sub}</div></div></div><div class="row" style="margin-left:auto">${simUj()?btn('Tutup Ujian','simTutupUj()','dg'):''}</div></div>`;
-  const dt=(key,title,sub,body)=>`<details class="card" style="margin-top:12px" ${(SIM.open||{})[key]!==false?'open':''} ontoggle="if(SIM){SIM.open=SIM.open||{};SIM.open['${key}']=this.open;}"><summary style="cursor:pointer;font-weight:700;font-size:1.05rem">${title}${sub?`<span class="mu" style="font-weight:400"> · ${sub}</span>`:''}</summary><div style="margin-top:12px">${body}</div></details>`;
+  let h=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div class="row" style="align-items:center;gap:12px;flex-wrap:nowrap"><button type="button" class="btn ghost ib" onclick="simPageBack()" title="Kembali" aria-label="Kembali">${ico('back')}</button><div><h2>Edit ujian: ${esc(SIM.nm)}</h2><div class="mu">${sub}</div></div></div><div class="row" style="margin-left:auto">${simUj()?btn('Tutup Ujian','simTutupUj()','dg'):''}</div></div>`;
+  const dt=(key,title,sub,body)=>`<details class="card" data-acc="${key}" style="margin-top:12px" ${(SIM.open||{})[key]===true?'open':''} ontoggle="simAcc(this,'${key}')"><summary style="cursor:pointer;font-weight:700;font-size:1.05rem">${title}${sub?`<span class="mu" style="font-weight:400"> · ${sub}</span>`:''}</summary><div style="margin-top:12px">${body}</div></details>`;
   let idn='';
   if(fu){
     const url=ujUrl(x.fk,x.fp);
