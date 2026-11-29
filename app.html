@@ -205,6 +205,16 @@ ul{margin:4px 0 4px 18px}li{margin:2px 0}
 .spk{display:flex;flex-direction:column;gap:12px}
 .spk-c{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);min-width:0}
 .spk-i{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ru-c{border:1px solid var(--bd);border-radius:12px;background:var(--card);min-width:0;overflow:hidden}
+.ru-c>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;-webkit-tap-highlight-color:transparent;user-select:none}
+.ru-c>summary::-webkit-details-marker{display:none}
+.ru-c>summary::marker{content:""}
+.ru-c>summary .spk-t{flex:1}
+.ru-c>summary::after{content:"";flex:none;width:8px;height:8px;margin:-3px 3px 0 2px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg);transition:transform .18s}
+.ru-c[open]>summary::after{transform:rotate(-135deg);margin-top:3px}
+.ru-c[open]>summary{border-bottom:1px solid var(--bd)}
+.ru-c>summary:focus-visible{outline:2px solid var(--pri,#2563eb);outline-offset:-2px;border-radius:12px}
+.ru-b{padding:2px 14px 14px}
 .spk-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .spk-t{font-weight:700;font-size:.92rem;line-height:1.3;min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .spk-m{display:flex;flex-wrap:wrap;gap:2px 12px;color:var(--mu);font-size:.78rem}
@@ -782,6 +792,20 @@ body.sb-open::after{display:none}
 @media(prefers-reduced-motion:reduce){.nsub,.nvp .nvc{transition:none}}
 body.sb-mini .nvc{display:none}
 body.sb-mini .nsub .nv{padding-left:0}
+/* sub menu rapi: garis pemandu, tanpa ikon, indentasi konsisten */
+.nsub>div{position:relative;gap:1px}
+.ngp.open>.nsub>div{padding:3px 0 6px}
+.ngp.open>.nsub>div::before{content:"";position:absolute;left:23px;top:6px;bottom:12px;width:2px;border-radius:2px;background:var(--sbln,var(--bd));opacity:.9}
+#sb .nsub .nv{width:calc(100% - 40px);margin-left:40px;padding:8px 12px;gap:0;border-radius:10px;font-size:.85rem;font-weight:500;line-height:1.3}
+#sb .nsub .nv svg{display:none}
+#sb .nsub .nv span:first-of-type{overflow-wrap:anywhere}
+#sb .nsub .nv.on{font-weight:600;box-shadow:none}
+#sb .nsub .nv.on::before{display:none}
+.ngp.open>.nvp{color:var(--sbtx,var(--tx))}
+.ngp.open>.nvp.has-on{color:var(--sbontx,var(--pr))}
+body.sb-mini .ngp>.nsub>div::before{display:none}
+body.sb-mini #sb .nsub .nv{width:100%;margin-left:0;padding:11px 0;justify-content:center}
+body.sb-mini #sb .nsub .nv svg{display:block}
 
 /* ===== Tombol Kritik/Saran di samping notifikasi ===== */
 #nusul{position:relative;z-index:1;flex:none;width:42px;height:42px;border:0;border-radius:50%;background:var(--card);color:var(--pr);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 24px -12px rgba(22,58,156,.55)}
@@ -1778,7 +1802,6 @@ const NAVK={
   pengaturan:'set',pengkur:'set',user:'set',siswa:'set',kop:'set',log:'set'
 };
 let NVO=[],NVL='';
-try{NVO=JSON.parse(localStorage.getItem('er-nvo')||'[]');if(!Array.isArray(NVO))NVO=[];}catch(_){NVO=[];}
 function nvSave(){try{localStorage.setItem('er-nvo',JSON.stringify(NVO));}catch(_){}}
 function navPar(n){
   if(S.user&&S.user.r==='WALIMURID')return '';
@@ -1830,9 +1853,10 @@ function navHtml(items){
   });
   const act=items.find(n=>n.on);
   if(act&&act.k!==NVL){
+    const awal=NVL==='';
     NVL=act.k;
     const p=navPar(act);
-    if(p&&NVO.indexOf(p)<0){NVO.push(p);nvSave();}
+    if(!awal&&p&&NVO.indexOf(p)<0){NVO.push(p);nvSave();}
   }
   return ord.map(e=>{
     if(e.n)return nvBtn(e.n);
@@ -4961,7 +4985,7 @@ function ujRuangHTML(){
   return bar+'<div class="spk">'+L.map(x=>{
     const i=esc(x.id);
     const mon=x.pk?row('Link monitoring (pengawas)','ru-m-'+i,pmUrl(x.pk)):`<div class="mc-sub" style="margin-top:10px">Link monitoring belum tersedia. Perbarui kode Apps Script lalu deploy ulang.</div>`;
-    return`<div class="spk-c"><div class="spk-i"><div class="spk-h"><div class="spk-k"><div class="spk-t" title="${esc(x.nm)}">${esc(x.nm)}</div></div>${bd(x.fs||'BUKA')}</div>${row('Link ujian (siswa)','ru-u-'+i,ujUrl(x.fk,x.fp))}${mon}</div></div>`;
+    return`<details class="ru-c"><summary><div class="spk-t" title="${esc(x.nm)}">${esc(x.nm)}</div>${bd(x.fs||'BUKA')}</summary><div class="ru-b">${row('Link ujian (siswa)','ru-u-'+i,ujUrl(x.fk,x.fp))}${mon}</div></details>`;
   }).join('')+'</div>';
 }
 function ujHasilListHTML(){
