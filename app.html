@@ -1011,7 +1011,7 @@ body.uj-mode>*:not(#uj){display:none!important}
    Jawaban hanya disimpan di memori halaman ini (tidak di localStorage/sessionStorage). Menutup atau me-refresh halaman = jawaban hilang. */
 var UJ={};
 function ujPath(){try{var p=location.pathname.split('/').filter(Boolean).map(decodeURIComponent);return p.length===4?p.join('/'):'';}catch(e){return '';}}
-function ujAda(){try{return new URLSearchParams(location.search).has('ujian')||!!ujPath();}catch(e){return false;}}
+function ujAda(){try{return new URLSearchParams(location.search).has('ujian')||new URLSearchParams(location.search).has('pantau')||!!ujPath();}catch(e){return false;}}
 function ujEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function ujApi(a,p){
   return fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:a,token:null,p:p||{}})})
@@ -1021,7 +1021,55 @@ function ujApi(a,p){
 function ujEl(i){return document.getElementById(i);}
 function ujShow(html){var r=ujEl('uj');if(!r){r=document.createElement('div');r.id='uj';document.body.appendChild(r);}r.innerHTML=html;r.scrollTop=0;}
 function ujErrHTML(m){return '<div class="ujw"><div class="ujc"><div class="ujal er">'+ujEsc(m)+'</div><p class="ujm" style="margin-top:12px">Periksa kembali tautan ujian dari guru Anda.</p></div></div>';}
+/* ===== Halaman monitoring pengawas (publik, tanpa login): ?pantau=<kunci> ===== */
+var PM={pk:'',d:null,t:0,q:'',kl:'',err:''};
+var PM_ST={HABIS:['Waktu habis, belum kirim','#b45309'],MENGERJAKAN:['Mengerjakan','#1d4ed8'],SELESAI:['Selesai','#15803d'],BELUM:['Belum masuk','#64748b']};
+function pmBoot(){
+  document.body.classList.add('uj-mode');
+  PM.pk=(new URLSearchParams(location.search).get('pantau')||'').trim();
+  ujShow('<div class="ujw"><div class="ujc ujm">Memuat monitoring…</div></div>');
+  if(!/^[A-Za-z0-9_-]{6,60}$/.test(PM.pk)){ujShow(ujErrHTML('Tautan monitoring tidak valid'));return;}
+  pmLoad();
+  PM.t=setInterval(pmLoad,10000);
+}
+function pmLoad(){
+  ujApi('ujianPantau',{pk:PM.pk}).then(function(d){PM.d=d;PM.err='';pmDraw(!ujEl('pm-body'));}).catch(function(e){
+    PM.err=e.message;if(!PM.d)ujShow(ujErrHTML(/tidak dikenal|unknown/i.test(e.message)?'Fitur monitoring belum aktif di server. Perbarui kode Apps Script lalu deploy ulang.':e.message));else pmDraw(false);
+  });
+}
+function pmDraw(full){
+  var d=PM.d;if(!d)return;
+  var sis=(d.sis||[]),cnt={BELUM:0,HABIS:0,MENGERJAKAN:0,SELESAI:0};
+  sis.forEach(function(x){cnt[x.st]=(cnt[x.st]||0)+1;});
+  var kls=[];sis.forEach(function(x){if(kls.indexOf(x.kelas)<0)kls.push(x.kelas);});kls.sort(function(a,b){return String(a).localeCompare(String(b),'id',{numeric:true});});
+  if(full||!ujEl('pm-body')){
+    var meta=[d.mp,d.mt,d.kl?'Kelas '+d.kl:'',d.dur?'Waktu '+d.dur+' menit':'Tanpa batas waktu',d.fs==='TUTUP'?'Ujian ditutup':'Ujian dibuka'].filter(Boolean).map(ujEsc).join(' · ');
+    var chips=['BELUM','MENGERJAKAN','SELESAI','HABIS'].map(function(k){return '<div style="flex:1;min-width:88px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px;text-align:center"><b style="font-size:1.4rem;color:'+PM_ST[k][1]+'">'+cnt[k]+'</b><div style="font-size:.78rem;color:#64748b">'+PM_ST[k][0]+'</div></div>';}).join('');
+    ujShow('<div class="ujw" style="max-width:980px"><div class="ujc"><h2 style="margin:0 0 4px">Monitoring ujian: '+ujEsc(d.nm||'')+'</h2><div class="ujm" style="text-align:left">'+meta+'</div><div id="pm-t" class="ujm" style="text-align:left;margin-top:4px"></div></div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'+chips+'</div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><input id="pm-q" type="search" placeholder="Cari nama siswa…" value="'+ujEsc(PM.q)+'" oninput="PM.q=this.value;pmRows()" style="flex:1;min-width:160px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px">'+
+      '<select id="pm-kl" onchange="PM.kl=this.value;pmRows()" style="padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px"><option value="">Semua kelas</option>'+kls.map(function(k){return '<option value="'+ujEsc(k)+'"'+(PM.kl===k?' selected':'')+'>Kelas '+ujEsc(k)+'</option>';}).join('')+'</select>'+
+      '<select id="pm-st" onchange="PM.st=this.value;pmRows()" style="padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px"><option value="">Semua status</option>'+['BELUM','MENGERJAKAN','SELESAI','HABIS'].map(function(k){return '<option value="'+k+'"'+(PM.st===k?' selected':'')+'>'+PM_ST[k][0]+'</option>';}).join('')+'</select></div>'+
+      '<div id="pm-body" class="ujc" style="padding:0;overflow:auto"></div></div>');
+  }
+  var t=ujEl('pm-t');if(t)t.textContent='Diperbarui otomatis tiap 10 detik'+(PM.err?' · gagal memperbarui: '+PM.err:' · terakhir '+new Date().toLocaleTimeString('id-ID'));
+  pmRows();
+}
+function pmRows(){
+  var d=PM.d,b=ujEl('pm-body');if(!d||!b)return;
+  var q=String(PM.q||'').toLowerCase(),order={MENGERJAKAN:0,HABIS:1,BELUM:2,SELESAI:3};
+  var L=(d.sis||[]).filter(function(x){return(!PM.kl||x.kelas===PM.kl)&&(!PM.st||x.st===PM.st)&&(!q||String(x.nama).toLowerCase().indexOf(q)>=0);})
+    .sort(function(a,c){return(order[a.st]-order[c.st])||String(a.nama).localeCompare(String(c.nama),'id');});
+  if(!L.length){b.innerHTML='<div class="ujm" style="padding:16px">Tidak ada siswa yang cocok.</div>';return;}
+  var h='<table style="width:100%;border-collapse:collapse;font-size:.92rem"><thead><tr style="text-align:left;background:#f8fafc"><th style="padding:9px 12px">No</th><th style="padding:9px 12px">Nama</th><th style="padding:9px 12px">Kelas</th><th style="padding:9px 12px">Status</th><th style="padding:9px 12px">Terjawab</th><th style="padding:9px 12px">Keluar halaman</th></tr></thead><tbody>';
+  L.forEach(function(x,i){
+    var st=PM_ST[x.st]||PM_ST.BELUM,kl=+x.kl||0;
+    h+='<tr style="border-top:1px solid #e2e8f0"><td style="padding:8px 12px">'+(i+1)+'</td><td style="padding:8px 12px"><b>'+ujEsc(x.nama)+'</b></td><td style="padding:8px 12px">'+ujEsc(x.kelas)+'</td><td style="padding:8px 12px;color:'+st[1]+';font-weight:600">'+st[0]+'</td><td style="padding:8px 12px">'+(x.st==='BELUM'||x.jw==null?'-':x.jw+(d.n?' / '+d.n:''))+'</td><td style="padding:8px 12px;'+(kl>0?'color:#dc2626;font-weight:700':'')+'">'+(x.st==='SELESAI'?kl+'×':'-')+'</td></tr>';
+  });
+  b.innerHTML=h+'</tbody></table>';
+}
 function ujBoot(){
+  if(new URLSearchParams(location.search).has('pantau'))return pmBoot();
   document.body.classList.add('uj-mode');
   var k=(ujPath()||new URLSearchParams(location.search).get('ujian')||'').toLowerCase();
   UJ={kode:k,info:null,tk:'',soal:[],jw:{},kl:0,aktif:false,done:false,sending:false,timeUp:false,lastLeave:0,dlg:false,p0:0,dur:0,nama:'',kelas:'',tmr:0};
@@ -2441,9 +2489,9 @@ function cascSel(lbl,all,opts,cur,d,view){
 function ampuFilters(view){
   if(view!=='ujian'&&(!AMP||!AMP.length))return'';
   const o=cascOpts(view),K=cascKeys(view);
-  return cascSel('Pilih kelas','Pilih kelas (semua)',o.k.map(x=>[x,'Kelas '+x]),S[K.k]||'','k',view)
-    +cascSel('Pilih mapel','Pilih mapel (semua)',o.m.map(x=>[x,x]),S[K.m]||'','m',view)
-    +(S.user.r==='GURU'?'':cascSel('Pilih guru','Pilih guru (semua)',o.g,S[K.g]||'','g',view));
+  return cascSel('Pilih kelas','Pilih kelas',o.k.map(x=>[x,'Kelas '+x]),S[K.k]||'','k',view)
+    +cascSel('Pilih mapel','Pilih mapel',o.m.map(x=>[x,x]),S[K.m]||'','m',view)
+    +(S.user.r==='GURU'?'':cascSel('Pilih guru','Pilih guru',o.g,S[K.g]||'','g',view));
 }
 function cascPick(view,d,v){
   const K=cascKeys(view);
@@ -4660,14 +4708,14 @@ function vUjian(){
   if(S.up==='hasil'&&HSL){S.ujt='hasil';return(can?ujTabsHTML():'')+hsPageHTML();}
   S.up='';
   const head=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Ujian Online</h2></div>`;
-  if(S.ujt==='set')return head+`</div>`+tabs+ujSetHTML();
-  if(S.ujt==='hasil')return head+`<div class="row">${spkFilterHTML()}</div></div>`+tabs+ujHasilListHTML();
-  return head+`<div class="row">${spkFilterHTML()}</div></div>`+tabs+spkHTML();
+  if(S.ujt==='set')return tabs+head+`</div>`+ujSetHTML();
+  if(S.ujt==='hasil')return tabs+head+`<div class="row">${spkFilterHTML()}</div></div>`+ujHasilListHTML();
+  return tabs+head+`<div class="row">${spkFilterHTML()}</div></div>`+spkHTML();
 }
 /* Tiga tab: Ujian Online - Hasil & Nilai - Pengaturan */
 function ujTabsHTML(){
   const t=S.ujt||'',b=(k,l)=>`<button class="btn ${t===k?'pri':'ghost'}" onclick="ujTab('${k}')">${l}</button>`;
-  return`<div class="dnav" style="margin:12px 0">${b('','Ujian Online')}${b('hasil','Hasil &amp; Nilai')}${b('set','Pengaturan')}</div>`;
+  return`<div class="dnav" style="margin:0 0 12px">${b('','Ujian Online')}${b('hasil','Hasil &amp; Nilai')}${b('set','Pengaturan')}</div>`;
 }
 function ujTab(k){S.ujt=k;HSL=null;S.up='';render(true);}
 function ujHasilListHTML(){
@@ -4735,8 +4783,8 @@ function spkFilterHTML(){
   if(!(SPKL||[]).length)return'';
   const hs=S.ujt==='hasil',ops=[['BUKA','Buka'],['TUTUP','Tutup']].concat(hs?[]:[['BELUM','Belum dibuat']]);
   if(hs&&S.fus==='BELUM')S.fus='';
-  const st=`<select class="in" style="width:auto" aria-label="Pilih status" onchange="S.fus=this.value;render(true)"><option value="">Pilih status (semua)</option>${ops.map(o=>`<option value="${o[0]}" ${S.fus===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`;
-  return ampuFilters('ujian')+st;
+  const st=`<select class="in" style="width:auto" aria-label="Pilih status" onchange="S.fus=this.value;render(true)"><option value="">Pilih status</option>${ops.map(o=>`<option value="${o[0]}" ${S.fus===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`;
+  return st+ampuFilters('ujian');
 }
 function spkFil(key,v){S[key]=v||'';render(true);}
 /* ===== Daftar paket soal terstruktur (tab Ujian Online) ===== */
@@ -4760,7 +4808,7 @@ function spkCard(x,hs){
   if(can)acts=hs?btn('Buka Hasil &amp; Nilai',`spkHasil('${id}')`,'pri'):(x.fu?btn('Edit ujian',`spkOpen('${id}')`,'pri'):btn('Buat Ujian',`spkUjian('${id}')`,'pri')+btn('Edit ujian',`spkOpen('${id}')`));
   const meta=`${x.mp?`<span>${esc(x.mp)}</span>`:''}${x.mt?`<span>Materi: ${esc(x.mt)}</span>`:''}${x.kl?`<span>Kelas ${esc(x.kl)}</span>`:''}<span>${x.n} soal</span><span>Skor ${x.sk!=null?x.sk:'-'}</span>${x.fu?`<span>${x.fd?x.fd+' menit':'Tanpa batas waktu'}</span><span>${x.fb?'Maks. keluar '+x.fb+'×':'Tanpa batas keluar'}</span>`:''}${S.user.r!=='GURU'?`<span>${esc(x.gn)}</span>`:''}<span>${timeShow(x.u)}</span>`;
   const ck=can&&SPKM&&!hs?`<input type="checkbox" aria-label="Pilih paket ${esc(x.nm)}" ${SPKS[x.id]?'checked':''} onchange="spkPick('${id}',this.checked,this)">`:'';
-  return`<div class="spk-c${SPKS[x.id]?' sel':''}"><div class="spk-i"><div class="spk-h"><div class="spk-k">${ck}<div class="spk-t" title="${esc(x.nm)}">${esc(x.nm)}</div></div>${x.fu?bd(x.fs||'BUKA'):''}</div><div class="spk-m">${meta}</div>${chips?`<div class="spk-chs">${chips}</div>`:''}</div>${acts?`<div class="spk-a">${acts}</div>`:''}</div>`;
+  return`<div class="spk-c${SPKS[x.id]?' sel':''}"><div class="spk-i"><div class="spk-h"><div class="spk-k">${ck}<div class="spk-t" title="${esc(x.nm)}">${esc(x.nm)}</div></div>${x.fu?bd(x.fs||'BUKA'):''}</div></div>${acts?`<div class="spk-a">${acts}</div>`:''}</div>`;
 }
 function spkCopyUrl(){
   const e=$('spk-url');if(!e)return;e.select();const url=e.value;
@@ -4882,6 +4930,14 @@ function spkBatas(id){
       closeM();
       rpc('soalUjianBatas',{paketId:id,batas:d===''?0:+d}).then(()=>{toast(+d>0?'Pembatasan disimpan: maks. '+d+' kali keluar':'Pembatasan dimatikan','ok');SPKK='';spkLoad();}).catch(e=>toast(e.message,'er'));
     }}]);
+}
+const pmUrl=pk=>{const u=new URL(location.href);u.search='';u.hash='';u.pathname='/';u.searchParams.set('pantau',pk);return u.href;};
+function spkPantau(id){
+  const x=(SPKL||[]).find(t=>t.id===id);if(!x||!x.fu)return;
+  if(!x.pk)return toast('Kunci monitoring belum tersedia. Perbarui kode Apps Script lalu deploy ulang.','er');
+  const url=pmUrl(x.pk);
+  modal('Tautan monitoring pengawas',`<p class="mu" style="margin-top:0">Berikan tautan ini kepada pengawas ujian. Pengawas tidak perlu login dan hanya bisa melihat status siswa (belum masuk, mengerjakan, selesai, jumlah keluar halaman). Jangan bagikan ke siswa.</p><input id="spk-url" class="in" readonly value="${esc(url)}" onfocus="this.select()"><p class="mu"><a href="${esc(url)}" target="_blank" rel="noopener">Buka di tab baru</a></p>`,
+    [{t:'Tutup',c:'ghost',f:()=>closeM()},{t:'Salin',c:'pri',f:()=>spkCopyUrl()}]);
 }
 function spkLink(url){
   modal('Tautan ujian',`<p class="mu" style="margin-top:0">Bagikan tautan ini kepada siswa. Siswa wajib mengisi NISN yang terdaftar pada halaman pertama sebelum bisa melanjutkan ke soal.</p><input id="spk-url" class="in" readonly value="${esc(url)}" onfocus="this.select()"><p class="mu"><a href="${esc(url)}" target="_blank" rel="noopener">Buka di tab baru</a></p>`,
@@ -5092,6 +5148,7 @@ function simPageHTML(){
   if(fu){
     const url=ujUrl(x.fk,x.fp);
     idn+=`<label>Tautan ujian</label><input id="spk-url" class="in" readonly value="${esc(url)}" onfocus="this.select()"><div class="spk-r e mt">${btn('Salin tautan','spkCopyUrl()','pri')}<a class="btn ghost" href="${esc(url)}" target="_blank" rel="noopener">Buka di tab baru</a></div><div class="mc-sub" style="margin-bottom:10px">Bagikan tautan ini kepada siswa. Siswa wajib mengisi NISN yang terdaftar sebelum bisa melanjutkan ke soal.</div>`+
+      `<label>Tautan monitoring pengawas</label><div class="spk-r e">${btn('Lihat &amp; salin tautan',`spkPantau('${id}')`,'pri')}</div><div class="mc-sub" style="margin-bottom:10px">Untuk pengawas ujian: memantau siapa yang sudah masuk, sedang mengerjakan, selesai, dan berapa kali keluar halaman. Tanpa login.</div>`+
       `<label>Status ujian</label><div class="spk-r">${bd(x.fs||'BUKA')}${btn(tutup?'Buka Ujian':'Tutup Ujian',`spkStatus('${id}')`,'ghost rt')}</div><div class="mc-sub" style="margin-bottom:10px">${tutup?'Ujian ditutup: siswa tidak bisa masuk dan jawaban tidak diterima.':'Ujian dibuka: siswa bisa masuk dan mengirim jawaban.'}</div>`;
   }
   if(AMP===null&&!AMPB)ampLoad();
