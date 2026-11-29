@@ -1853,10 +1853,11 @@ function navHtml(items){
   });
   const act=items.find(n=>n.on);
   if(act&&act.k!==NVL){
-    const awal=NVL==='';
     NVL=act.k;
     const p=navPar(act);
-    if(!awal&&p&&NVO.indexOf(p)<0){NVO.push(p);nvSave();}
+    /* pindah menu: semua dropdown menutup sendiri, kecuali grup tempat menu tujuan berada bila memang sedang terbuka */
+    const sisa=NVO.filter(x=>x===p);
+    if(sisa.length!==NVO.length){NVO=sisa;nvSave();}
   }
   return ord.map(e=>{
     if(e.n)return nvBtn(e.n);
