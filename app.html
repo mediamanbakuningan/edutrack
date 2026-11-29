@@ -1005,6 +1005,69 @@ body.uj-mode>*:not(#uj){display:none!important}
 .ujbox p{font-size:.92rem;margin:6px 0}
 .ujdone{text-align:center;padding:26px 16px}
 .ujdone .ck{width:64px;height:64px;border-radius:50%;background:#ecfdf5;color:#059669;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:2rem}
+/* ===== Halaman ujian siswa: penyempurnaan tampilan (mobile & desktop) ===== */
+#uj{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;background:#f1f5f9;background-image:linear-gradient(180deg,#e6f2ee 0,#f1f5f9 220px);background-repeat:no-repeat}
+.ujw{max-width:800px;padding:18px 14px calc(90px + env(safe-area-inset-bottom,0px))}
+.ujc{border-radius:16px;padding:18px;box-shadow:0 1px 2px rgba(15,23,42,.04);scroll-margin-top:84px}
+.ujkop{max-height:120px;margin-bottom:12px}
+#uj h1{font-size:1.35rem;line-height:1.3}
+.ujjud{overflow-wrap:anywhere}
+.ujmeta{gap:6px;margin:12px 0 14px}
+.ujmeta span{background:#f1f5f9;color:#475569;border-radius:999px;padding:3px 11px;font-size:.78rem;font-weight:600}
+.ujrules{border-radius:12px;padding:12px 14px 12px;line-height:1.5}
+.ujrules ul{margin:8px 0 0;padding-left:18px}
+.ujrules li{margin:5px 0}
+#uj label.ujl{font-size:.9rem;margin:16px 0 6px}
+.ujin{min-height:50px;font-size:1.1rem;font-weight:600;text-align:center;letter-spacing:.12em}
+.ujin::placeholder{font-weight:400;letter-spacing:normal;color:#94a3b8}
+.uje{font-weight:600;line-height:1.4}
+.ujgo{min-height:50px;font-size:1rem;border-radius:12px;box-shadow:0 2px 6px rgba(0,103,79,.25)}
+.ujgh{box-shadow:none}
+/* bilah atas: nama, timer, progres */
+.ujb{position:sticky;gap:8px 12px;padding:9px 14px;padding-top:calc(9px + env(safe-area-inset-top,0px));padding-bottom:12px}
+.ujwho{min-width:0;flex:1}
+.ujwho b{display:block;font-size:.95rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ujb .sm{margin-top:1px}
+.ujr{flex:none;flex-wrap:nowrap;gap:6px}
+.ujpill{font-variant-numeric:tabular-nums;font-size:.8rem;padding:4px 10px}
+.ujbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.22)}
+.ujbar i{display:block;height:100%;width:0;background:#86efac;transition:width .25s}
+.ujban{border-radius:12px;padding:10px 13px;line-height:1.45}
+/* soal & pilihan */
+.ujqh{gap:12px}
+.ujn{min-width:34px;height:34px;border-radius:10px}
+.ujqt{font-size:1.02rem;line-height:1.6;font-weight:500;padding-top:3px;overflow-wrap:anywhere}
+.ujimg{height:auto;border:1px solid #e2e8f0}
+.ujhint{margin-top:10px;font-weight:500}
+.ujo{position:relative;align-items:center;gap:12px;min-height:50px;padding:10px 12px;margin-top:8px;border-width:1.5px;border-radius:12px;transition:border-color .12s,background .12s;-webkit-user-select:none;user-select:none}
+.ujo input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.ujlt{flex:none;width:30px;height:30px;border-radius:50%;background:#f1f5f9;color:#475569;font-size:.85rem;font-weight:700;display:flex;align-items:center;justify-content:center;transition:background .12s,color .12s}
+.ujo:has(input[type=checkbox]) .ujlt{border-radius:8px}
+.ujo.on .ujlt{background:#00674F;color:#fff}
+.ujo.on{box-shadow:0 0 0 1px #00674F inset}
+.ujo:has(input:focus-visible){outline:3px solid rgba(0,103,79,.35);outline-offset:1px}
+.ujo span{line-height:1.5;overflow-wrap:anywhere}
+.ujo .ujimg{margin:8px 0 0;max-height:200px}
+.ujta{min-height:130px;font-size:1rem;line-height:1.5;border-radius:12px}
+@media(hover:hover){.ujo:hover{background:#f8fafc}.ujo.on:hover{background:#ecfdf5}}
+/* dialog & selesai */
+.ujov{padding:16px;overscroll-behavior:contain}
+.ujbox{max-height:90vh;max-height:90dvh;overflow:auto;border-radius:18px;padding:24px 20px}
+.ujbox h2{line-height:1.3}
+.ujbox p{line-height:1.5}
+.ujdone{padding:34px 18px}
+.ujdone h1{margin-bottom:8px}
+.ujdone .ujm{line-height:1.55}
+@media(max-width:520px){
+  .ujw{padding:12px 10px calc(90px + env(safe-area-inset-bottom,0px))}
+  .ujc{padding:14px;border-radius:14px}
+  #uj h1{font-size:1.2rem}
+  .ujb{padding-left:12px;padding-right:12px}
+  .ujwho b{font-size:.9rem}
+  .ujpill{font-size:.76rem;padding:4px 8px}
+  .ujqt{font-size:1rem}
+  .ujn{min-width:30px;height:30px}
+}
 /* ===== Monitoring pengawas (rapi di mobile & desktop) ===== */
 .pm{max-width:1040px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-inset-bottom,0px));padding-top:calc(14px + env(safe-area-inset-top,0px))}
 .pm-head{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px 18px;margin-bottom:12px}
@@ -1251,19 +1314,19 @@ function ujSoalHTML(q,i){
   (q.gq||[]).forEach(function(g){h+='<img class="ujimg" src="'+g+'" alt="Gambar soal">';});
   if(q.t==='PG'||q.t==='PGK'){
     var ty=q.t==='PG'?'radio':'checkbox';
-    if(q.t==='PGK')h+='<div class="ujhint">Pilih semua jawaban yang benar.</div>';
+    h+='<div class="ujhint">'+(q.t==='PGK'?'Pilih semua jawaban yang benar.':'Pilih satu jawaban.')+'</div>';
     (q.op||[]).forEach(function(o,j){
-      h+='<label class="ujo"><input type="'+ty+'" name="q'+i+'" value="'+j+'" onchange="ujPil('+i+')"><span dir="auto">'+ujEsc(o.t)+(o.g?'<img class="ujimg" src="'+o.g+'" alt="">':'')+'</span></label>';
+      h+='<label class="ujo"><input type="'+ty+'" name="q'+i+'" value="'+j+'" onchange="ujPil('+i+')"><b class="ujlt">'+String.fromCharCode(65+j)+'</b><span dir="auto">'+ujEsc(o.t)+(o.g?'<img class="ujimg" src="'+o.g+'" alt="">':'')+'</span></label>';
     });
   }else if(q.t==='BS'){
-    ['Benar','Salah'].forEach(function(v){h+='<label class="ujo"><input type="radio" name="q'+i+'" value="'+v+'" onchange="ujPil('+i+')"><span>'+v+'</span></label>';});
+    ['Benar','Salah'].forEach(function(v){h+='<label class="ujo"><input type="radio" name="q'+i+'" value="'+v+'" onchange="ujPil('+i+')"><b class="ujlt">'+v.charAt(0)+'</b><span>'+v+'</span></label>';});
   }else{
     h+='<textarea class="ujta" dir="auto" maxlength="3000" placeholder="Tulis jawaban Anda di sini…" oninput="ujUr('+i+',this.value)"></textarea>';
   }
   return h+'</div>';
 }
 function ujRender(){
-  var h='<div class="ujb"><div><b>'+ujEsc(UJ.nama)+'</b><div class="sm">Kelas '+ujEsc(UJ.kelas)+'</div></div><div class="ujr"><span id="uj-kl" class="ujpill kl" hidden></span>'+(UJ.dur?'<span id="uj-tm" class="ujpill">--:--</span>':'')+'<span id="uj-pr" class="ujpill"></span></div></div><div class="ujw">';
+  var h='<div class="ujb"><div class="ujwho"><b>'+ujEsc(UJ.nama)+'</b><div class="sm">Kelas '+ujEsc(UJ.kelas)+'</div></div><div class="ujr"><span id="uj-kl" class="ujpill kl" hidden></span>'+(UJ.dur?'<span id="uj-tm" class="ujpill">--:--</span>':'')+'<span id="uj-pr" class="ujpill"></span></div><div class="ujbar"><i id="uj-pb"></i></div></div><div class="ujw">';
   h+='<div class="ujban"><b>Jangan menutup atau me-refresh halaman ini.</b> Jawaban yang belum dikirim akan hilang dan Anda harus mengulang dari awal.</div>';
   UJ.soal.forEach(function(q,i){h+=ujSoalHTML(q,i);});
   h+='<div class="ujc"><button class="ujgo" type="button" onclick="ujKirim(false)">Kirim Jawaban</button><div class="ujhint" style="text-align:center">Periksa kembali jawaban Anda sebelum mengirim. Jawaban yang sudah dikirim tidak dapat diubah.</div></div></div>'+
@@ -1285,7 +1348,7 @@ function ujPil(i){
 }
 function ujUr(i,v){var q=UJ.soal[i];if(String(v).trim())UJ.jw[q.id]=v;else delete UJ.jw[q.id];ujProg();}
 function ujJawab(){return Object.keys(UJ.jw).length;}
-function ujProg(){var e=ujEl('uj-pr');if(e)e.textContent=ujJawab()+'/'+UJ.soal.length+' terjawab';}
+function ujProg(){var e=ujEl('uj-pr'),n=UJ.soal.length,j=ujJawab();if(e)e.textContent=j+'/'+n+' terjawab';var b=ujEl('uj-pb');if(b)b.style.width=(n?Math.round(j/n*100):0)+'%';}
 function ujBatas(){var n=UJ.info?+UJ.info.bk:0;return n>0?n:0;}
 function ujKlTampil(){var e=ujEl('uj-kl');if(e&&UJ.kl>0){e.hidden=false;e.textContent='Keluar halaman: '+UJ.kl+'×'+(ujBatas()?' / maks '+ujBatas():'');}}
 function ujBU(e){if(UJ.aktif&&!UJ.done){e.preventDefault();e.returnValue='Jawaban Anda akan hilang jika meninggalkan halaman ini.';return e.returnValue;}}
