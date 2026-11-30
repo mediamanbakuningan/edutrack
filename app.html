@@ -202,6 +202,9 @@ ul{margin:4px 0 4px 18px}li{margin:2px 0}
 .hsc.on .hsc-h::after{transform:rotate(-135deg);margin-bottom:-3px}
 .hsc-body{display:none;flex-direction:column;gap:10px}
 .hsc.on .hsc-body{display:flex}
+.hsc{border:1.5px solid #94a3b8!important;box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.hsc.on{border-color:var(--pr)!important;box-shadow:0 2px 8px rgba(0,103,79,.18)}
+.hsc .hsc-u{border-top:1.5px solid #cbd5e1}
 .hsc-no{flex:none;width:26px;height:26px;border-radius:50%;background:var(--bd);color:var(--tx);font-size:.78rem;display:flex;align-items:center;justify-content:center}
 .hsc-nm{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.92rem}
 .hsc-nl{flex:none;display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}
@@ -573,7 +576,7 @@ html{scroll-behavior:smooth}
 @keyframes splashPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.92);opacity:.75}}
 @media(max-width:860px){.lg{width:34px;height:34px}}
 @media(prefers-reduced-motion:reduce){.splash .spin{animation-duration:2.4s}}
-.sq{max-width:520px;width:88vw;box-sizing:border-box;text-align:center;margin:0 auto;padding:26px 28px 24px;border:1px solid color-mix(in srgb,var(--pr) 38%,var(--bd));border-radius:18px;opacity:0;animation:sqIn .7s ease .1s forwards}
+.sq{max-width:520px;width:88vw;box-sizing:border-box;text-align:center;margin:0 auto;padding:26px 28px 24px;border:2px solid var(--pr);box-shadow:0 0 0 4px color-mix(in srgb,var(--pr) 12%,transparent);border-radius:18px;opacity:0;animation:sqIn .7s ease .1s forwards}
 .sq-t{margin:0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:1.28rem;line-height:1.6;color:var(--tx)}
 .sq-t::before{content:"“";display:block;font-size:2.6rem;line-height:.7;color:var(--pr);opacity:.55;margin-bottom:6px}
 .sq-s{margin:12px 0 0;font-size:.82rem;font-weight:600;letter-spacing:.02em;color:var(--pr)}
@@ -5003,6 +5006,10 @@ function simLanjut(info,nama,upl,tot){
 }
 /* ===== Tab Ujian Online: pilih mapel & kelas, daftar paket soal, halaman Hasil & Nilai dan Edit soal ===== */
 function vUjian(){
+  if(S.up==='edit'&&SIM&&SIM.loading){
+    const sk=[1,2,3].map(()=>'<div class="card"><div class="skl" style="height:18px;width:60%"></div><div class="skl" style="height:12px;width:90%"></div><div class="skl" style="height:12px;width:75%"></div></div>').join('');
+    return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Memuat ujian…</h2></div><div class="row"><button type="button" class="btn ghost ib" onclick="spkEditLoadCancel()" title="Kembali" aria-label="Kembali">${ico('back')}</button></div></div><div role="status" aria-label="Memuat">${sk}</div>`;
+  }
   if(S.up==='edit'&&SIM&&SIM.page)return simPageHTML();
   const can=spkCan();
   if(!can||(S.ujt==='set'&&S.user.r==='GURU'))S.ujt='';
@@ -5342,14 +5349,20 @@ function spkStatus(id){
 let HSL=null;
 const hsNum=v=>{const t=String(v==null?'':v).trim().replace(',','.');return t===''||isNaN(+t)?null:+t;};
 function spkHasil(id){
+  if(HSL&&HSL.loading)return;
+  HSL={id:id,loading:true};S.ujt='hasil';S.up='hasil';render();
   rpc('soalFormHasil',{paketId:id}).then(r=>{
+    if(!HSL||HSL.id!==id||!HSL.loading)return;
     const h=r.info||{};
     const gur=S.user.r==='GURU';
     const mp=MP.find(m=>(!gur||mpMine(m,S.user.id))&&String(m.n).trim().toLowerCase()===String(h.mp||'').trim().toLowerCase());
     const kls=[...new Set((h.baris||[]).map(b=>b.kelas))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));
     HSL={id:id,h:h,mp:mp?mp.id:'',kl:kls.length===1?kls[0]:'',kode:'',ur:{},kls:kls};
     S.ujt='hasil';S.up='hasil';render();
-  }).catch(e=>toast(e.message,'er'));
+  }).catch(e=>{
+    if(HSL&&HSL.id===id&&HSL.loading){HSL=null;S.up='';render();}
+    toast(e.message,'er');
+  });
 }
 function hsKodeList(){const o=[];nj().forEach(j=>{for(let i=1;i<=j.n;i++)o.push({k:j.k+'-'+i,l:j.n>1?j.l+' '+i:j.l,sc:skalaOf(j)});});return o;}
 function hsRowNilai(b){
@@ -5396,6 +5409,10 @@ function spkHasilMuat(){
   rpc('soalFormHasil',{paketId:keep.id}).then(r=>{keep.h=r.info||keep.h;keep.kls=[...new Set((keep.h.baris||[]).map(b=>b.kelas))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));spkHasilShow();}).catch(e=>toast(e.message,'er'));
 }
 function hsPageHTML(){
+  if(HSL.loading){
+    const sk=[1,2,3,4].map(()=>'<div class="hsc"><div class="skl" style="height:18px;width:70%"></div><div class="skl" style="height:12px;width:40%"></div></div>').join('');
+    return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Memuat hasil ujian…</h2></div><div class="row"><button type="button" class="btn ghost ib" onclick="spkHasilTutup()" title="Kembali" aria-label="Kembali">${ico('back')}</button></div></div><div class="card" role="status" aria-label="Memuat"><div class="hsg">${sk}</div></div>`;
+  }
   const H=HSL.h,gur=S.user.r==='GURU';
   const mps=MP.filter(m=>!gur||mpMine(m,S.user.id));
   const kodes=hsKodeList();
@@ -5449,9 +5466,12 @@ function ujSemDef(){
 }
 function spkOpen(id){
   if(!(S.user.r==='GURU'||isPAAdm()))return;
-  if(SJL===null){rpc('soJenisList').then(r=>{SJL=(r.info&&r.info.js)||[];spkOpen(id);}).catch(()=>{SJL=[];spkOpen(id);});return;}
+  if(SIM&&SIM.loading)return;
+  SIM={loading:true,lid:id};S.up='edit';render();try{window.scrollTo(0,0);}catch(e){}
+  const pre=SJL===null?rpc('soJenisList').then(r=>{SJL=(r.info&&r.info.js)||[];}).catch(()=>{SJL=[];}):Promise.resolve();
   const x0=(SPKL||[]).find(t=>t.id===id)||{};
-  return rpc('soalPaketGet',{id:id}).then(r=>{
+  return Promise.all([pre,rpc('soalPaketGet',{id:id})]).then(([_,r])=>{
+    if(!SIM||!SIM.loading||SIM.lid!==id)return;
     const x=r.info||{};
     const jl=(SJL&&SJL.length?SJL.map(j=>j.n):['Ulangan Harian','Kuis','PTS','UTS','PAS','UAS','PAT','Lainnya']);
     const jd0=x.jd||x0.jd||'',sm0=x.sm||x0.sm||'';
@@ -5460,8 +5480,12 @@ function spkOpen(id){
     SIM={pid:'',fid:'',uploadId:'',paketId:x.id,nama:x.nm,nm:x.nm,meta:{mapel:x.mp,kelas:x.kl},kop:x.kop||'',kopImg:false,kopGbr:null,kopAda:!!x.ki,kopGbrDel:false,soal:(x.soal||[]).map(simNorm),page:true,ed:ed};
     SIM.orig=ujEdOrig(Object.assign({},ed,{jd:jd0,sm:sm0,dur:fu0&&x0.fd?String(x0.fd):'',bk:fu0&&x0.fb?String(x0.fb):''}));SIM.snap=ujEdSnap();
     S.sid=id;S.up='edit';render();simSum();try{window.scrollTo(0,0);}catch(e){}
-  }).catch(e=>toast(e.message,'er'));
+  }).catch(e=>{
+    if(SIM&&SIM.loading&&SIM.lid===id){SIM=null;S.up='';render();}
+    toast(e.message,'er');
+  });
 }
+function spkEditLoadCancel(){SIM=null;S.up='';render();}
 const ujEdNum=v=>String(+String(v||'').trim()||0);
 const ujEdOrig=ed=>({jd:String(ed.jd||'').trim().toUpperCase(),sm:String(ed.sm||'').trim().toUpperCase(),mt:String(ed.mt||'').trim(),kl:ed.kl.slice().sort().join(','),dur:ujEdNum(ed.dur),bk:ujEdNum(ed.bk)});
 const ujEdSnap=()=>JSON.stringify([String(SIM.nama||'').trim(),simBuild(),!!SIM.kopGbr,!!SIM.kopGbrDel]);
