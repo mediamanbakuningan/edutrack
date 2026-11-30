@@ -567,6 +567,14 @@ html{scroll-behavior:smooth}
 @keyframes splashPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.92);opacity:.75}}
 @media(max-width:860px){.lg{width:34px;height:34px}}
 @media(prefers-reduced-motion:reduce){.splash .spin{animation-duration:2.4s}}
+.sq{max-width:520px;width:88vw;text-align:center;margin:0 auto 6px;opacity:0;animation:sqIn .7s ease .1s forwards}
+.sq-t{margin:0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:1.28rem;line-height:1.6;color:var(--tx)}
+.sq-t::before{content:"“";display:block;font-size:2.6rem;line-height:.7;color:var(--pr);opacity:.55;margin-bottom:6px}
+.sq-s{margin:12px 0 0;font-size:.82rem;font-weight:600;letter-spacing:.02em;color:var(--pr)}
+.sq-s:empty{display:none}
+@keyframes sqIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.sq{animation:none;opacity:1}}
+@media(max-width:480px){.sq-t{font-size:1.12rem}}
 
 
 .login{padding:30px 24px 24px;margin-top:8vh}
@@ -960,7 +968,7 @@ html.pwa-can .pwa-btn{display:inline-flex}
 @media(prefers-reduced-motion:reduce){.lring::before{animation-duration:2.6s}}
 /* ===== Pembeda status: kartu tetap putih, warna tegas di tepi kiri ===== */
 .spk-c.st-buka,.mcard.st-ok,.ru-c.st-buka{border-left:7px solid var(--ok)}
-.spk-c.st-tutup,.ru-c.st-tutup{border-left:7px solid var(--er)}
+.spk-c.st-tutup,.ru-c.st-tutup{border-left:9px solid #dc2626;box-shadow:inset 0 0 0 1px #fca5a5}
 .spk-c.st-belum,.mcard.st-no{border-left:7px solid var(--wa)}
 .mcard.tap.st-ok:hover{border-color:var(--bd) var(--bd) var(--bd) var(--ok)}.mcard.tap.st-no:hover{border-color:var(--bd) var(--bd) var(--bd) var(--wa)}
 .spk-c.sel{border-color:var(--pri,#2563eb)}
@@ -1030,7 +1038,31 @@ function installApp(){
   <nav id="nav"></nav>
 </aside>
 <div id="sbov" onclick="closeSb()"></div>
-<main id="app" class="wrap"><div class="splash"><div class="lbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Memuat"><div class="lbar-t"><span class="lbar-l">Memuat…</span><b class="lbar-p">0%</b></div><div class="lbar-tr"><i class="lbar-f" style="width:0%"></i></div></div></div></main>
+<main id="app" class="wrap"><div class="splash"><div class="sq" id="sq"><p class="sq-t" id="sq-t"></p><p class="sq-s" id="sq-s"></p></div><div class="lbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Memuat"><div class="lbar-t"><span class="lbar-l">Memuat…</span><b class="lbar-p">0%</b></div><div class="lbar-tr"><i class="lbar-f" style="width:0%"></i></div></div></div></main><script>
+(function(){
+  var Q=[
+    ["Dan katakanlah, “Ya Tuhanku, tambahkanlah ilmu kepadaku.”","QS. Thaha: 114"],
+    ["Sesungguhnya bersama kesulitan ada kemudahan.","QS. Al-Insyirah: 6"],
+    ["Dan bahwa manusia hanya memperoleh apa yang telah diusahakannya.","QS. An-Najm: 39"],
+    ["Allah mengangkat derajat orang-orang beriman dan orang-orang yang diberi ilmu beberapa derajat.","QS. Al-Mujadilah: 11"],
+    ["Sesungguhnya Allah tidak mengubah keadaan suatu kaum sebelum mereka mengubah keadaan diri mereka sendiri.","QS. Ar-Ra’d: 11"],
+    ["Apabila engkau telah selesai dari satu urusan, tetaplah bekerja keras untuk urusan yang lain.","QS. Al-Insyirah: 7"],
+    ["Siapa bersungguh-sungguh, ia akan berhasil.","Man jadda wajada · Pepatah Arab"],
+    ["Siapa bersabar, ia akan beruntung.","Man shabara zhafira · Pepatah Arab"],
+    ["Siapa berjalan di jalannya, ia akan sampai.","Man saara ‘ala darbi washala · Pepatah Arab"],
+    ["Mengajar bukan sekadar menyampaikan, tetapi menumbuhkan.",""],
+    ["Catatan yang rapi hari ini meringankan langkah esok hari.",""],
+    ["Setiap murid punya waktu mekarnya sendiri; tugas kita menyiramnya dengan sabar.",""],
+    ["Keteladanan guru berbicara lebih lantang daripada seribu nasihat.",""],
+    ["Kerja kecil yang dilakukan terus-menerus lebih berharga daripada semangat besar yang sesekali.",""],
+    ["Amanah dijaga bukan karena diawasi, melainkan karena disadari.",""],
+    ["Ilmu yang bermanfaat adalah ilmu yang diamalkan dan diajarkan kembali.",""],
+    ["Disiplin adalah cara paling sederhana untuk mencintai pekerjaan sendiri.",""],
+    ["Guru yang terus belajar akan selalu punya sesuatu yang segar untuk diberikan.",""]
+  ],q=Q[Math.floor(Math.random()*Q.length)],t=document.getElementById('sq-t'),c=document.getElementById('sq-s');
+  if(t)t.textContent=q[0];if(c)c.textContent=q[1];
+})();
+</script>
 <div id="tbar" hidden><button type="button" id="nmenu" onclick="openSb()" aria-label="Buka menu" title="Menu"></button><span id="tbtn" aria-hidden="true"></span><button type="button" id="nusul" onclick="go('usulan')" aria-label="Kritik, saran &amp; usulan" title="Kritik/Saran/Usulan" hidden></button><button type="button" id="nbell" onclick="ntOpen()" aria-label="Notifikasi"></button><button type="button" id="ninbox" onclick="go('inbox')" aria-label="Saran masuk" title="Saran masuk" hidden></button><button type="button" id="nakun" onclick="akunM()" aria-label="Akun" title="Akun"></button><button type="button" id="nout" onclick="logout()" aria-label="Keluar" title="Keluar"></button></div>
 <div id="mbn-scrim" onclick="mbnMore(false)"></div>
 <div id="mbn-sheet" role="dialog" aria-label="Menu lainnya"></div>
