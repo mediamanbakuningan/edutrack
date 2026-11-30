@@ -958,6 +958,16 @@ html.pwa-can .pwa-btn{display:inline-flex}
   transform:translate(-50%,-50%) rotate(0deg);animation:lringSpin 1.1s linear infinite}
 @keyframes lringSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.lring::before{animation-duration:2.6s}}
+/* ===== Dropdown (accordion) pengaturan ===== */
+.acc{background:var(--card);border:1px solid var(--bd);border-radius:18px;margin-top:12px;box-shadow:0 4px 6px -1px rgba(0,0,0,.02)}
+.acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;font-weight:700;font-size:1rem;border-radius:18px;-webkit-tap-highlight-color:transparent}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary::after{content:"";flex:none;width:9px;height:9px;margin:-3px 4px 0 0;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg);transition:transform .2s ease}
+.acc[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.acc>summary:focus-visible{outline:2px solid var(--pr);outline-offset:-2px}
+.acc>.acc-b{padding:0 20px 20px}
+@media(max-width:480px){.acc>summary{padding:14px 16px}.acc>.acc-b{padding:0 16px 16px}}
+@media(prefers-reduced-motion:reduce){.acc>summary::after{transition:none}}
 /* ===== Tombol aksi: utamakan rata kanan, tidak menempel dengan konten di kiri ===== */
 .row:not(:has(>:not(.btn))):not(.dtabs):not(.ujflt),
 .bt:not(:has(>:not(.btn))){justify-content:flex-end}
@@ -1834,7 +1844,7 @@ const NAVP={
 const NAVK={
   absen:'abs',jadwal:'abs',rekapabs:'abs',absmapel:'abs',abseskul:'abs',
   tugas:'kin',tpl:'kin',
-  perangkat:'mat',soal:'mat',
+  perangkat:'mat',soal:'mat',pengmateri:'mat',
   izin:'izn',izinver:'izn',izinset:'izn',
   bksesi:'bk',bksp:'bk',
   keslanggar:'kea',kespelanggaran:'kea',kespoin:'kea',
@@ -2982,16 +2992,17 @@ const jenisListHTML=()=>(PJL||[]).map(j=>`<div class="att-i"><span class="tag" s
 const jenisRefresh=()=>{const e=$('pj-list');if(e)e.innerHTML=jenisListHTML();};
 
 /* ===== Pengaturan Materi & soal: kelola jenis perangkat ajar dan jenis soal ===== */
+function accSet(k,o){S.acc=S.acc||{};S.acc[k]=!!o;}
 function vPengMateri(){
   jenisLoad();sjLoad();
-  const sec=(judul,ph,P,list,save)=>`<div class="card" style="margin-top:12px"><h3 style="margin:0 0 10px">${judul}</h3>`+
+  const sec=(judul,ph,P,list,save)=>`<details class="acc"${S.acc&&S.acc[P]?' open':''} ontoggle="accSet('${P}',this.open)"><summary>${judul}</summary><div class="acc-b">`+
     `<div id="${P}-list">${list()}</div>`+
     `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:12px"><div style="flex:1 1 200px"><label for="${P}-n">Nama jenis *</label><input id="${P}-n" class="in" maxlength="40" placeholder="${ph}"></div>`+
     `<div><label for="${P}-rt">No. urut</label><input id="${P}-rt" class="in" type="number" min="0" style="max-width:110px" placeholder="Otomatis"></div>`+
-    `<button type="button" class="btn pri" onclick="${save}">Simpan jenis</button></div></div>`;
+    `<button type="button" class="btn pri" onclick="${save}">Simpan jenis</button></div></div></details>`;
   return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Pengaturan</h2></div></div>`+
-    sec('Jenis perangkat ajar','Contoh: Modul Ajar','pj',jenisListHTML,'jenisSave()')+
-    sec('Jenis soal','Contoh: Ulangan Harian','sj',sjListHTML,'sjSave()');
+    sec('Kelola jenis perangkat ajar','Contoh: Modul Ajar','pj',jenisListHTML,'jenisSave()')+
+    sec('Kelola jenis soal','Contoh: Ulangan Harian','sj',sjListHTML,'sjSave()');
 }
 function jenisFill(id){
   PJED=id;const j=(PJL||[]).find(x=>x.id===id);
