@@ -194,9 +194,14 @@ ul{margin:4px 0 4px 18px}li{margin:2px 0}
 }
 }
 
-.hsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.hsg{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .hsc{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);min-width:0}
 .hsc-h{display:flex;align-items:flex-start;gap:10px}
+.hsc-h{cursor:pointer;-webkit-tap-highlight-color:transparent;align-items:center}
+.hsc-h::after{content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 3px 2px;transition:transform .2s;opacity:.6}
+.hsc.on .hsc-h::after{transform:rotate(-135deg);margin-bottom:-3px}
+.hsc-body{display:none;flex-direction:column;gap:10px}
+.hsc.on .hsc-body{display:flex}
 .hsc-no{flex:none;width:26px;height:26px;border-radius:50%;background:var(--bd);color:var(--tx);font-size:.78rem;display:flex;align-items:center;justify-content:center}
 .hsc-nm{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.92rem}
 .hsc-nl{flex:none;display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}
@@ -207,6 +212,7 @@ ul{margin:4px 0 4px 18px}li{margin:2px 0}
 .hsc-ans{font-size:.85rem;white-space:pre-wrap;overflow-wrap:anywhere;max-height:140px;overflow:auto;padding:8px;border-radius:8px;background:var(--bd)}
 .hsc-sk{display:flex;align-items:center;gap:8px}
 .hsc-sk .in{width:90px;padding:6px;text-align:center}
+@media(max-width:860px),(max-width:1024px) and (orientation:portrait){.hsg{grid-template-columns:minmax(0,1fr);gap:18px}.hsc{padding:14px 14px 16px;margin:0 0 4px;box-shadow:0 1px 4px rgba(15,23,42,.1)}}
 .spk{display:flex;flex-direction:column;gap:12px}
 .spk-c{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);min-width:0}
 .spk-i{display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -5363,9 +5369,14 @@ function hsTblHTML(){
       const v=((HSL.ur[b.sid]||{})[x.id]);
       return`<div class="hsc-u"><div class="hsc-ul"><b>Uraian ${x.n}</b><span class="mu">maks ${x.p}</span></div><div class="hsc-ans">${esc(b.uj[j]||'(tidak dijawab)')}</div><div class="hsc-sk"><label class="mu" for="hu-${esc(b.sid)}-${esc(x.id)}">Skor</label><input id="hu-${esc(b.sid)}-${esc(x.id)}" type="number" class="in" min="0" max="${x.p}" step="any" inputmode="decimal" value="${esc(v==null?'':v)}" oninput="hsUr('${esc(b.sid)}','${esc(x.id)}',this.value)" aria-label="Skor uraian ${x.n} ${esc(b.nama)}"></div></div>`;
     }).join('');
-    return`<div class="hsc"><div class="hsc-h"><span class="hsc-no">${i+1}</span><div class="hsc-nm"><b>${esc(b.nama)}</b>${b.dup>1?`<div class="mu">mengirim ${b.dup}×, dihitung yang terakhir</div>`:''}${b.kl>0?`<div class="mu" style="color:var(--er)">keluar dari halaman ujian ${b.kl}×</div>`:''}</div><div class="hsc-nl"><span class="mu">Nilai</span><b id="hn-${esc(b.sid)}">${hsNilaiTxt(b)}</b></div></div><div class="hsc-a"><span class="mu">Skor otomatis</span><b>${b.auto}</b><span class="mu">/ ${H.maxAuto}</span></div>${ur}</div>`;
+    return`<div class="hsc"><div class="hsc-h" role="button" tabindex="0" aria-expanded="false" onclick="hsTog(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();hsTog(this)}"><span class="hsc-no">${i+1}</span><div class="hsc-nm"><b>${esc(b.nama)}</b>${b.dup>1?`<div class="mu">mengirim ${b.dup}×, dihitung yang terakhir</div>`:''}${b.kl>0?`<div class="mu" style="color:var(--er)">keluar dari halaman ujian ${b.kl}×</div>`:''}</div><div class="hsc-nl"><span class="mu">Nilai</span><b id="hn-${esc(b.sid)}">${hsNilaiTxt(b)}</b></div></div><div class="hsc-body"><div class="hsc-a"><span class="mu">Skor otomatis</span><b>${b.auto}</b><span class="mu">/ ${H.maxAuto}</span></div>${ur}</div></div>`;
   }).join('');
   return`<div class="hsg">${cards}</div>`;
+}
+function hsTog(h){
+  const c=h.closest('.hsc'),was=c.classList.contains('on');
+  document.querySelectorAll('#hs-t .hsc.on').forEach(x=>{x.classList.remove('on');const e=x.querySelector('.hsc-h');if(e)e.setAttribute('aria-expanded','false');});
+  if(!was){c.classList.add('on');h.setAttribute('aria-expanded','true');}
 }
 function hsNilaiTxt(b){
   if(!HSL.kode)return'-';
