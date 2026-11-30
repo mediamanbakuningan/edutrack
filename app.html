@@ -991,12 +991,12 @@ function installApp(){
   <nav id="nav"></nav>
 </aside>
 <div id="sbov" onclick="closeSb()"></div>
-<main id="app" class="wrap"><div class="splash"><div class="lbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Memuat"><div class="lbar-t"><span class="lbar-l">Memuat…</span><b class="lbar-p">0%</b></div><div class="lbar-tr"><i class="lbar-f" style="width:0%"></i></div></div></div></main>
+<a class="skip" href="#app">Lewati ke konten</a><main id="app" class="wrap" tabindex="-1"><div class="splash"><div class="lbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Memuat"><div class="lbar-t"><span class="lbar-l">Memuat…</span><b class="lbar-p">0%</b></div><div class="lbar-tr"><i class="lbar-f" style="width:0%"></i></div></div></div></main>
 <div id="tbar" hidden><button type="button" id="nmenu" onclick="openSb()" aria-label="Buka menu" title="Menu"></button><span id="tbtn" aria-hidden="true"></span><button type="button" id="nusul" onclick="go('usulan')" aria-label="Kritik, saran &amp; usulan" title="Kritik/Saran/Usulan" hidden></button><button type="button" id="nbell" onclick="ntOpen()" aria-label="Notifikasi"></button><button type="button" id="ninbox" onclick="go('inbox')" aria-label="Saran masuk" title="Saran masuk" hidden></button><button type="button" id="nakun" onclick="akunM()" aria-label="Akun" title="Akun"></button><button type="button" id="nout" onclick="logout()" aria-label="Keluar" title="Keluar"></button></div>
 <div id="mbn-scrim" onclick="mbnMore(false)"></div>
 <div id="mbn-sheet" role="dialog" aria-label="Menu lainnya"></div>
 <nav id="mbn" hidden aria-label="Navigasi bawah"></nav>
-<div id="modal" class="ov"><div class="mc"><div class="bt"><h3 id="m-title"></h3><button class="btn ghost sm" onclick="closeM()" aria-label="Tutup">✕</button></div><div id="m-body"></div><div id="m-foot" class="row"></div></div></div>
+<div id="modal" class="ov"><div class="mc" role="dialog" aria-modal="true" aria-labelledby="m-title"><div class="bt"><h3 id="m-title"></h3><button class="btn ghost sm" onclick="closeM()" aria-label="Tutup">✕</button></div><div id="m-body"></div><div id="m-foot" class="row"></div></div></div>
 <div id="toasts" role="status" aria-live="polite"></div>
 <style id="uj-css">
 body.uj-mode>*:not(#uj){display:none!important}
@@ -1368,7 +1368,7 @@ function ujRender(){
   h+='<div class="ujc"><button class="ujgo" type="button" onclick="ujKirim(false)">Kirim Jawaban</button></div></div>'+
     '<div id="uj-wr" class="ujov" hidden><div class="ujbox"><h2>⚠ PERINGATAN</h2><p id="uj-wt"></p><p><b>Menutup atau me-refresh halaman akan MENGHAPUS semua jawaban</b> dan Anda harus mengulang dari awal. Aktivitas ini dilaporkan kepada guru.</p><button class="ujgo" type="button" onclick="ujEl(\'uj-wr\').hidden=true">Kembali ke ujian</button></div></div>'+
     '<div id="uj-st" class="ujov" hidden></div>';
-  ujShow(h);ujProg();
+  ujShow(h+ujNavHTML());ujProg();
 }
 function ujNilai(i){
   var q=UJ.soal[i],ins=document.querySelectorAll('#uq-'+i+' input:checked'),v;
@@ -1384,7 +1384,7 @@ function ujPil(i){
 }
 function ujUr(i,v){var q=UJ.soal[i];if(String(v).trim())UJ.jw[q.id]=v;else delete UJ.jw[q.id];ujProg();}
 function ujJawab(){return Object.keys(UJ.jw).length;}
-function ujProg(){var e=ujEl('uj-pr'),n=UJ.soal.length,j=ujJawab();if(e)e.textContent=j+'/'+n+' terjawab';var b=ujEl('uj-pb');if(b)b.style.width=(n?Math.round(j/n*100):0)+'%';}
+function ujProg(){var e=ujEl('uj-pr'),n=UJ.soal.length,j=ujJawab();if(e)e.textContent=j+'/'+n+' terjawab';var b=ujEl('uj-pb');if(b)b.style.width=(n?Math.round(j/n*100):0)+'%';ujNavSync();}
 function ujBatas(){var n=UJ.info?+UJ.info.bk:0;return n>0?n:0;}
 function ujKlTampil(){var e=ujEl('uj-kl');if(e&&UJ.kl>0){e.hidden=false;e.textContent='Keluar halaman: '+UJ.kl+'×'+(ujBatas()?' / maks '+ujBatas():'');}}
 function ujBU(e){if(UJ.aktif&&!UJ.done){e.preventDefault();e.returnValue='Jawaban Anda akan hilang jika meninggalkan halaman ini.';return e.returnValue;}}
@@ -1396,7 +1396,7 @@ function ujLeave(){
   if(mx&&UJ.kl>mx){UJ.timeUp=true;ujStatus('<div class="ujbox n"><h2>Batas keluar halaman terlampaui</h2><p>Anda keluar dari halaman ujian lebih dari '+mx+' kali. Jawaban Anda dikirim otomatis…</p></div>');ujKirim(true);return;}
   var w=ujEl('uj-wr'),t=ujEl('uj-wt');
   if(t)t.textContent='Anda terdeteksi meninggalkan halaman ujian ('+UJ.kl+' kali).'+(mx?' Batas yang diizinkan '+mx+' kali; bila terlampaui jawaban dikirim otomatis.':'')+' Tetaplah di halaman ini sampai jawaban dikirim.';
-  if(w)w.hidden=false;
+  if(w){ujNavBuka(false);w.hidden=false;}
 }
 function ujAktif(){
   if(!UJ.bound){
@@ -1418,16 +1418,14 @@ function ujTick(){
     setTimeout(function(){ujKirim(true);},Math.random()*8000);  // sebaran acak agar ratusan siswa tidak mengirim serentak
   }
 }
-function ujStatus(html){var s=ujEl('uj-st');if(!s)return;s.innerHTML=html;s.hidden=!html;}
+function ujStatus(html){var s=ujEl('uj-st');if(!s)return;ujNavBuka(false);s.innerHTML=html;s.hidden=!html;}
 function ujBelum(){return UJ.soal.length-ujJawab();}
 function ujKirim(auto){
   if(UJ.sending||UJ.done)return;
   if(!auto){
     var b=ujBelum();
-    UJ.dlg=true;
-    var ya=confirm((b?b+' soal belum dijawab. ':'')+'Kirim jawaban sekarang? Jawaban yang sudah dikirim tidak dapat diubah.');
-    setTimeout(function(){UJ.dlg=false;},400);
-    if(!ya)return;
+    ujStatus('<div class="ujbox n"><h2>Kirim jawaban?</h2><p>'+(b?'<b>'+b+' soal belum dijawab.</b> ':'Semua soal sudah dijawab. ')+'Jawaban yang sudah dikirim tidak dapat diubah.</p>'+'<button class="ujgo" type="button" onclick="ujKirim(true)">Kirim sekarang</button>'+(b?'<button class="ujgo ujgh" type="button" onclick="ujKeBelum()">Ke soal belum dijawab</button>':'')+'<button class="ujgo ujgh" type="button" onclick="ujStatus(\'\')">Periksa lagi</button></div>');
+    return;
   }
   UJ.sending=true;
   ujStatus('<div class="ujbox n"><h2>Mengirim jawaban…</h2><p>Mohon tunggu dan jangan menutup halaman.</p></div>');
@@ -1445,6 +1443,31 @@ function ujKirim(auto){
       setTimeout(kirim,1500*coba+Math.random()*1500);
     });
   })();
+}
+
+/* ===== Navigator soal (siswa) ===== */
+function ujNavHTML(){
+  var g='';UJ.soal.forEach(function(q,i){g+='<button type="button" class="ujnb" id="ujnb-'+i+'" onclick="ujLompat('+i+')" aria-label="Soal '+(i+1)+'">'+(i+1)+'</button>';});
+  return '<button type="button" id="uj-nf" class="ujnf" onclick="ujNavBuka(true)">Daftar soal</button>'+
+    '<div id="uj-nv" class="ujov" hidden onclick="if(event.target===this)ujNavBuka(false)"><div class="ujbox n ujnvb" role="dialog" aria-label="Daftar soal"><h2>Daftar soal</h2><div class="ujng">'+g+'</div><div class="ujnk"><span><i class="d"></i>Terjawab</span><span><i></i>Belum dijawab</span></div><button class="ujgo ujgh" type="button" onclick="ujKeBelum()">Ke soal belum dijawab</button><button class="ujgo" type="button" onclick="ujNavBuka(false)">Tutup</button></div></div>';
+}
+function ujNavBuka(b){var e=ujEl('uj-nv');if(e)e.hidden=!b;}
+function ujNavSync(){
+  if(!UJ.soal)return;
+  UJ.soal.forEach(function(q,i){
+    var d=q.id in UJ.jw,b=ujEl('ujnb-'+i),n=document.querySelector('#uq-'+i+' .ujn');
+    if(b)b.classList.toggle('on',d);
+    if(n)n.classList.toggle('done',d);
+  });
+}
+function ujLompat(i){
+  ujNavBuka(false);
+  var e=ujEl('uq-'+i);
+  if(e)e.scrollIntoView({behavior:window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+}
+function ujKeBelum(){
+  ujStatus('');ujNavBuka(false);
+  for(var i=0;i<UJ.soal.length;i++){if(!(UJ.soal[i].id in UJ.jw)){ujLompat(i);return;}}
 }
 function ujSelesai(){
   UJ.done=true;UJ.aktif=false;UJ.sending=false;clearInterval(UJ.tmr);
@@ -8506,6 +8529,45 @@ tbody tr:last-child td{border-bottom:0}
   .btn{min-height:42px}.btn.sm{min-height:36px}
   .in,select.in,textarea.in{font-size:16px;min-height:44px}
 }
+
+/* ===== Ujian siswa: navigator soal ===== */
+.ujnf{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:#172033;color:#fff;font-family:inherit;font-weight:700;font-size:.88rem;min-height:46px;padding:0 18px;cursor:pointer}
+.ujnvb{text-align:left}
+.ujng{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin:12px 0}
+.ujnb{min-height:44px;border:1.5px solid #cbd5e1;border-radius:10px;background:#fff;color:#172033;font-family:inherit;font-weight:700;font-size:.95rem;font-variant-numeric:tabular-nums;cursor:pointer}
+.ujnb.on{background:#00674F;border-color:#00674F;color:#fff}
+.ujnb:focus-visible,.ujnf:focus-visible{outline:3px solid rgba(0,103,79,.4);outline-offset:2px}
+.ujnk{display:flex;gap:16px;font-size:.8rem;color:#5a6678;margin-bottom:6px}
+.ujnk i{display:inline-block;width:12px;height:12px;border-radius:4px;border:1.5px solid #cbd5e1;margin-right:6px;vertical-align:-1px}
+.ujnk i.d{background:#00674F;border-color:#00674F}
+.ujn.done{background:#00674F;color:#fff}
+.ujbox .ujgo+.ujgo{margin-top:8px}
+/* Menu tab, monitoring: huruf biasa, bukan kapital */
+.pm-eyebrow{text-transform:none;letter-spacing:0;font-size:.8rem}
+.pm-tbl th{text-transform:none;letter-spacing:0;font-size:.78rem}
+
+/* ===== Aksesibilitas, sentuh, tipografi (audit ui-ux-pro-max) ===== */
+.skip{position:absolute;left:12px;top:-60px;z-index:100000;background:var(--pr);color:#fff;padding:10px 16px;border-radius:var(--r-md);font-weight:600;text-decoration:none}
+.skip:focus{top:calc(12px + env(safe-area-inset-top,0px))}
+#app:focus{outline:0}
+:where(a,button,select,textarea,input,summary,[role=button],[tabindex]):focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+h2,h3{text-wrap:balance}
+p,.mu{text-wrap:pretty}
+.btn:active{transform:scale(.98)}
+.btn:disabled,.in:disabled{cursor:not-allowed}
+.in:disabled{opacity:.6;background:var(--bg)}
+.in:user-invalid{border-color:var(--er);box-shadow:0 0 0 3px color-mix(in srgb,var(--er) 16%,transparent)}
+/* Teks tidak boleh di bawah 12px */
+.ng,.bnv,.jn-f span,.nl-it span,.tu .badge,body.sb-mini .nv .nb,#nbell .nb2,#ninbox .nb2,.nb{font-size:.75rem}
+.bnv{font-size:.72rem}
+/* Layar sentuh: target minimal 44px */
+@media(pointer:coarse){
+  .btn.sm{min-height:44px;padding:8px 14px}
+  .nv{min-height:44px}
+  .bnv{min-height:48px}
+  .ujtab{min-height:44px}
+  input[type=checkbox],input[type=radio]{width:20px;height:20px}
+}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
@@ -8588,6 +8650,26 @@ tbody tr:last-child td{border-bottom:0}
   setInterval(function(){check(true);},300000);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check(false);});
   window.addEventListener('online',function(){check(true);});
+})();
+</script>
+<script>
+/* Dialog: kembalikan fokus ke pemicu saat ditutup, dan jaga Tab tetap di dalam dialog */
+(function(){
+  var m=document.getElementById('modal');if(!m)return;
+  var prev=null,on=false;
+  new MutationObserver(function(){
+    var s=m.classList.contains('show');
+    if(s&&!on){on=true;prev=document.activeElement;}
+    else if(!s&&on){on=false;if(prev&&prev.focus&&document.contains(prev)){try{prev.focus({preventScroll:true});}catch(e){}}prev=null;}
+  }).observe(m,{attributes:true,attributeFilter:['class']});
+  m.addEventListener('keydown',function(e){
+    if(e.key!=='Tab'||!m.classList.contains('show'))return;
+    var f=[].filter.call(m.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'),function(x){return x.offsetParent!==null;});
+    if(!f.length)return;
+    var a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}
+    else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}
+  });
 })();
 </script>
 </body>
