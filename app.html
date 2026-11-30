@@ -958,14 +958,11 @@ html.pwa-can .pwa-btn{display:inline-flex}
   transform:translate(-50%,-50%) rotate(0deg);animation:lringSpin 1.1s linear infinite}
 @keyframes lringSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.lring::before{animation-duration:2.6s}}
-/* ===== Pembeda status lewat warna kartu (tanpa label teks) ===== */
-.spk-c.st-buka,.mcard.st-ok{background:color-mix(in srgb,var(--ok) 10%,var(--card));border-color:color-mix(in srgb,var(--ok) 42%,var(--bd))}
-.spk-c.st-tutup{background:color-mix(in srgb,var(--er) 9%,var(--card));border-color:color-mix(in srgb,var(--er) 40%,var(--bd))}
-.spk-c.st-belum,.mcard.st-no{background:color-mix(in srgb,var(--wa) 10%,var(--card));border-color:color-mix(in srgb,var(--wa) 42%,var(--bd))}
-.mcard.tap.st-ok:hover{border-color:var(--ok)}.mcard.tap.st-no:hover{border-color:var(--wa)}
-.ru-c.st-buka{background:color-mix(in srgb,var(--ok) 10%,var(--card));border-color:color-mix(in srgb,var(--ok) 42%,var(--bd))}
-.ru-c.st-tutup{background:color-mix(in srgb,var(--er) 9%,var(--card));border-color:color-mix(in srgb,var(--er) 40%,var(--bd))}
-.ru-c.st-buka[open]>summary{border-bottom-color:color-mix(in srgb,var(--ok) 30%,var(--bd))}.ru-c.st-tutup[open]>summary{border-bottom-color:color-mix(in srgb,var(--er) 30%,var(--bd))}
+/* ===== Pembeda status: kartu tetap putih, warna tegas di tepi kiri ===== */
+.spk-c.st-buka,.mcard.st-ok,.ru-c.st-buka{border-left:7px solid var(--ok)}
+.spk-c.st-tutup,.ru-c.st-tutup{border-left:7px solid var(--er)}
+.spk-c.st-belum,.mcard.st-no{border-left:7px solid var(--wa)}
+.mcard.tap.st-ok:hover{border-color:var(--bd) var(--bd) var(--bd) var(--ok)}.mcard.tap.st-no:hover{border-color:var(--bd) var(--bd) var(--bd) var(--wa)}
 .spk-c.sel{border-color:var(--pri,#2563eb)}
 /* ===== Dropdown (accordion) pengaturan ===== */
 .acc{background:var(--card);border:1px solid var(--bd);border-radius:18px;margin-top:12px;box-shadow:0 4px 6px -1px rgba(0,0,0,.02)}
