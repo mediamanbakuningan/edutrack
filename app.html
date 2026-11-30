@@ -958,6 +958,15 @@ html.pwa-can .pwa-btn{display:inline-flex}
   transform:translate(-50%,-50%) rotate(0deg);animation:lringSpin 1.1s linear infinite}
 @keyframes lringSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.lring::before{animation-duration:2.6s}}
+/* ===== Pembeda status lewat warna kartu (tanpa label teks) ===== */
+.spk-c.st-buka,.mcard.st-ok{background:color-mix(in srgb,var(--ok) 10%,var(--card));border-color:color-mix(in srgb,var(--ok) 42%,var(--bd))}
+.spk-c.st-tutup{background:color-mix(in srgb,var(--er) 9%,var(--card));border-color:color-mix(in srgb,var(--er) 40%,var(--bd))}
+.spk-c.st-belum,.mcard.st-no{background:color-mix(in srgb,var(--wa) 10%,var(--card));border-color:color-mix(in srgb,var(--wa) 42%,var(--bd))}
+.mcard.tap.st-ok:hover{border-color:var(--ok)}.mcard.tap.st-no:hover{border-color:var(--wa)}
+.ru-c.st-buka{background:color-mix(in srgb,var(--ok) 10%,var(--card));border-color:color-mix(in srgb,var(--ok) 42%,var(--bd))}
+.ru-c.st-tutup{background:color-mix(in srgb,var(--er) 9%,var(--card));border-color:color-mix(in srgb,var(--er) 40%,var(--bd))}
+.ru-c.st-buka[open]>summary{border-bottom-color:color-mix(in srgb,var(--ok) 30%,var(--bd))}.ru-c.st-tutup[open]>summary{border-bottom-color:color-mix(in srgb,var(--er) 30%,var(--bd))}
+.spk-c.sel{border-color:var(--pri,#2563eb)}
 /* ===== Dropdown (accordion) pengaturan ===== */
 .acc{background:var(--card);border:1px solid var(--bd);border-radius:18px;margin-top:12px;box-shadow:0 4px 6px -1px rgba(0,0,0,.02)}
 .acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;font-weight:700;font-size:1rem;border-radius:18px;-webkit-tap-highlight-color:transparent}
@@ -2817,8 +2826,8 @@ function ampuCardsInner(view){
   if(fk2&&!AMPC.some(c=>c.k===fk2))return`<div class="note">Tidak ada mata pelajaran untuk kelas ${esc(fk2)}.</div>`;
   const cardsHtml=AMPC.map((c,i)=>(fk2&&c.k!==fk2)||(fm2&&c.m!==fm2)||(crow&&!crow.some(r=>r.m===c.m&&r.k===c.k&&r.g===fg2))?'':(()=>{
     let sub='Kelas '+esc(c.k),bdg='';
-    if(isSoal){const t=sqsGet(c.m,c.k),ok=t.u>0;bdg=`<span class="badge ${ok?'b-ok':'b-er'}">${ok?'Sudah':'Belum'}</span>`;}
-    return`<div class="mcard tap" role="button" tabindex="0" onclick="ampuGo('${view}',${i})"><div class="mc-h"><div><b>${esc(c.m)}</b><div class="mc-sub">${sub}</div></div>${bdg}<div class="mc-more">Buka</div></div></div>`;})()).join('');
+    let cls='';if(isSoal){const t=sqsGet(c.m,c.k);cls=t.u>0?' st-ok':' st-no';}
+    return`<div class="mcard tap${cls}" role="button" tabindex="0" onclick="ampuGo('${view}',${i})"><div class="mc-h"><div><b>${esc(c.m)}</b><div class="mc-sub">${sub}</div></div>${bdg}<div class="mc-more">Buka</div></div></div>`;})()).join('');
   if(!cardsHtml)return`<div class="note">Tidak ada data yang cocok dengan filter.</div>`;
   return`<div class="mcl">${cardsHtml}</div>`;
 }
@@ -3081,8 +3090,10 @@ function suListHTML(){
 const suRefreshList=()=>{const e=$('su-list');if(e)e.innerHTML=suListHTML();};
 function suCard(x){
   const own=S.user.r==='GURU'&&x.g===S.user.id,kur=S.user.r==='KURIKULUM',del=isPAAdm()||own;
-  const files=(x.f||[]).map(f=>`<div class="att-i">${ico('clip')}<span class="att-n" title="${esc(f.n)}">${esc(f.n)}</span><span class="mu nw">${fmtSize(f.s)}</span><button type="button" class="btn ghost sm" onclick="suDl('${esc(x.id)}','${esc(f.id)}')">Unduh</button>${(own||isPAAdm())&&/\.docx$/i.test(f.n||'')?(suImported(x.id)?`<span class="badge b-ok" title="Sudah diimpor ke Ujian Online">Sudah diimpor</span>`:`<button type="button" class="btn ghost sm" onclick="suImp('${esc(x.id)}','${esc(f.id)}')">Impor ke ujian</button>`):''}</div>`).join('');
-  return`<div class="mcard"><div class="mc-h"><div><b>${esc(x.t)}</b>${x.jn?` <span class="badge b-ok">${esc(x.jn)}</span>`:''}${x.k?`<div class="mc-sub">${esc(x.k)}</div>`:''}<div class="mc-sub">${S.user.r!=='GURU'?'Pembuat: '+esc(screator(x.g))+' · ':''}${esc(x.mp||S.sm)} · Kelas ${esc(x.kl||S.sk)}</div></div></div>`+
+  const files=(x.f||[]).map(f=>`<div class="att-i">${ico('clip')}<span class="att-n" title="${esc(f.n)}">${esc(f.n)}</span><span class="mu nw">${fmtSize(f.s)}</span><button type="button" class="btn ghost sm" onclick="suDl('${esc(x.id)}','${esc(f.id)}')">Unduh</button>${(own||isPAAdm())&&/\.docx$/i.test(f.n||'')?(suImported(x.id)?'':`<button type="button" class="btn ghost sm" onclick="suImp('${esc(x.id)}','${esc(f.id)}')">Impor ke ujian</button>`):''}</div>`).join('');
+  const impd=suImported(x.id),canImp=(own||isPAAdm())&&(x.f||[]).some(f=>/\.docx$/i.test(f.n||''));
+  const scls=impd?' st-ok':canImp?' st-no':'',stt=impd?'Sudah diimpor ke Ujian Online':canImp?'Belum diimpor ke Ujian Online':'';
+  return`<div class="mcard${scls}"${stt?` title="${stt}"`:''}><div class="mc-h"><div><b>${esc(x.t)}</b>${x.jn?` <span class="badge b-ok">${esc(x.jn)}</span>`:''}${x.k?`<div class="mc-sub">${esc(x.k)}</div>`:''}<div class="mc-sub">${S.user.r!=='GURU'?'Pembuat: '+esc(screator(x.g))+' · ':''}${esc(x.mp||S.sm)} · Kelas ${esc(x.kl||S.sk)}</div></div></div>`+
     `<div style="margin-top:8px">${files||'<p class="mu">Tidak ada berkas.</p>'}</div>`+
     `<div class="mc-f"><span class="mu">${timeShow(x.u)}</span><span class="acts">${del?ib('',`suM('${esc(x.id)}')`,'edit','Ubah unggahan soal'):''}${del?ib('del',`suDel('${esc(x.id)}')`,'trash','Hapus unggahan soal'):''}</span></div></div>`;
 }
@@ -5082,7 +5093,7 @@ function ujRuangHTML(){
   return bar+'<div class="spk">'+L.map(x=>{
     const i=esc(x.id);
     const mon=x.pk?row('Link monitoring (pengawas)','ru-m-'+i,pmUrl(x.pk)):`<div class="mc-sub" style="margin-top:10px">Link monitoring belum tersedia. Perbarui kode Apps Script lalu deploy ulang.</div>`;
-    return`<details class="ru-c"><summary><div class="spk-t" title="${esc(x.nm)}">${esc(x.nm)}</div>${bd(x.fs||'BUKA')}</summary><div class="ru-b">${row('Link ujian (siswa)','ru-u-'+i,ujUrl(x.fk,x.fp))}${mon}</div></details>`;
+    return`<details class="ru-c st-${x.fs==='TUTUP'?'tutup':'buka'}" title="${x.fs==='TUTUP'?'Ujian ditutup':'Ujian dibuka'}"><summary><div class="spk-t" title="${esc(x.nm)}">${esc(x.nm)}</div></summary><div class="ru-b">${row('Link ujian (siswa)','ru-u-'+i,ujUrl(x.fk,x.fp))}${mon}</div></details>`;
   }).join('')+'</div>';
 }
 function ujHasilListHTML(){
@@ -5175,7 +5186,7 @@ function spkCard(x,hs){
   if(can)acts=hs?btn('Buka Hasil &amp; Nilai',`spkHasil('${id}')`,'pri'):(x.fu?ib('',`spkOpen('${id}')`,'edit','Edit ujian')+(del?ib('del',`spkDel('${id}')`,'trash','Hapus paket soal'):''):btn('Buat Ujian',`spkUjian('${id}')`,'pri')+ib('',`spkOpen('${id}')`,'edit','Edit ujian')+(del?ib('del',`spkDel('${id}')`,'trash','Hapus paket soal'):''));
   const meta=`${x.mp?`<span>${esc(x.mp)}</span>`:''}${x.mt?`<span>Materi: ${esc(x.mt)}</span>`:''}${x.kl?`<span>Kelas ${esc(x.kl)}</span>`:''}<span>${x.n} soal</span><span>Skor ${x.sk!=null?x.sk:'-'}</span>${x.fu?`<span>${x.fd?x.fd+' menit':'Tanpa batas waktu'}</span><span>${x.fb?'Maks. keluar '+x.fb+'×':'Tanpa batas keluar'}</span>`:''}${S.user.r!=='GURU'?`<span>${esc(x.gn)}</span>`:''}<span>${timeShow(x.u)}</span>`;
   const ck=can&&SPKM&&!hs?`<input type="checkbox" aria-label="Pilih paket ${esc(x.nm)}" ${SPKS[x.id]?'checked':''} onchange="spkPick('${id}',this.checked,this)">`:'';
-  return`<div class="spk-c${SPKS[x.id]?' sel':''}"><div class="spk-i"><div class="spk-h"><div class="spk-k">${ck}<div class="spk-t" title="${esc(x.nm)}">${esc(x.nm)}</div></div>${x.fu?bd(x.fs||'BUKA'):''}</div></div>${acts?`<div class="spk-a">${acts}</div>`:''}</div>`;
+  return`<div class="spk-c st-${spkSt(x).toLowerCase()}${SPKS[x.id]?' sel':''}" title="${spkSt(x)==='BUKA'?'Ujian dibuka':spkSt(x)==='TUTUP'?'Ujian ditutup':'Ujian belum dibuat'}"><div class="spk-i"><div class="spk-h"><div class="spk-k">${ck}<div class="spk-t" title="${esc(x.nm)}">${esc(x.nm)}</div></div></div></div>${acts?`<div class="spk-a">${acts}</div>`:''}</div>`;
 }
 function spkCopyUrl(){
   const e=$('spk-url');if(!e)return;e.select();const url=e.value;
@@ -5348,7 +5359,7 @@ function hsPageHTML(){
   const H=HSL.h,gur=S.user.r==='GURU';
   const mps=MP.filter(m=>!gur||mpMine(m,S.user.id));
   const kodes=hsKodeList();
-  const info=`${bd(H.status||'BUKA')} <span class="mu">${(H.baris||[]).length} siswa terbaca · ${H.belum} siswa belum mengirim · skor maksimum ${Math.round(((H.maxAuto||0)+(H.maxUr||0))*100)/100}${H.ur.length?' (termasuk '+H.ur.length+' uraian yang dinilai guru)':''}</span>`;
+  const info=`<span class="mu">${(H.baris||[]).length} siswa terbaca · ${H.belum} siswa belum mengirim · skor maksimum ${Math.round(((H.maxAuto||0)+(H.maxUr||0))*100)/100}${H.ur.length?' (termasuk '+H.ur.length+' uraian yang dinilai guru)':''}</span>`;
   const tak=(H.tak||[]).length?`<p class="mu" style="color:var(--er)">${H.tak.length} jawaban dengan NISN yang tidak dikenali tidak ikut dihitung: ${esc(H.tak.map(t=>t.nisn||'(kosong)').join(', '))}.</p>`:'';
   const tn=H.tanpaNisn?`<p class="mu">${H.tanpaNisn} siswa pada kelas paket ini belum memiliki NISN di data siswa, sehingga tidak dapat dicocokkan.</p>`:'';
   const sel=(id,lab,opts,fn)=>`<select id="${id}" class="in" style="width:auto" aria-label="${lab}" onchange="${fn}"><option value="">${lab}</option>${opts}</select>`;
@@ -5496,7 +5507,7 @@ function simPageHTML(){
   let idn='';
   if(fu){
     const url=ujUrl(x.fk,x.fp);
-    idn+=`<label>Status ujian</label><div class="spk-r">${bd(x.fs||'BUKA')}${btn(tutup?'Buka Ujian':'Tutup Ujian',`spkStatus('${id}')`,'ghost rt')}</div><div class="mc-sub" style="margin-bottom:10px">${tutup?'Ujian ditutup: siswa tidak bisa masuk dan jawaban tidak diterima.':'Ujian dibuka: siswa bisa masuk dan mengirim jawaban.'}</div>`;
+    idn+=`<div class="spk-r e">${btn(tutup?'Buka Ujian':'Tutup Ujian',`spkStatus('${id}')`,'ghost rt')}</div><div class="mc-sub" style="margin-bottom:10px">${tutup?'Ujian ditutup: siswa tidak bisa masuk dan jawaban tidak diterima.':'Ujian dibuka: siswa bisa masuk dan mengirim jawaban.'}</div>`;
   }
   if(AMP===null&&!AMPB)ampLoad();
   const a=(AMP||[]).find(q=>String(q.m).trim().toLowerCase()===String(m.mapel||'').trim().toLowerCase());
