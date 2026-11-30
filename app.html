@@ -8436,6 +8436,81 @@ if('serviceWorker' in navigator){fetch('/sw.js',{method:'HEAD'}).then(function(r
 @media(max-width:860px){#upd-btn{left:50%;right:auto;bottom:auto;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%)}#upd-btn:hover,#upd-btn:focus-visible{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){#upd-btn .upd-dot{animation:none}#upd-btn{transition:none}}
 </style>
+<style id="ux-upgrade">
+/* ===== Peningkatan tampilan (lapisan terakhir; tidak mengubah logika) =====
+   Warna aksen tetap mengikuti pengaturan "Logo & warna" (var(--pr), var(--pr2), var(--grad)). */
+:root{--bg:#f3f5f9;--bd:#e1e6ee;--mu:#5a6678;--tx:#172033;--r-lg:16px;--r-md:10px;
+  --shadow:0 1px 2px rgba(23,32,51,.05),0 8px 20px -14px rgba(23,32,51,.22);
+  --ring:0 0 0 3px color-mix(in srgb,var(--pr) 22%,transparent)}
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mu) 40%,transparent) transparent}
+body{font-size:14.5px;-webkit-font-smoothing:antialiased;animation:none}
+h2,h3{color:var(--tx);letter-spacing:-.02em}
+h3{font-size:1.02rem;font-weight:700}
+.wrap{max-width:1120px;padding:20px 24px}
+
+/* Header halaman: lebih ringkas agar konten naik ke layar */
+.hero{padding:18px 24px;border-radius:18px;margin:4px 0 16px;gap:16px}
+.hero::before{display:none}
+.hero h2{font-size:1.3rem;font-weight:700}
+
+/* Kartu: satu radius, bayangan tipis, tanpa animasi masuk */
+.card{border-radius:var(--r-lg);padding:20px 22px;box-shadow:var(--shadow);animation:none}
+.card.sum{background:var(--card);border-left:3px solid var(--pr)}
+
+/* Statistik: angka besar, status ditandai garis kiri, tanpa efek angkat */
+.stat,.stat.ok,.stat.wa,.stat.er{border-radius:var(--r-lg);padding:16px 18px;box-shadow:var(--shadow)}
+.stat.ok{border-left:3px solid var(--ok)}.stat.wa{border-left:3px solid var(--ac)}.stat.er{border-left:3px solid var(--er)}
+.stat b{font-size:1.75rem;font-weight:700;letter-spacing:-.02em}
+.stat:hover{transform:none;box-shadow:var(--shadow)}
+
+/* Tombol: datar, ukuran sentuh nyaman */
+.btn{border-radius:var(--r-md);font-weight:600;min-height:38px;padding:9px 16px}
+.btn.sm{min-height:32px;padding:5px 12px}
+.btn.pri,.btn.pri:hover{background:var(--pr);transform:none}
+.btn.pri:hover{background:var(--pr2)}
+.btn:hover{transform:none}
+.btn.ghost{background:var(--card);border:1px solid var(--bd)}
+.btn.ghost:hover{background:var(--bg)}
+
+/* Isian */
+.in,select.in,textarea.in{border-radius:var(--r-md);background:var(--card);border:1px solid var(--bd);min-height:40px}
+.in:hover{border-color:color-mix(in srgb,var(--mu) 45%,var(--bd))}
+.in:focus,.in:focus-visible{outline:0;border-color:var(--pr);box-shadow:var(--ring)}
+
+/* Tabel */
+.tw{border:1px solid var(--bd);border-radius:var(--r-lg);background:var(--card)}
+th{background:var(--card);color:var(--mu);font-size:.76rem;font-weight:600;border-bottom:1px solid var(--bd)}
+td{border-bottom:1px solid color-mix(in srgb,var(--bd) 65%,transparent)}
+tbody tr:hover td{background:color-mix(in srgb,var(--pr) 4%,var(--card))}
+tbody tr:last-child td{border-bottom:0}
+
+/* Menu samping: label grup huruf biasa, penanda halaman aktif di tepi kiri */
+.ng{text-transform:none;letter-spacing:0;font-size:.76rem}
+.nv{position:relative;border-radius:var(--r-md);padding:9px 12px}
+.nv.on{background:color-mix(in srgb,var(--pr) 11%,transparent);color:var(--pr)}
+.nv.on::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--pr)}
+
+/* Label, kartu ujian, jendela dialog, notifikasi */
+.badge{border-radius:6px;padding:3px 9px}
+.ujc{border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.ov{background:rgba(23,32,51,.45)}
+.mc{border-radius:20px;box-shadow:0 24px 48px -20px rgba(23,32,51,.4)}
+.toast{border-radius:12px;background:#172033;box-shadow:0 12px 24px -12px rgba(23,32,51,.5)}
+.toast.ok{background:#0f7a55}.toast.er{background:#c0283f}
+
+/* HP: ruang lebih rapat, sasaran sentuh lebih besar, cegah zoom otomatis iOS */
+@media(max-width:860px){
+  .wrap{padding-top:14px;padding-left:14px;padding-right:14px}
+  .card{padding:16px;border-radius:14px}
+  .hero{padding:14px 16px;border-radius:16px}
+  .btn{min-height:42px}.btn.sm{min-height:36px}
+  .in,select.in,textarea.in{font-size:16px;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+
 <button type="button" id="upd-btn" hidden aria-live="polite"><span class="upd-dot" aria-hidden="true"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 11-3-6.7M21 4v5h-5"/></svg><span id="upd-t">Update tersedia · Perbarui</span></button>
 <script>
 /* ===== Deteksi pembaruan aplikasi (HTML/JS/CSS, sw.js, manifest.json) =====
