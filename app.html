@@ -567,7 +567,7 @@ html{scroll-behavior:smooth}
 @keyframes splashPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.92);opacity:.75}}
 @media(max-width:860px){.lg{width:34px;height:34px}}
 @media(prefers-reduced-motion:reduce){.splash .spin{animation-duration:2.4s}}
-.sq{max-width:520px;width:88vw;text-align:center;margin:0 auto 6px;opacity:0;animation:sqIn .7s ease .1s forwards}
+.sq{max-width:520px;width:88vw;box-sizing:border-box;text-align:center;margin:0 auto;padding:26px 28px 24px;border:1px solid color-mix(in srgb,var(--pr) 38%,var(--bd));border-radius:18px;opacity:0;animation:sqIn .7s ease .1s forwards}
 .sq-t{margin:0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:1.28rem;line-height:1.6;color:var(--tx)}
 .sq-t::before{content:"“";display:block;font-size:2.6rem;line-height:.7;color:var(--pr);opacity:.55;margin-bottom:6px}
 .sq-s{margin:12px 0 0;font-size:.82rem;font-weight:600;letter-spacing:.02em;color:var(--pr)}
@@ -1038,7 +1038,7 @@ function installApp(){
   <nav id="nav"></nav>
 </aside>
 <div id="sbov" onclick="closeSb()"></div>
-<main id="app" class="wrap"><div class="splash"><div class="sq" id="sq"><p class="sq-t" id="sq-t"></p><p class="sq-s" id="sq-s"></p></div><div class="lbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Memuat"><div class="lbar-t"><span class="lbar-l">Memuat…</span><b class="lbar-p">0%</b></div><div class="lbar-tr"><i class="lbar-f" style="width:0%"></i></div></div></div></main><script>
+<main id="app" class="wrap"><div class="splash"><div class="sq" id="sq" role="status" aria-label="Memuat"><p class="sq-t" id="sq-t"></p><p class="sq-s" id="sq-s"></p></div></div></main><script>
 (function(){
   var Q=[
     ["Dan katakanlah, “Ya Tuhanku, tambahkanlah ilmu kepadaku.”","QS. Thaha: 114"],
@@ -6104,10 +6104,10 @@ function expAbsen(){
   if(RAG===null){ragLoad();return toast('Menyiapkan rekap… klik "Unduh rekap absen guru" lagi beberapa saat','er');}
   const gr=RAG.rows||[];
   if(!gr.length)return toast('Belum ada guru.','er');
-  const body=gr.map((g,i)=>[i+1,g.n,jdL(g.jd),g.w,g.h,g.i,g.s,g.a,g.pc===null?'-':g.pc+'%']);
+  const body=gr.map((g,i)=>[i+1,g.n,g.w,g.h,g.i,g.s,g.a,g.pc===null?'-':g.pc+'%']);
   savePdf({land:false,title:'Rekap Absensi Guru - '+bulanL(RAG.bulan),
-    head:['No','Guru','Jadwal','Wajib','Hadir','Izin','Sakit','Alpa','% Hadir'],body,
-    widths:[8,50,36,15,15,14,14,14,18],
+    head:['No','Guru','Wajib','Hadir','Izin','Sakit','Alpa','% Hadir'],body,
+    widths:[9,68,16,16,15,15,15,20],ctr:[0,2,3,4,5,6,7],
     note:'Wajib = jumlah hari terjadwal sampai hari ini. % Hadir = Hadir / Wajib.',
     name:'rekap-absensi-'+RAG.bulan+'.pdf'});
   toast('PDF diunduh','ok');
@@ -7188,7 +7188,7 @@ function nilaiTable(m,ro){
   const cols=[];
   nj().forEach(j=>{if(S.njv&&j.k!==S.njv)return;for(let i=1;i<=j.n;i++)cols.push({k:j.k+'-'+i,i,l:j.l,n:j.n,sc:skalaOf(j)});});
   const skT=skalaTxt(nj().filter(j=>!S.njv||j.k===S.njv));
-  const kk=kkmOf(m),avSc=nlAvgSc(cols.map(c=>c.sc));
+  const kk=kkmOf(m);
   const inp=(s,c,mob)=>{const v=NL[s.id+'|'+c.k]??'';
     return`<input class="in nl${nlLow(v,kk,c.sc)?' kk-lo':''}" oninput="nlMark(this)" type="number" min="${c.sc.mn}" max="${c.sc.mx}" step="any" inputmode="decimal" ${mob?'':'style="width:68px;padding:6px;text-align:center"'} data-s="${s.id}" data-k="${c.k}" data-o="${esc(v)}" value="${esc(v)}" aria-label="${esc(s.n+' '+c.l+' '+c.i)}" ${ro?'disabled':''}>`;};
   const info=`<p class="mu mt">${sw.length} siswa · ${esc(m.n)}${mpGuru(m).length?' · pengampu: '+esc(mpGuruN(m,S.user.id)):''} · kelas ${esc(S.nk)} · skala ${skT}${kk===null?'':' · KKM '+kk}. ${S.njv?'':'Semua jenis penilaian tampil. '}Kosongkan jika belum ada.</p>`+
@@ -7199,8 +7199,7 @@ function nilaiTable(m,ro){
     return(ro?'':`<div class="row" style="margin:12px 0"><button class="btn pri" onclick="saveNil()">Simpan nilai (massal)</button>${kkBtn}</div>`)+
       `<div class="mcl">${sw.map((s,i)=>{
         const vals=cols.map(c=>NL[s.id+'|'+c.k]).filter(v=>v!==undefined&&v!==null&&v!=='');
-        const avg=vals.length?Math.round(vals.reduce((a,b)=>a+ +b,0)/vals.length*100)/100:null;
-        return`<div class="mcard"><div class="mc-h"><div><b>${i+1}. ${esc(s.n)}</b><div class="mc-sub">${vals.length} dari ${cols.length} nilai terisi</div></div><b${avg!==null&&nlLow(avg,kk,avSc)?' class="kk-t" title="Rata-rata di bawah KKM"':''}>${avg===null?'-':avg}</b></div>`+
+        return`<div class="mcard"><div class="mc-h"><div><b>${i+1}. ${esc(s.n)}</b><div class="mc-sub">${vals.length} dari ${cols.length} nilai terisi</div></div></div>`+
           `<div class="nl-grid">${cols.map(c=>`<label class="nl-it"><span>${esc(c.n>1?c.l+' '+c.i:c.l)}</span>${inp(s,c,true)}</label>`).join('')}</div></div>`;
       }).join('')}</div>`+
       info+`<div class="row" style="margin-top:12px">${pdfBtn}</div>`;
@@ -8315,15 +8314,14 @@ function wNilai(){
   const mob=isMob();
   const body=list.map(m=>{
     const xs=byM[m.id],vals=kol.map(k=>{const f=xs.find(x=>x.k===k);return f?f.v:'';});
-    const av=wAvg(xs.map(x=>num(x.v)).filter(x=>x!==null));
-    const kk=kkmOf(m),avSc=nlAvgSc(kol.map(k=>skalaJ(k))),avLow=av!==null&&nlLow(av,kk,avSc),lw=i=>nlLow(vals[i],kk,skalaJ(kol[i]));
-    if(mob)return`<div class="mcard"><div class="mc-h"><div><b>${esc(m.n)}</b><div class="mc-sub">Rata-rata ${av===null?'-':avLow?'<span class="kk-t">'+av+'</span>':av}${kk===null?'':' · KKM '+kk}</div></div></div><div class="row mt" style="gap:6px">${kol.map((k,i)=>vals[i]!==''?`<span class="tag${lw(i)?' kk-t':''}">${esc(wKodeLbl(k))}: <b>${esc(vals[i])}</b></span>`:'').join('')||'<span class="mu">Belum ada nilai</span>'}</div></div>`;
-    return`<tr><td><b>${esc(m.n)}</b>${kk===null?'':'<div class="mu">KKM '+kk+'</div>'}</td>${kol.map((k,i)=>`<td>${vals[i]===''?'<span class="mu">-</span>':lw(i)?'<span class="kk-t">'+esc(vals[i])+'</span>':esc(vals[i])}</td>`).join('')}<td>${av===null?'<b>-</b>':avLow?'<span class="kk-t">'+av+'</span>':'<b>'+av+'</b>'}</td></tr>`;
+    const kk=kkmOf(m),lw=i=>nlLow(vals[i],kk,skalaJ(kol[i]));
+    if(mob)return`<div class="mcard"><div class="mc-h"><div><b>${esc(m.n)}</b>${kk===null?'':'<div class="mc-sub">KKM '+kk+'</div>'}</div></div><div class="row mt" style="gap:6px">${kol.map((k,i)=>vals[i]!==''?`<span class="tag${lw(i)?' kk-t':''}">${esc(wKodeLbl(k))}: <b>${esc(vals[i])}</b></span>`:'').join('')||'<span class="mu">Belum ada nilai</span>'}</div></div>`;
+    return`<tr><td><b>${esc(m.n)}</b>${kk===null?'':'<div class="mu">KKM '+kk+'</div>'}</td>${kol.map((k,i)=>`<td>${vals[i]===''?'<span class="mu">-</span>':lw(i)?'<span class="kk-t">'+esc(vals[i])+'</span>':esc(vals[i])}</td>`).join('')}</tr>`;
   }).join('');
   return head+nav+
     `<div class="card mt"><h3>Daftar nilai — ${esc(S.ws)}</h3>`+
     (mob?`<div class="mcl" style="margin-top:12px">${body||'<div class="mcard"><span class="mu">Belum ada nilai.</span></div>'}</div>`
-      :`<div class="tw" style="margin-top:12px"><table class="tu"><thead><tr><th>Mata pelajaran</th>${kol.map(k=>`<th>${esc(wKodeLbl(k))}</th>`).join('')}<th>Rata-rata</th></tr></thead><tbody>${body}</tbody></table></div>`)+
+      :`<div class="tw" style="margin-top:12px"><table class="tu"><thead><tr><th>Mata pelajaran</th>${kol.map(k=>`<th>${esc(wKodeLbl(k))}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`)+
     `<p class="mu mt">Keterangan kolom: ${kol.map(k=>esc(wKodeLbl(k))).join(', ')}.</p>`+(list.some(m=>kkmOf(m)!==null)?`<p class="mu">Angka <span class="kk-t">merah</span> = nilai di bawah KKM mata pelajaran tersebut.</p>`:'')+`</div>`;
 }
 function wAbs(){
