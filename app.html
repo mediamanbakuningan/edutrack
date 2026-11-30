@@ -8515,5 +8515,345 @@ if('serviceWorker' in navigator){fetch('/sw.js',{method:'HEAD'}).then(function(r
   window.addEventListener('online',function(){check(true);});
 })();
 </script>
+<style id="ui-polish">
+/* =====================================================================
+   UI POLISH — tombol, tab geser, dropdown, modal (lapisan akhir)
+   Hanya mengatur tampilan; tidak mengubah logika aplikasi.
+   ===================================================================== */
+:root{--ctl:40px;--ctl-sm:34px;--ctl-ib:38px;--rad:12px;--rad-sm:10px;--seg-bg:color-mix(in srgb,var(--mu) 11%,transparent)}
+
+/* ---------- 1. TOMBOL: satu ukuran, satu tinggi, isi selalu di tengah ---------- */
+:root .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--ctl);padding:0 18px;
+  font-size:.86rem;font-weight:600;line-height:1.25;text-align:center;border-radius:var(--rad);white-space:normal;
+  vertical-align:middle;position:relative;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  user-select:none;-webkit-user-select:none;transform:none;transition:background-color .18s,border-color .18s,color .18s,box-shadow .18s,filter .18s,transform .12s}
+:root .btn:hover:not(:disabled){transform:none}
+:root .btn:active:not(:disabled){transform:scale(.97);filter:brightness(.94)}
+:root .btn:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+:root .btn:disabled,:root .btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed;box-shadow:none;filter:none;transform:none}
+:root .btn.sm{min-height:var(--ctl-sm);padding:0 12px;font-size:.78rem;gap:6px;border-radius:var(--rad-sm)}
+:root .btn.w{width:100%}
+:root .dnav .btn,:root .row .btn,:root .row .btn.sm,:root .bt .btn{border-radius:var(--rad)}
+:root .btn.sm,:root .dnav .btn.sm,:root .row .btn.sm,:root .bt .btn.sm{border-radius:var(--rad-sm)}
+:root .btn>svg,:root .btn svg.ui-i{width:16px;height:16px;flex:none;stroke-width:2}
+:root .btn.sm>svg,:root .btn.sm svg.ui-i{width:15px;height:15px}
+.btn .ui-t{min-width:0;overflow-wrap:anywhere}
+.btn .nb{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;margin-left:2px;font-size:.68rem;line-height:1}
+.ui-sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* Tombol ikon saja: persegi presisi */
+:root .btn.ib,:root .btn.ico-only{width:var(--ctl-ib);height:var(--ctl-ib);min-height:0;padding:0;gap:0;border-radius:var(--rad);flex:none}
+:root .btn.sm.ib,:root .btn.sm.ico-only{width:var(--ctl-sm);height:var(--ctl-sm)}
+:root .btn.ib svg,:root .btn.ico-only svg{width:18px;height:18px}
+:root .btn.sm.ib svg,:root .btn.sm.ico-only svg{width:16px;height:16px}
+:root .btn.ico-only.dng,:root .btn.ib.del{color:var(--er)}
+:root .btn.ghost.ico-only.dng,:root .btn.ghost.ib.del{background:var(--card)}
+:root .btn.ghost.ico-only.dng:hover,:root .btn.ghost.ib.del:hover{background:var(--erb)}
+:root .mc>.bt>.btn,:root #modal .bt>.btn[onclick*="closeM"]{width:36px;height:36px;min-height:0;padding:0;flex:none;border-radius:50%}
+
+/* Tombol di dalam tabel / baris aksi */
+:root td .btn,:root .tw .btn{min-height:32px;padding:0 10px;font-size:.78rem;border-radius:var(--rad-sm);gap:6px}
+:root td .btn.ico-only,:root td .btn.ib,:root .tw .btn.ico-only,:root .tw .btn.ib{width:32px;height:32px;padding:0}
+.acts{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:nowrap}
+.acts .btn{flex:none}
+
+/* Baris tombol & header kartu */
+.row{gap:8px;align-items:center}
+.bt{align-items:center}
+@media(max-width:640px){
+  :root .btn{padding:0 14px;font-size:.82rem}
+  :root .btn.sm{padding:0 11px;font-size:.76rem}
+  :root .btn.ib,:root .btn.ico-only{padding:0}
+  .bt{flex-wrap:wrap}
+  .bt>.btn,.bt>.row{margin-left:auto}
+  :root td .btn.ico-only,:root td .btn.ib{width:30px;height:30px}
+}
+
+/* ---------- 2. TAB: segmen pil, selalu bisa digeser ---------- */
+:root .tabseg{display:flex;flex-wrap:nowrap!important;align-items:center;gap:4px;position:relative;
+  width:fit-content;max-width:100%;padding:4px;border:0;border-radius:999px;background:var(--seg-bg);
+  overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+  scroll-snap-type:x proximity;scrollbar-width:none;touch-action:pan-x pan-y;
+  --ml:0px;--mr:0px;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--ml),#000 calc(100% - var(--mr)),transparent 100%);
+          mask-image:linear-gradient(90deg,transparent 0,#000 var(--ml),#000 calc(100% - var(--mr)),transparent 100%)}
+:root .tabseg::-webkit-scrollbar{display:none}
+:root .tabseg.dnav.dtabs{margin-left:0;margin-right:0;padding:4px}
+:root .tabseg>.btn.btn,:root .tabseg>.ujtab{flex:0 0 auto;min-height:36px;padding:0 16px;border:0;border-radius:999px;
+  background:transparent;color:var(--mu);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
+  font-size:.84rem;font-weight:600;white-space:nowrap;scroll-snap-align:center;filter:none;transform:none}
+:root .tabseg>.btn.btn:hover:not(:disabled),:root .tabseg>.ujtab:hover{background:color-mix(in srgb,var(--card) 65%,transparent);color:var(--tx);filter:none}
+:root .tabseg>.btn.btn.pri,:root .tabseg>.ujtab.on{background:var(--card);color:var(--pr);font-weight:700;
+  box-shadow:0 1px 2px rgba(15,28,63,.10),0 5px 12px -5px rgba(15,28,63,.22)}
+:root .tabseg>.btn.btn:active:not(:disabled){transform:scale(.97);filter:none}
+:root .tabseg>.btn .nb{margin-left:6px}
+@media(max-width:860px){
+  :root .tabseg{width:100%}
+  :root .tabseg>.btn.btn,:root .tabseg>.ujtab{flex:1 0 auto}
+}
+@media(max-width:520px){:root .tabseg>.btn.btn,:root .tabseg>.ujtab{padding:0 14px;font-size:.82rem}}
+.ujtabs.tabseg{margin:0 0 14px}
+
+/* ---------- 3. DROPDOWN & INPUT: rapi, sama tinggi, panah seragam ---------- */
+:root select,:root select.in{-webkit-appearance:none;-moz-appearance:none;appearance:none;cursor:pointer;
+  min-height:var(--ctl);padding:0 38px 0 14px;line-height:1.3;max-width:100%;min-width:0;
+  text-overflow:ellipsis;white-space:nowrap;overflow:hidden;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6b8c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:16px 16px!important}
+:root select[multiple],:root select[size]{min-height:0;padding:8px 12px;background-image:none!important;white-space:normal;overflow:auto}
+:root select:disabled{cursor:not-allowed;opacity:.6}
+:root select option{font-size:1rem;color:#0f1c3f;background:#fff}
+:root input.in,:root select.in{min-height:var(--ctl)}
+:root input[type=date].in,:root input[type=time].in,:root input[type=month].in,:root input[type=datetime-local].in{display:block;-webkit-appearance:none;appearance:none;line-height:1.3}
+:root input[type=date].in::-webkit-date-and-time-value,:root input[type=time].in::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
+:root .tw .in,:root .ta .in,:root .nl-grid .in,:root .frow .in,:root .jnr .in,:root .hsc-sk .in{min-height:34px}
+:root .tw select.in,:root .ta select.in,:root .frow select.in,:root .jnr select.in{padding:0 32px 0 10px;background-position:right 9px center!important}
+:root textarea.in{min-height:84px;line-height:1.5}
+.dnav .in,.row .in{width:auto}
+.dnav{align-items:center;gap:8px}
+@media(hover:none) and (max-width:860px){
+  :root input.in,:root select.in,:root textarea.in,:root .pm-tb input,:root .pm-tb select{font-size:16px}
+}
+@media(max-width:640px){
+  :root .dnav>select.in,:root .row>select.in,:root .mp-r>select.in{flex:1 1 150px;width:auto!important;max-width:100%!important;min-width:0}
+  :root .dnav>input.in,:root .row>input.in{flex:1 1 150px;width:auto!important;max-width:100%!important;min-width:0}
+}
+
+/* ---------- 4. MODAL: judul rapi, footer tombol menempel di bawah ---------- */
+.ov .mc{--mp:22px}
+.ov .mc>.bt{align-items:center;gap:12px;margin-bottom:6px}
+.ov .mc>.bt h3{min-width:0;overflow-wrap:anywhere;line-height:1.3}
+:root #m-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;
+  position:sticky;bottom:0;z-index:3;margin:18px calc(var(--mp)*-1) calc(var(--mp)*-1);
+  padding:12px var(--mp) 12px;
+  background:color-mix(in srgb,var(--card) 90%,transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+  border-top:1px solid var(--bd)}
+:root #m-foot:empty{display:none}
+@media(max-width:600px){
+  .ov .mc{--mp:18px}
+  :root #m-foot{justify-content:stretch}
+  :root #m-foot>.btn{flex:1 1 130px;min-width:0}
+}
+
+/* ---------- 5. Sidebar & detail kecil ---------- */
+.sb-foot .btn{min-height:38px;padding:0 12px}
+body.sb-mini .sb-foot .btn .ui-t{display:none}
+body.sb-mini .sb-foot .btn{padding:0}
+.mc-f .btn,.hsc .btn{flex:none}
+.spk-a .btn{min-height:38px;padding:0 10px;font-size:.78rem}
+.spk-bar .btn,.spk-set .btn{min-height:36px}
+@media(prefers-reduced-motion:reduce){:root .btn,:root .tabseg>.btn{transition:none}}
+
+</style>
+<script id="ui-polish-js">
+/* UI POLISH — ikon otomatis pada tombol + tab geser. Idempoten, tidak mengubah logika aplikasi. */
+(function(){
+'use strict';
+var S='<svg class="ui-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">';
+var P={
+plus:'<path d="M12 5v14M5 12h14"/>',
+download:'<path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>',
+upload:'<path d="M12 15V3m0 0L8 7m4-4l4 4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>',
+save:'<path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
+trash:'<path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6M10 11v6M14 11v6"/>',
+x:'<path d="M18 6L6 18M6 6l12 12"/>',
+xcircle:'<circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/>',
+check:'<path d="M20 6L9 17l-5-5"/>',
+eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
+refresh:'<path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/>',
+undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 00-15-6.7L3 13"/>',
+copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"/>',
+left:'<path d="M15 18l-6-6 6-6"/>',
+right:'<path d="M9 18l6-6-6-6"/>',
+send:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
+share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
+lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+unlock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 017.5-2"/>',
+login:'<path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/>',
+logout:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>',
+star:'<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.6a3.5 3.5 0 010 6.8M21.5 20a6.5 6.5 0 00-4-6"/>',
+sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+wand:'<path d="M15 4V2M15 16v-2M8 9H6M24 9h-2M17.8 6.2l1.4-1.4M17.8 11.8l1.4 1.4"/><path d="M3 21l9-9"/>',
+help:'<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01"/>',
+play:'<path d="M7 4l13 8-13 8z"/>',
+portrait:'<rect x="7" y="2" width="10" height="20" rx="2"/>',
+landscape:'<rect x="2" y="7" width="20" height="10" rx="2"/>'
+};
+function svg(k){return S+(P[k]||'')+'</svg>';}
+
+/* [regex pada label huruf kecil, ikon] — pertama yang cocok dipakai */
+var RULES=[
+ [/unduh|download|ekspor/,'download'],
+ [/unggah|upload|impor/,'upload'],
+ [/^simpan/,'save'],
+ [/^(hapus|kosongkan)/,'trash'],
+ [/^(tolak|batalkan)/,'xcircle'],
+ [/^(batal|tutup)$/,'x'],
+ [/^buka kunci/,'unlock'],
+ [/^kunci/,'lock'],
+ [/^(setujui|verifikasi|selesaikan|terima|centang)/,'check'],
+ [/^(detail|pratinjau|lihat)/,'eye'],
+ [/^(edit|ubah)|istirahat/,'edit'],
+ [/muat ulang|reset sesi/,'refresh'],
+ [/^reset/,'undo'],
+ [/^(salin|copy)/,'copy'],
+ [/^(share|bagikan)/,'share'],
+ [/^(kirim|serahkan)/,'send'],
+ [/^(tambah|buat|catat|opsi)/,'plus'],
+ [/^keluar/,'logout'],
+ [/^masuk/,'login'],
+ [/^kembalikan|^kembali/,'undo'],
+ [/^kelola/,'users'],
+ [/^atur/,'sliders'],
+ [/^jadikan utama/,'star'],
+ [/^cara /,'help'],
+ [/^isi /,'wand'],
+ [/^(proses|tangani)$/,'play']
+];
+var ONLY_ICON=/^(detail|edit|hapus|salin|pratinjau)$/;   /* di tabel / baris aksi: ikon saja */
+var BUSY=/…$|^(menyimpan|memuat|menganalisis|mengirim|menghapus|memproses)/;
+
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
+
+function wrapText(b,cls){
+  var sp=document.createElement('span');sp.className=cls;
+  while(b.firstChild)sp.appendChild(b.firstChild);
+  b.appendChild(sp);return sp;
+}
+function stripLead(b){
+  var n=b.firstChild;
+  while(n&&!(n.nodeType===3&&n.nodeValue.trim()))n=n.nextSibling;
+  if(n)n.nodeValue=n.nodeValue.replace(/^\s*(?:\+|\u2715|\u270F|\u2713)\uFE0F?\s*/,'');
+}
+function stripTrail(b){
+  var n=b.lastChild;
+  while(n&&!(n.nodeType===3&&n.nodeValue.trim()))n=n.previousSibling;
+  if(n)n.nodeValue=n.nodeValue.replace(/\s*\u203A\s*$/,'');
+}
+
+function iconize(b){
+  if(!b||b.nodeType!==1)return;
+  if(b.querySelector(':scope>svg.ui-i'))return;           /* sudah beres */
+  if(b.querySelector('svg'))return;                         /* sudah punya ikon bawaan */
+  if(b.closest('.tabseg'))return;                           /* tab: teks saja */
+  if(b.querySelector('input,select,textarea'))return;
+  var raw=(b.textContent||'').replace(/\s+/g,' ').trim();
+  if(!raw||BUSY.test(raw.toLowerCase()))return;
+
+  /* simbol saja */
+  var only={'\u2715':'x','\u2039':'left','\u203A':'right'}[raw];
+  if(only){
+    var lbl=b.getAttribute('aria-label')||({x:'Tutup',left:'Sebelumnya',right:'Berikutnya'})[only];
+    wrapText(b,'ui-sr');b.insertAdjacentHTML('afterbegin',svg(only));
+    b.classList.add('ico-only');
+    if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',lbl);
+    if(!b.title)b.title=lbl;
+    return;
+  }
+
+  var plus=/^\+/.test(raw);
+  var trail=raw.length>1&&/\u203A$/.test(raw);
+  var label=raw.replace(/^(?:\+|\u2715|\u270F|\u2713)\uFE0F?\s*/,'').replace(/\s*\u203A$/,'').toLowerCase();
+  var key=null;
+  for(var i=0;i<RULES.length;i++){if(RULES[i][0].test(label)){key=RULES[i][1];break;}}
+  if(!key&&plus)key='plus';
+  if(!key&&!trail)return;
+
+  var inTable=!!b.closest('td,.acts');
+  if(key&&inTable&&ONLY_ICON.test(label)){
+    var t=cap(label);
+    wrapText(b,'ui-sr');b.insertAdjacentHTML('afterbegin',svg(key));
+    b.classList.add('ico-only');
+    if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',t);
+    if(!b.title)b.title=t;
+    return;
+  }
+  stripLead(b);
+  if(trail){stripTrail(b);wrapText(b,'ui-t');b.insertAdjacentHTML('beforeend',svg('right'));return;}
+  wrapText(b,'ui-t');
+  b.insertAdjacentHTML('afterbegin',svg(key));
+}
+
+/* ---------------- TAB GESER ---------------- */
+function activeOf(c){return c.querySelector('.btn.pri,.ujtab.on,[aria-selected="true"]');}
+function fade(c){
+  var max=c.scrollWidth-c.clientWidth,l=c.scrollLeft;
+  c.style.setProperty('--ml',(max>2&&l>2)?'26px':'0px');
+  c.style.setProperty('--mr',(max>2&&l<max-2)?'26px':'0px');
+}
+function center(c){
+  var a=activeOf(c);if(!a)return;
+  var max=c.scrollWidth-c.clientWidth;if(max<=2)return;
+  var want=a.offsetLeft-(c.clientWidth-a.offsetWidth)/2;
+  c.scrollLeft=Math.max(0,Math.min(max,want));
+}
+function wire(c){
+  if(c.__seg)return;c.__seg=1;
+  c.addEventListener('scroll',function(){fade(c);},{passive:true});
+  c.addEventListener('wheel',function(e){
+    var max=c.scrollWidth-c.clientWidth;
+    if(max<=2||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+    if((e.deltaY>0&&c.scrollLeft<max-1)||(e.deltaY<0&&c.scrollLeft>0)){c.scrollLeft+=e.deltaY;e.preventDefault();}
+  },{passive:false});
+}
+function isTabGroup(c){
+  if(c.id==='m-foot')return false;
+  if(c.classList.contains('ujtabs'))return true;
+  var k=c.children;if(k.length<2||k.length>12)return false;
+  var pri=0,i;
+  for(i=0;i<k.length;i++){
+    var e=k[i];
+    if(e.tagName!=='BUTTON'||!e.classList.contains('btn'))return false;
+    if(e.classList.contains('ib')||e.classList.contains('dng')||e.classList.contains('ico-only'))return false;
+    if(e.classList.contains('pri'))pri++;
+  }
+  if(pri!==1)return false;
+  return c.classList.contains('dnav')||!!c.querySelector(':scope>#k-pv-p');
+}
+function tabs(root){
+  var list=[];
+  if(root.matches&&root.matches('.dnav,.ujtabs,.row'))list.push(root);
+  if(root.querySelectorAll)root.querySelectorAll('.dnav,.ujtabs,.row').forEach(function(c){list.push(c);});
+  var p=root.closest&&root.closest('.dnav,.ujtabs,.row');if(p)list.push(p);
+  list.forEach(function(c){
+    if(c.classList.contains('tabseg')){fade(c);return;}
+    if(!isTabGroup(c))return;
+    c.classList.add('tabseg');c.setAttribute('role','tablist');
+    wire(c);
+    requestAnimationFrame(function(){center(c);fade(c);});
+  });
+}
+
+/* ---------------- OBSERVER ---------------- */
+var pend=new Set(),sched=0,mo;
+function flush(){
+  sched=0;var list=Array.from(pend);pend.clear();
+  list.forEach(function(n){
+    if(!n.isConnected)return;
+    tabs(n);
+    if(n.matches&&n.matches('.btn'))iconize(n);
+    if(n.querySelectorAll)n.querySelectorAll('.btn').forEach(iconize);
+    var b=n.closest&&n.closest('.btn');if(b)iconize(b);
+  });
+  if(mo)mo.takeRecords();
+}
+function queue(n){if(n&&n.nodeType===1){pend.add(n);if(!sched){sched=1;requestAnimationFrame(flush);}}}
+mo=new MutationObserver(function(rs){
+  rs.forEach(function(r){
+    if(r.type==='childList'){
+      r.addedNodes.forEach(queue);
+      if(r.target&&r.target.nodeType===1&&r.target.closest&&r.target.closest('.btn'))queue(r.target);
+    }else if(r.type==='attributes'){queue(r.target);}
+  });
+});
+mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+queue(document.body);
+var rz;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){document.querySelectorAll('.tabseg').forEach(function(c){fade(c);});},120);});
+})();
+
+</script>
 </body>
 </html>
