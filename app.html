@@ -2191,7 +2191,7 @@ function go(k){
   cancelPend();if(k!=='kop')KED=null;
   if(k==='perangkat')PAL=null;
     if(k==='soal'){SUL=null;SQS=null;}
-  if(k==='ujian'){SPKL=null;SPKK='';S.up='';S.ujt='';S.fus='';S.fjj='';HSL=null;SIM=null;}
+  if(k==='ujian'){SPKL=null;SPKK='';S.up='';S.ujt='';S.fus='';S.fjj='';S.fpl='';S.fnl='';HSL=null;SIM=null;}
   if(k==='dbd'){S.dt='lap';AGR=null;AGRB=false;AKL=null;AKR=null;S.akc='';AKP=null;AKPB=false;AKSP=null;AKSPB=false;PRK=null;PRKB=false;SRK=null;SRKB=false;S.rkq='';S.rks='';RLP=null;RLPB=false;}
   if(k==='absmapel'){AML=null;AMR=null;AMK=null;S.amd='';}
   if(k==='abseskul'){AXS=null;AXL=null;AXR=null;}
@@ -5223,8 +5223,8 @@ function vUjian(){
   if(S.ujt==='set')return tabs+head+`</div>`+ujSetHTML();
   if(S.ujt==='ruang'&&isPAAdm())return tabs+`<div style="margin-top:12px">`+rrHTML()+`</div>`;
   if(S.ujt==='ruang')return tabs+head+spkFilterHTML()+`</div>`+ujRuangHTML();
-  if(S.ujt==='hasil')return tabs+head+spkFilterHTML()+`</div>`+ujHasilListHTML();
-  return tabs+head+spkFilterHTML()+`</div>`+spkHTML();
+  if(S.ujt==='hasil')return tabs+head+spkFilterHTML()+spkStatusHTML()+`</div>`+ujHasilListHTML();
+  return tabs+head+spkFilterHTML()+spkStatusHTML()+`</div>`+spkHTML();
 }
 /* Tiga tab: Ujian Online - Hasil & Nilai - Pengaturan */
 function ujTabsHTML(){
@@ -5564,7 +5564,16 @@ function spkCard(x,hs){
   if(can)acts=hs?btn('Buka Hasil &amp; Nilai',`spkHasil('${id}')`,'pri'):(x.fu?ib('',`spkOpen('${id}')`,'edit','Edit ujian')+(del?ib('del',`spkDel('${id}')`,'trash','Hapus paket soal'):''):btn('Buat Ujian',`spkUjian('${id}')`,'pri')+ib('',`spkOpen('${id}')`,'edit','Edit ujian')+(del?ib('del',`spkDel('${id}')`,'trash','Hapus paket soal'):''));
   const meta=`${x.mp?`<span>${esc(x.mp)}</span>`:''}${x.mt?`<span>Materi: ${esc(x.mt)}</span>`:''}${x.kl?`<span>Kelas ${esc(x.kl)}</span>`:''}<span>${x.n} soal</span><span>Skor ${x.sk!=null?x.sk:'-'}</span>${x.fu?`<span>${x.fd?x.fd+' menit':'Tanpa batas waktu'}</span><span>${x.fb?'Maks. keluar '+x.fb+'×':'Tanpa batas keluar'}</span>`:''}${S.user.r!=='GURU'?`<span>${esc(x.gn)}</span>`:''}<span>${timeShow(x.u)}</span>`;
   const ck=can&&SPKM&&!hs?`<input type="checkbox" aria-label="Pilih paket ${esc(x.nm)}" ${SPKS[x.id]?'checked':''} onchange="spkPick('${id}',this.checked,this)">`:'';
-  return`<div class="spk-c st-${spkSt(x).toLowerCase()}${SPKS[x.id]?' sel':''}" title="${spkSt(x)==='BUKA'?'Ujian dibuka':spkSt(x)==='TUTUP'?'Ujian ditutup':'Ujian belum dibuat'}"><div class="spk-i"><div class="spk-h"><div class="spk-k">${ck}<div class="spk-t" title="${esc(x.nm)}">${esc(x.nm)}</div></div></div></div>${acts?`<div class="spk-a">${acts}</div>`:''}</div>`;
+  return`<div class="spk-c st-${spkSt(x).toLowerCase()}${SPKS[x.id]?' sel':''}" title="${spkSt(x)==='BUKA'?'Ujian dibuka':spkSt(x)==='TUTUP'?'Ujian ditutup':'Ujian belum dibuat'}"><div class="spk-i"><div class="spk-h"><div class="spk-k">${ck}<div class="spk-t" title="${esc(x.nm)}">${esc(x.nm)}</div></div></div>${spkBadge(x,hs)}</div>${acts?`<div class="spk-a">${acts}</div>`:''}</div>`;
+}
+function spkBadge(x,hs){
+  if(!x.fu&&!hs)return'<div class="spk-chs"><span class="spk-ch">Belum dilaksanakan</span></div>';
+  if(hs){
+    const n=spkKirimN(x);
+    if(spkKirim(x))return'<div class="spk-chs"><span class="spk-ch g">Nilai sudah dikirim</span></div>';
+    return'<div class="spk-chs"><span class="spk-ch">'+(n.a>0?'Nilai terkirim sebagian ('+n.a+'/'+n.b+' kelas)':'Nilai belum dikirim')+'</span></div>';
+  }
+  return spkLaksana(x)?'<div class="spk-chs"><span class="spk-ch g">Sudah dilaksanakan · '+(+x.jw)+' jawaban</span></div>':'<div class="spk-chs"><span class="spk-ch">Belum dilaksanakan</span></div>';
 }
 function spkCopyUrl(){
   const e=$('spk-url');if(!e)return;e.select();const url=e.value;
@@ -5584,17 +5593,46 @@ const spkCan=()=>S.user.r==='GURU'||isPAAdm();
 const spkSt=x=>!x.fu?'BELUM':(x.fs==='TUTUP'?'TUTUP':'BUKA');
 /* Jenjang: Wustho = pesertanya kelas 1-3 (1A, 2B, ...); Ulya = pesertanya kelas 4-6. Filter kapsul hanya untuk Admin Operator & Admin Kurikulum */
 const spkJj=x=>{const a=klSel(x.kl).map(k=>{const m=String(k).match(/\d+/);return m?+m[0]:0;});return{W:a.some(n=>n>=1&&n<=3),U:a.some(n=>n>=4&&n<=6)};};
-const spkVisible=()=>{
+const spkBase=()=>{
   const L=SPKL||[];
   if(!isPAAdm()){S.fjj='';return L.slice();}
   const j=S.fjj;
   return j==='W'||j==='U'?L.filter(x=>spkJj(x)[j]):L.slice();
 };
-function ujJen(v){S.fjj=S.fjj===v?'':v;render(true);}
+/* Sudah dilaksanakan = ujian sudah dibuat dan sudah ada jawaban siswa yang masuk */
+const spkLaksana=x=>!!x.fu&&(+x.jw||0)>0;
+/* Nilai sudah dikirim = semua kelas pada paket sudah disimpan ke menu Nilai (lewat Hasil & Nilai) */
+const spkKirimN=x=>{const kl=klSel(x.kl),nk=x.nk||[];return{a:kl.filter(k=>nk.indexOf(k)>=0).length,b:kl.length||nk.length||0};};
+const spkKirim=x=>{if(!x.fu)return false;const n=spkKirimN(x);return n.b>0&&n.a>=n.b;};
+/* Filter Sudah/Belum: tab Paket Soal memakai S.fpl (dilaksanakan), tab Hasil & Nilai memakai S.fnl (nilai dikirim) */
+const spkStFn=()=>S.ujt==='hasil'?spkKirim:(!S.ujt?spkLaksana:null);
+const spkStKey=()=>S.ujt==='hasil'?'fnl':'fpl';
+const spkVisible=()=>{
+  const L=spkBase(),fn=spkStFn();
+  if(!fn)return L;
+  const f=S[spkStKey()];
+  return f==='sudah'?L.filter(fn):f==='belum'?L.filter(x=>!fn(x)):L;
+};
+function ujSt(v){S[spkStKey()]=v||'';render(true);}
+function spkStatusSel(){
+  const fn=spkStFn();
+  if(!fn||!(SPKL||[]).length)return'';
+  const hs=S.ujt==='hasil',f=S[spkStKey()]||'';
+  const B=spkBase().filter(x=>!hs||x.fu),ns=B.filter(fn).length,nb=B.length-ns;
+  const o=(v,l,n)=>`<option value="${v}"${f===v?' selected':''}>${l} (${n})</option>`;
+  return`<select class="in" style="width:auto" aria-label="${hs?'Status pengiriman nilai':'Status pelaksanaan ujian'}" onchange="ujSt(this.value)">${o('','Status: Semua',B.length)}${o('sudah',hs?'Nilai sudah dikirim':'Sudah dilaksanakan',ns)}${o('belum',hs?'Nilai belum dikirim':'Belum dilaksanakan',nb)}</select>`;
+}
+/* Admin: dropdown status ikut di baris Jenjang (spkFilterHTML). Guru: tidak ada Jenjang, jadi dropdown status tampil sendiri */
+function spkStatusHTML(){
+  if(isPAAdm())return'';
+  const h=spkStatusSel();
+  return h?`<div class="ujcap">${h}</div>`:'';
+}
+function ujJen(v){S.fjj=v||'';render(true);}
 function spkFilterHTML(){
   if(!isPAAdm()||!(SPKL||[]).length)return'';
-  const c=(v,l)=>`<button type="button" class="cap${S.fjj===v?' on':''}" aria-pressed="${S.fjj===v}" onclick="ujJen('${v}')">${l}</button>`;
-  return`<div class="ujcap" role="group" aria-label="Jenjang">${c('W','Wustho')}${c('U','Ulya')}</div>`;
+  const o=(v,l)=>`<option value="${v}"${S.fjj===v?' selected':''}>${l}</option>`;
+  return`<div class="ujcap" role="group" aria-label="Filter"><select class="in" style="width:auto" aria-label="Jenjang" onchange="ujJen(this.value)">${o('','Jenjang: Semua')}${o('W','Jenjang: Wustho')}${o('U','Jenjang: Ulya')}</select>${spkStatusSel()}</div>`;
 }
 const spkSelIds=()=>spkVisible().filter(x=>SPKS[x.id]).map(x=>x.id);
 function spkBarHTML(){
@@ -5795,7 +5833,10 @@ function spkHasilSimpan(){
       rpc('soalFormNilai',{paketId:keep.id,mapelId:keep.mp,kelas:keep.kl,kode:keep.kode,ur:ur}).then(r=>{
         const i=r.info||{};
         toast('Nilai '+(i.siswa||0)+' siswa tersimpan ke menu Nilai'+(i.lewat?' ('+i.lewat+' dilewati)':''),'ok');
+        const pkx=(SPKL||[]).find(x=>x.id===keep.id);
+        if(pkx){pkx.nk=pkx.nk||[];if(pkx.nk.indexOf(keep.kl)<0)pkx.nk.push(keep.kl);}
         closeM();HSL=null;S.up='';render();
+        SPKK='';spkLoad();
         if((S.user.r==='GURU'?S.view:S.tab)==='nilai'&&S.nm===keep.mp&&S.nk===keep.kl)nilLoad();
       }).catch(e=>{closeM();toast(e.message,'er');});
     }}]);
