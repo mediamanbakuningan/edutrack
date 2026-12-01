@@ -1289,6 +1289,50 @@ body.uj-mode>*:not(#uj){display:none!important}
 .rm-it b{display:block;overflow-wrap:anywhere}.rm-it span:not(.rm-bd){display:block;font-size:.8rem;color:#64748b}
 .rm-bd{font-size:.7rem;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap;flex:none}
 .rm-bd.AKTIF{background:#dcfce7;color:#15803d}.rm-bd.AKAN{background:#e0e7ff;color:#3730a3}.rm-bd.SELESAI{background:#f1f5f9;color:#64748b}.rm-bd.TUTUP{background:#fee2e2;color:#b91c1c}
+/* Ruang proyektor (PID / Infocus) */
+.pd-s{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
+.pd-s small{display:block;font-weight:400;font-size:.8rem;opacity:.85;margin-top:2px}
+.pd-s:disabled{opacity:.55;cursor:default;box-shadow:none}
+.pd-s .rm-bd{background:#fff}
+.pd{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;overflow:hidden;font-family:inherit}
+.pd.dk{background:#0b1220;color:#f8fafc;--pb:#334155;--pc:#16233a;--pa:#facc15;--pm:#a8b5c9}
+.pd.lt{background:#fff;color:#0f172a;--pb:#cbd5e1;--pc:#f1f5f9;--pa:#b45309;--pm:#475569}
+.pd-bar{flex:none;height:max(6px,1vh);background:var(--pb)}
+.pd-bar i{display:block;height:100%;width:100%;background:var(--pa);transition:width .25s linear}
+.pd.jeda .pd-bar i{background:#94a3b8}
+.pd-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:2vw;padding:1.4vh 3vw .4vh;font-size:clamp(14px,2.6vh,32px);color:var(--pm)}
+.pd-ttl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.pd-no{flex:none;font-weight:800;color:inherit}
+.pd.dk .pd-no{color:#f8fafc}.pd.lt .pd-no{color:#0f172a}
+.pd-tm{flex:none;min-width:3.6em;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;font-size:clamp(22px,5vh,64px);color:var(--pa)}
+.pd-tm.lo{color:#ef4444;animation:pdb 1s steps(2,jump-none) infinite}
+@keyframes pdb{50%{opacity:.35}}
+.pd.jeda .pd-tm::before{content:"JEDA  ";font-size:.5em;letter-spacing:.08em;color:var(--pm)}
+.pd-main{flex:1;min-height:0;overflow:auto;padding:1vh 3vw 3vh;display:flex;flex-direction:column;justify-content:center}
+.pd-q{width:100%;line-height:1.35;font-weight:600}
+.pd-qt{white-space:pre-wrap;overflow-wrap:anywhere}
+.pd-q img{display:block;max-width:100%;max-height:30vh;object-fit:contain;margin:.4em auto;background:#fff;border-radius:8px}
+.pd-hint{margin-top:.6em;font-size:.6em;font-weight:600;color:var(--pm)}
+.pd-ops{display:grid;grid-template-columns:1fr 1fr;gap:.45em .8em;margin-top:.7em;font-size:.88em}
+.pd-ops.one{grid-template-columns:1fr}
+.pd-op{display:flex;gap:.55em;align-items:flex-start;background:var(--pc);border:2px solid var(--pb);border-radius:.45em;padding:.35em .6em;overflow-wrap:anywhere}
+.pd-op b{flex:none;width:1.6em;height:1.6em;display:grid;place-items:center;border-radius:50%;background:var(--pa);color:#fff;font-size:.9em;line-height:1}
+.pd.dk .pd-op b{color:#111827}
+.pd-op span{min-width:0;white-space:pre-wrap}
+.pd-c{text-align:center;max-width:1400px;margin:0 auto;width:100%}
+.pd-h1{font-weight:800;font-size:clamp(30px,8vh,96px);line-height:1.15}
+.pd-h2{margin-top:1.2vh;font-size:clamp(18px,3.6vh,44px);color:var(--pm);font-weight:600}
+.pd-chips{display:flex;flex-wrap:wrap;gap:1.2vh 1.4vw;justify-content:center;margin-top:3.5vh}
+.pd-chips span{padding:.7vh 1.6vw;border:2px solid var(--pb);border-radius:999px;font-size:clamp(16px,3vh,36px);font-weight:700}
+.pd-note{margin:3.5vh 0 0;font-size:clamp(13px,2.2vh,26px);color:var(--pm)}
+.pd-go{margin-top:4vh;padding:1.6vh 4vw;border:0;border-radius:14px;background:var(--pa);color:#fff;font:800 clamp(18px,3.6vh,42px) inherit;font-family:inherit;cursor:pointer}
+.pd.dk .pd-go{color:#111827}
+.pd-ctl{position:absolute;left:50%;bottom:2vh;transform:translateX(-50%);display:flex;gap:8px;padding:8px 10px;border-radius:16px;background:rgba(15,23,42,.94);border:1px solid #334155;transition:opacity .3s;z-index:2}
+.pd-ctl button{width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:12px;background:#1e293b;color:#f8fafc;cursor:pointer}
+.pd-ctl button:hover{background:#334155}
+.pd-ctl svg{width:24px;height:24px}
+.pd.hide .pd-ctl{opacity:0;pointer-events:none}
+.pd.hide{cursor:none}
 .rm-bar{margin-bottom:8px}.rm-cap{font-size:.8rem;color:#64748b;font-weight:600;margin:0 2px 8px}
 .rm-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
 .rm-chip{flex:0 0 auto;text-align:left;border:1.5px solid #e2e8f0;background:#fff;border-radius:12px;padding:8px 12px;cursor:pointer;font:inherit;font-size:.8rem;color:#475569;max-width:260px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
@@ -1428,7 +1472,7 @@ function pmHead(){
   var d=PM.d,h=ujEl('pm-hd');if(!d||!h)return;
   var c=pmCount(),tot=(d.sis||[]).length,pct=tot?Math.round(c.SELESAI/tot*100):0;
   var tags=[d.mp,d.mt,d.kl?'Kelas '+rmKl(d.kl):'',d.dur?'Waktu '+d.dur+' menit':'Tanpa batas waktu'].filter(Boolean).map(function(t){return '<span class="pm-tag">'+ujEsc(t)+'</span>';}).join('')+
-    '<span class="pm-tag '+(d.fs==='TUTUP'?'close':'open')+'">'+(d.fs==='TUTUP'?'Ujian ditutup':'Ujian dibuka')+'</span>';
+    '';
   h.innerHTML='<div class="pm-top"><div style="min-width:0"><div class="pm-eyebrow">Monitoring ujian</div><h2 class="pm-title">'+ujEsc(d.nm||'')+'</h2></div>'+
     (d.lk?'<a class="pm-btn" href="'+ujEsc(pmLihatUrl(d.lk))+'" target="_blank" rel="noopener">Lihat soal</a>':'')+'</div>'+
     '<div class="pm-meta">'+tags+'</div>'+
@@ -1501,10 +1545,10 @@ function rmBoot(pre){
   var q=new URLSearchParams(location.search),k=(q.get('r')||q.get('ruang')||'').trim().toLowerCase();
   RM={kode:k,info:null,role:'s',nisn:'',tk:'',jid:'',manual:0,d:null,t:0,redraw:0};
   UJ={kode:'',info:null,tk:'',soal:[],jw:{},kl:0,aktif:false,done:false,sending:false,timeUp:false,lastLeave:0,dlg:false,p0:0,dur:0,nama:'',kelas:'',tmr:0};
-  if(pre&&pre.nm!==undefined&&/^[a-z0-9]{3,20}$/.test(k)){RM.info=pre;rmGate('');return;}
+  if(pre&&pre.nm!==undefined&&/^[a-z0-9]{3,20}$/.test(k)){RM.info=pre;rmStart();return;}
   ujShow('<div class="ujw"><div class="ujld" role="status" aria-label="Memuat"><div class="lring" aria-hidden="true"></div></div></div>');
   if(!/^[a-z0-9]{3,20}$/.test(k)){ujShow(ujErrHTML('Tautan ruang ujian tidak valid'));return;}
-  ujApi('ruangInfo',{kode:k}).then(function(d){RM.info=d;rmGate('');}).catch(function(e){ujShow(ujErrHTML(e.message));});
+  ujApi('ruangInfo',{kode:k}).then(function(d){RM.info=d;rmStart();}).catch(function(e){ujShow(ujErrHTML(e.message));});
 }
 function rmKl(v){return String(v==null?'':v).split(',').map(function(x){return x.trim();}).filter(Boolean).join(', ');}
 function rmRole(r){RM.role=r;rmGate('');}
@@ -1617,6 +1661,203 @@ function rmBar(){
     return '<button type="button" class="rm-chip'+(s.jid===RM.jid?' on':'')+'" onclick="rmPilihSesi(\''+ujEsc(s.jid)+'\')"><b>'+ujEsc(s.mt||s.mp)+' · '+ujEsc(rmKl(s.kl))+'</b>'+(s.pn?'<span>PIN soal: <b>'+ujEsc(s.pn)+'</b></span>':'')+'<span class="rm-bd '+s.st+'">'+RM_ST[s.st]+'</span></button>';
   }).join('')+'</div>';
   var sc2=e.querySelector('.rm-chips');if(sc2)sc2.scrollLeft=x;
+}
+/* ===== Ruang Proyektor (PID / Infocus): soal tampil besar & berjalan otomatis dari nomor 1 sampai akhir ===== */
+var PD={d:null,i:0,rem:0,run:0,last:0,tm:0,end:0,ht:0,th:'dk',wl:null};
+var PD_IC={
+  prev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+  theme:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  full:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 00-2 2v3M16 3h3a2 2 0 012 2v3M8 21H5a2 2 0 01-2-2v-3M16 21h3a2 2 0 002-2v-3"/></svg>',
+  out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>'
+};
+/* ----- Gerbang: pilih mapel hari ini, lalu PIN soal ----- */
+function rmStart(){if(RM.info&&RM.info.pid)pdGate('');else rmGate('');}
+function pdSesiHTML(){
+  var L=(RM.info&&RM.info.sesi)||[];
+  if(!L.length)return '<div class="ujal er">Belum ada jadwal ujian di ruang ini hari ini.</div>';
+  return '<div class="rm-lb">Pilih mata pelajaran hari ini</div>'+L.map(function(s){
+    var on=s.st==='AKTIF';
+    return '<button type="button" class="ujgo pd-s" '+(on?'onclick="pdPilih(\''+ujEsc(s.jid)+'\')"':'disabled')+'><span><b>'+ujEsc(s.mt||s.mp)+'</b><small>Kelas '+ujEsc(rmKl(s.kl))+'</small></span><span class="rm-bd '+s.st+'">'+RM_ST[s.st]+'</span></button>';
+  }).join('');
+}
+function pdGate(msg){
+  clearInterval(RM.t);
+  var d=RM.info;
+  ujShow('<div class="ujw"><div class="ujc"><div class="ujjud a">'+ujEsc(d.nm)+(d.tp?' · '+ujEsc(d.tp):'')+'</div><div class="ujmeta"><span>'+ujEsc(rmTgl(d.tgl))+'</span><span>Layar proyektor</span></div>'+
+    '<div id="pd-sch">'+pdSesiHTML()+'</div><div id="uj-e" class="uje">'+ujEsc(msg||'')+'</div></div></div>');
+  RM.t=setInterval(function(){
+    ujApi('ruangInfo',{kode:RM.kode}).then(function(x){RM.info=x;var e=ujEl('pd-sch');if(e)e.innerHTML=pdSesiHTML();}).catch(function(){});
+  },30000);
+}
+function pdPilih(jid){
+  var L=(RM.info&&RM.info.sesi)||[],s=L.filter(function(x){return x.jid===jid;})[0];
+  if(!s||s.st!=='AKTIF')return;
+  RM.pj=jid;clearInterval(RM.t);
+  if(!s.pn){pdMuat('',true);return;}
+  ujShow('<div class="ujw"><div class="ujc"><div class="ujjud a">'+ujEsc(s.mt||s.mp)+'</div><div class="ujmeta"><span>Kelas '+ujEsc(rmKl(s.kl))+'</span></div>'+
+    '<p class="ujm" style="margin:10px 0 4px">Masukkan PIN soal untuk menampilkan ujian di layar.</p>'+
+    '<label class="ujl" for="pd-pin">PIN soal</label><input id="pd-pin" class="ujin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN soal" onkeydown="if(event.key===\'Enter\')pdMuat()">'+
+    '<div id="uj-e" class="uje"></div><button id="pd-go" class="ujgo" type="button" onclick="pdMuat()">Tampilkan Soal</button>'+
+    '<button type="button" class="ujgo" style="background:transparent;color:inherit;border:1px solid currentColor;margin-top:8px" onclick="pdGate(\'\')">Kembali</button></div></div>');
+  setTimeout(function(){var f=ujEl('pd-pin');if(f)f.focus();},50);
+}
+function pdMuat(pin,tanpa){
+  var el=ujEl('pd-pin'),b=ujEl('pd-go'),v=tanpa?'':(el?(el.value||'').replace(/\s+/g,''):'');
+  if(!tanpa&&!v){ujErr('Isi PIN soal');return;}
+  if(b){if(b.disabled)return;b.disabled=true;b.textContent='Memverifikasi…';}
+  ujErr('');
+  ujApi('ruangProyektor',{kode:RM.kode,jid:RM.pj,pinsoal:v}).then(pdSiap).catch(function(e){
+    if(tanpa){pdGate(e.message);return;}
+    if(b){b.disabled=false;b.textContent='Tampilkan Soal';}
+    ujErr(e.message);
+  });
+}
+/* ----- Layar proyektor ----- */
+function pdSiap(d){
+  clearInterval(RM.t);
+  PD={d:d,i:0,rem:((d.soal[0]&&d.soal[0].dt)||60)*1000,run:0,last:0,tm:0,end:0,ht:0,th:PD.th||'dk',wl:null};
+  var o=document.createElement('div');o.id='pd';o.className='pd '+PD.th;
+  o.innerHTML='<div class="pd-bar"><i id="pd-pb"></i></div><div class="pd-top"><div class="pd-ttl" id="pd-ttl"></div><div class="pd-no" id="pd-no"></div><div class="pd-tm" id="pd-tm"></div></div>'+
+    '<div class="pd-main" id="pd-main"></div>'+
+    '<div class="pd-ctl" id="pd-ctl">'+
+      '<button type="button" onclick="pdGo(-1)" aria-label="Soal sebelumnya" title="Soal sebelumnya (←)">'+PD_IC.prev+'</button>'+
+      '<button type="button" id="pd-pp" onclick="pdToggle()" aria-label="Jeda atau lanjutkan" title="Jeda / lanjutkan (Spasi)">'+PD_IC.pause+'</button>'+
+      '<button type="button" onclick="pdGo(1)" aria-label="Soal berikutnya" title="Soal berikutnya (→)">'+PD_IC.next+'</button>'+
+      '<button type="button" onclick="pdTheme()" aria-label="Ganti tema terang atau gelap" title="Terang / gelap (T)">'+PD_IC.theme+'</button>'+
+      '<button type="button" onclick="pdFull()" aria-label="Layar penuh" title="Layar penuh (F)">'+PD_IC.full+'</button>'+
+      '<button type="button" onclick="pdKeluar()" aria-label="Keluar" title="Keluar">'+PD_IC.out+'</button>'+
+    '</div>';
+  document.body.appendChild(o);
+  document.addEventListener('keydown',pdKey);
+  document.addEventListener('mousemove',pdShowCtl);
+  document.addEventListener('touchstart',pdShowCtl,{passive:true});
+  window.addEventListener('resize',pdFit);
+  window.onbeforeunload=function(){return 'Ujian di layar sedang berjalan.';};
+  var nm=(d.jd||d.mt||d.mp||'');
+  ujEl('pd-ttl').textContent=nm+(d.kl?' · Kelas '+rmKl(d.kl):'');
+  pdReady();pdShowCtl();
+}
+function pdDt(i){var q=PD.d.soal[i];return ((q&&q.dt)||60)*1000;}
+function pdFmt(ms){var s=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(s/60);s=s%60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+function pdReady(){
+  var d=PD.d,n=d.soal.length,tot=0,seen={},lb={PG:'PG',PGK:'PG Kompleks',BS:'Benar/Salah',URAIAN:'Uraian'},ch='';
+  d.soal.forEach(function(q){tot+=(q.dt||60);if(!seen[q.t]){seen[q.t]=q.dt||60;}});
+  ['PG','PGK','BS','URAIAN'].forEach(function(t){if(seen[t])ch+='<span>'+lb[t]+' '+seen[t]+' detik</span>';});
+  ujEl('pd-no').textContent='';ujEl('pd-tm').textContent='';ujEl('pd-pb').style.width='100%';
+  ujEl('pd-ctl').style.display='none';
+  ujEl('pd-main').innerHTML='<div class="pd-c"><div class="pd-h1">'+ujEsc(d.jd||d.mt||d.mp)+'</div>'+
+    (d.sm?'<div class="pd-h2">'+ujEsc(d.sm)+'</div>':'')+
+    '<div class="pd-h2">'+ujEsc(d.mp)+(d.kl?' · Kelas '+ujEsc(rmKl(d.kl)):'')+'</div>'+
+    '<div class="pd-chips"><span>'+n+' soal</span>'+ch+'<span>Total '+Math.ceil(tot/60)+' menit</span></div>'+
+    '<p class="pd-note">Soal akan berganti sendiri sesuai waktu. Spasi: jeda · ← →: pindah soal · F: layar penuh · T: terang/gelap</p>'+
+    '<button type="button" class="pd-go" onclick="pdMulai()">Mulai Ujian</button></div>';
+}
+function pdMulai(){
+  pdFull(true);
+  try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){PD.wl=w;}).catch(function(){});}catch(e){}
+  ujEl('pd-ctl').style.display='';
+  PD.i=0;PD.rem=pdDt(0);PD.run=1;PD.last=performance.now();
+  pdSoal();clearInterval(PD.tm);PD.tm=setInterval(pdTick,200);
+}
+function pdOpsPendek(q){
+  var L=q.op||[];
+  return !L.some(function(o){return o.g||String(o.t).length>42;});
+}
+function pdSoal(){
+  var d=PD.d,n=d.soal.length,q=d.soal[PD.i],h='<div class="pd-q" id="pd-q"><div class="pd-qt" dir="auto">'+ujEsc(q.s)+'</div>';
+  (q.gq||[]).forEach(function(g){h+='<img src="'+g+'" alt="Gambar soal">';});
+  if(q.t==='PG'||q.t==='PGK'){
+    h+=(q.t==='PGK'?'<div class="pd-hint">Pilih semua jawaban yang benar.</div>':'')+'<div class="pd-ops'+(pdOpsPendek(q)?'':' one')+'">'+
+      (q.op||[]).map(function(o,j){return '<div class="pd-op"><b>'+String.fromCharCode(65+j)+'</b><span dir="auto">'+ujEsc(o.t)+(o.g?'<img src="'+o.g+'" alt="">':'')+'</span></div>';}).join('')+'</div>';
+  }else if(q.t==='BS'){
+    h+='<div class="pd-ops"><div class="pd-op"><b>B</b><span>Benar</span></div><div class="pd-op"><b>S</b><span>Salah</span></div></div>';
+  }else{
+    h+='<div class="pd-hint">Jawab pada lembar jawaban.</div>';
+  }
+  h+='</div>';
+  ujEl('pd-main').innerHTML=h;
+  ujEl('pd-no').textContent='Soal '+(PD.i+1)+' / '+n;
+  pdFit();pdTm();
+}
+function pdFit(){
+  var q=ujEl('pd-q'),m=ujEl('pd-main');if(!q||!m)return;
+  var fs=Math.round(Math.min(window.innerWidth/20,window.innerHeight/10));
+  var cs=getComputedStyle(m),room=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  q.style.fontSize=fs+'px';
+  while(fs>18&&q.scrollHeight>room){fs-=2;q.style.fontSize=fs+'px';}
+}
+function pdTm(){
+  var d=PD.d,tot=pdDt(PD.i),e=ujEl('pd-tm'),b=ujEl('pd-pb');if(!e)return;
+  e.textContent=pdFmt(PD.rem);e.classList.toggle('lo',PD.rem<=5000&&PD.run===1);
+  if(b)b.style.width=Math.max(0,Math.min(100,PD.rem/tot*100))+'%';
+}
+function pdTick(){
+  if(!PD.run)return;
+  var now=performance.now();PD.rem-=now-PD.last;PD.last=now;
+  if(PD.rem<=0){pdGo(1,true);return;}
+  pdTm();
+}
+function pdGo(k,auto){
+  var n=PD.d.soal.length;if(!PD.end&&!ujEl('pd-q'))return;
+  if(PD.end){if(k<0){PD.end=0;PD.i=n-1;PD.rem=pdDt(n-1);PD.run=1;PD.last=performance.now();ujEl('pd-ctl').style.display='';pdSoal();}return;}
+  var j=PD.i+k;
+  if(j<0)j=0;
+  if(j>=n){pdSelesai();return;}
+  PD.i=j;PD.rem=pdDt(j);PD.last=performance.now();
+  pdSoal();
+}
+function pdSelesai(){
+  PD.end=1;PD.run=0;
+  ujEl('pd-no').textContent='';ujEl('pd-tm').textContent='';ujEl('pd-tm').classList.remove('lo');ujEl('pd-pb').style.width='0%';
+  ujEl('pd-main').innerHTML='<div class="pd-c"><div class="pd-h1">Waktu Mengerjakan Habis</div><div class="pd-h2">Semua soal telah ditampilkan. Silakan kumpulkan lembar jawaban.</div>'+
+    '<button type="button" class="pd-go" onclick="pdKeluar(true)">Selesai</button></div>';
+  var p=ujEl('pd-pp');if(p)p.innerHTML=PD_IC.pause;
+}
+function pdToggle(){
+  if(PD.end||!ujEl('pd-q'))return;
+  PD.run=PD.run?0:1;PD.last=performance.now();
+  var p=ujEl('pd-pp');if(p)p.innerHTML=PD.run?PD_IC.pause:PD_IC.play;
+  var o=ujEl('pd');if(o)o.classList.toggle('jeda',!PD.run);
+  pdTm();
+}
+function pdTheme(){
+  PD.th=PD.th==='dk'?'lt':'dk';var o=ujEl('pd');if(o){o.classList.remove('dk','lt');o.classList.add(PD.th);}
+}
+function pdFull(diam){
+  var o=ujEl('pd');if(!o)return;
+  try{
+    if(document.fullscreenElement){if(!diam)document.exitFullscreen();}
+    else if(o.requestFullscreen)o.requestFullscreen();
+  }catch(e){}
+}
+function pdShowCtl(){
+  var o=ujEl('pd');if(!o)return;
+  o.classList.remove('hide');clearTimeout(PD.ht);
+  PD.ht=setTimeout(function(){var x=ujEl('pd');if(x&&ujEl('pd-q'))x.classList.add('hide');},3000);
+}
+function pdKey(e){
+  if(!ujEl('pd'))return;
+  var k=e.key;
+  if(k===' '||k==='Spacebar'){e.preventDefault();if(ujEl('pd-q'))pdToggle();else if(!PD.end&&!PD.run)pdMulai();}
+  else if(k==='ArrowRight'||k==='PageDown'){e.preventDefault();pdGo(1);}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();pdGo(-1);}
+  else if(k==='f'||k==='F'){pdFull();}
+  else if(k==='t'||k==='T'){pdTheme();}
+  pdShowCtl();
+}
+function pdKeluar(langsung){
+  if(!langsung&&PD.run&&!confirm('Keluar dari layar ujian? Soal akan berhenti dan harus dimulai dari awal.'))return;
+  clearInterval(PD.tm);clearTimeout(PD.ht);
+  document.removeEventListener('keydown',pdKey);document.removeEventListener('mousemove',pdShowCtl);document.removeEventListener('touchstart',pdShowCtl);
+  window.removeEventListener('resize',pdFit);window.onbeforeunload=null;
+  try{if(PD.wl)PD.wl.release();}catch(e){}
+  try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
+  var o=ujEl('pd');if(o)o.remove();
+  PD.run=0;
+  ujApi('ruangInfo',{kode:RM.kode}).then(function(x){RM.info=x;pdGate('');}).catch(function(){pdGate('');});
 }
 function ujBoot(){
   if(new URLSearchParams(location.search).has('ruang')||new URLSearchParams(location.search).has('r'))return rmBoot();
@@ -2319,7 +2560,7 @@ function gsCall(action,token,p){
   return fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:action,token:token||null,p:p||{}})})
     .then(res=>{if(!res.ok)throw new Error('Koneksi gagal ('+res.status+')');lpBump(70);return res.json();}).then(d=>{lpBump(90);return d;});
 }
-const SVW={};"ruangSave ruangPinReset ruangDel jadwalRuangSave jadwalRuangDel soalPaketSave soalPaketKelas soalPaketMateri soalPaketDel soalPaketMassal soalUjianBuat soalUjianAtur soalUjianBatas soalFormStatus soalFormNilai saveLaporan kirimUsulan paJenisSave paJenisDel savePA delPA soJenisSave soJenisDel soUSave soUDel soUGabung absMapelSave absEkskulSave absEkskulSaveMaster absEkskulAnggota absEkskulDel tahSave tahMateriSave tahMateriDel izinAjukan izinBatal izinVerif izinSetujui bkSesiSave bkSesiDel bkPerjanjianSave bkPerjanjianDel sarItemSave sarItemDel sarAduan sarAduanBatal sarAduanProses sarAduanSelesai sarPinjam sarPinjamBatal sarPinjamAksi sarPinjamSerah sarPinjamKembali kesJenisSave kesJenisDel kesLanggar kesLanggarBatal kesLanggarProses kesLanggarSelesai kesPrestSave kesPrestDel kesKegSave kesKegDel ubahAkun returnDraft setPeriode addPeriode deletePeriode toggleKunci saveJadwal saveAbsensi saveTugas toggleTugas saveKop delKop setKopUtama saveCfg saveNt delNt saveUser resetUsername resetUsernameMassal resetSandiMassal resetSandi delUser importGuru saveTemplate delTemplate saveNilai setSemester saveJenisNilai saveMapel importMapel delMapel jadwalCfgSave jadwalMapelSave importSiswa saveSiswa delSiswa delKelas".split(' ').forEach(x=>{SVW[x]=1;});
+const SVW={};"pidCfgSave ruangSave ruangPinReset ruangDel jadwalRuangSave jadwalRuangDel soalPaketSave soalPaketKelas soalPaketMateri soalPaketDel soalPaketMassal soalUjianBuat soalUjianAtur soalUjianBatas soalFormStatus soalFormNilai saveLaporan kirimUsulan paJenisSave paJenisDel savePA delPA soJenisSave soJenisDel soUSave soUDel soUGabung absMapelSave absEkskulSave absEkskulSaveMaster absEkskulAnggota absEkskulDel tahSave tahMateriSave tahMateriDel izinAjukan izinBatal izinVerif izinSetujui bkSesiSave bkSesiDel bkPerjanjianSave bkPerjanjianDel sarItemSave sarItemDel sarAduan sarAduanBatal sarAduanProses sarAduanSelesai sarPinjam sarPinjamBatal sarPinjamAksi sarPinjamSerah sarPinjamKembali kesJenisSave kesJenisDel kesLanggar kesLanggarBatal kesLanggarProses kesLanggarSelesai kesPrestSave kesPrestDel kesKegSave kesKegDel ubahAkun returnDraft setPeriode addPeriode deletePeriode toggleKunci saveJadwal saveAbsensi saveTugas toggleTugas saveKop delKop setKopUtama saveCfg saveNt delNt saveUser resetUsername resetUsernameMassal resetSandiMassal resetSandi delUser importGuru saveTemplate delTemplate saveNilai setSemester saveJenisNilai saveMapel importMapel delMapel jadwalCfgSave jadwalMapelSave importSiswa saveSiswa delSiswa delKelas".split(' ').forEach(x=>{SVW[x]=1;});
 const SVP={v:0,t:0,n:0,h:0};
 const svLabel=a=>a==='soalUjianBuat'?'Membuat ujian\u2026':a==='soalUjianAtur'?'Menyimpan durasi\u2026':a==='soalUjianBatas'?'Menyimpan pembatasan\u2026':a==='soalFormNilai'?'Menyimpan nilai ke menu Nilai\u2026':a==='soalFormStatus'?'Mengubah status Form\u2026':a==='soalPaketMassal'?'Memproses paket soal\u2026':a==='pindahRole'?'Beralih ke '+(ROLE_L[S.ar]||'role lain')+'\u2026':/^del|Del$|^deletePeriode$/.test(a)?'Menghapus data\u2026':/^import/.test(a)?'Mengimpor data\u2026':'Menyimpan data\u2026';
 function svEl(){
@@ -2545,7 +2786,7 @@ function ruLoginHTML(){
   if(RLG===null){ruLoad();return'<div class="ru-box ru-load" role="status" aria-live="polite">Memuat ruang ujian…</div>';}
   if(RLE)return'<div class="ru-box">Daftar ruang gagal dimuat.<button type="button" class="btn ghost w" style="margin-top:10px" onclick="RLG=null;render()">Coba lagi</button></div>';
   if(!RLG.length)return'<div class="ru-box">Belum ada ruang ujian yang aktif.</div>';
-  return'<div class="ru-list">'+RLG.map(r=>`<button type="button" class="ru-room" onclick="ruPilih('${esc(r.kode)}',this)">${esc(r.nm)}${r.tp?`<small>${esc(r.tp)}</small>`:''}</button>`).join('')+'</div>';
+  return'<div class="ru-list">'+RLG.map(r=>`<button type="button" class="ru-room" onclick="ruPilih('${esc(r.kode)}',this)">${esc(r.nm)}${(r.tp||r.pid)?`<small>${esc(r.tp)}${r.tp&&r.pid?' · ':''}${r.pid?'Layar proyektor':''}</small>`:''}</button>`).join('')+'</div>';
 }
 function ruPilih(k,el){
   if(RUBUSY)return;RUBUSY=true;
@@ -5376,7 +5617,7 @@ function rrCard(r,pk,hari){
   };
   const open=!!RRO[r.id];
   return`<div class="card rr-c${r.aktif?'':' off'}${open?' open':''}">
-<div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><div class="rr-th" role="button" tabindex="0" aria-expanded="${open}" onclick="rrTogR('${id}',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><span class="rr-ch">${ico('chev')}</span><div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(r.nm)}${r.aktif?'':' <span class="badge b-er">NONAKTIF</span>'}</h3>${r.tp?`<div style="margin-top:2px;font-size:.78rem;color:var(--pr);overflow-wrap:anywhere">${esc(r.tp)}</div>`:''}</div></div><div class="row" style="gap:6px;flex:none">${b('Ubah ruang',`rrRuangForm('${id}')`,'','edit')}</div></div>
+<div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><div class="rr-th" role="button" tabindex="0" aria-expanded="${open}" onclick="rrTogR('${id}',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><span class="rr-ch">${ico('chev')}</span><div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(r.nm)}${r.aktif?'':' <span class="badge b-er">NONAKTIF</span>'}${r.pid?' <span class="badge b-ok">PROYEKTOR</span>':''}</h3>${r.tp?`<div style="margin-top:2px;font-size:.78rem;color:var(--pr);overflow-wrap:anywhere">${esc(r.tp)}</div>`:''}</div></div><div class="row" style="gap:6px;flex:none">${b('Ubah ruang',`rrRuangForm('${id}')`,'','edit')}</div></div>
 <div class="rr-body">
 <div class="rr-h row" style="justify-content:space-between;align-items:center"><span>Jadwal ujian</span>${b('Tambah jadwal',`rrJadwalForm('${id}','')`,'pri','plus')}</div>
 ${tg.length?up.map(hr).join('')+ps.map(hr).join(''):'<p class="mu" style="margin:6px 0">Belum ada jadwal.</p>'}
@@ -5390,6 +5631,7 @@ function rrRuangForm(id){
   modal(r?'Ubah ruang':'Tambah ruang ujian',
     `<div class="rf-f"><label for="rr-nm">Nama ruang</label><input id="rr-nm" class="in" maxlength="60" placeholder="mis. Ruang 1" value="${esc(r?r.nm:'')}" ${ent}></div>`+
     `<div class="rf-f"><label for="rr-tp">Nama tempat ujian</label><input id="rr-tp" class="in" maxlength="60" placeholder="mis. Lab Komputer" value="${esc(r?r.tp:'')}" ${ent}><small>Opsional. Tampil di samping nama ruang.</small></div>`+
+    `<div class="rf-f"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-weight:600"><input type="checkbox" id="rr-pid" style="margin-top:3px"${r&&r.pid?' checked':''}><span>Ruang memakai proyektor / Infocus<small style="display:block;font-weight:400;color:var(--mu)">Soal tampil besar di layar dan berganti otomatis dari nomor 1 sampai akhir. Pengawas cukup memilih mapel dan memasukkan PIN soal. Siswa tidak login. Waktu tiap jenis soal diatur di tab Pengaturan.</small></span></label></div>`+
     (r?rrRuangExtra(r):'<p class="mu" style="margin:14px 0 0">PIN pengawas dibuat otomatis setelah ruang disimpan.</p>'),
     [CANCEL,{t:'Simpan',c:'pri',f:()=>rrRuangSimpan(id)}]);
 }
@@ -5403,7 +5645,7 @@ function rrRuangExtra(r){
 function rrRuangSimpan(id){
   const nama=($('rr-nm')||{}).value||'';
   if(!nama.trim())return toast('Isi nama ruang','er');
-  rpc('ruangSave',{id:id||'',nama:nama,tempat:(($('rr-tp')||{}).value||'').trim()}).then(()=>{closeM();toast('Ruang disimpan','ok');rrReload();}).catch(e=>toast(e.message,'er'));
+  rpc('ruangSave',{id:id||'',nama:nama,tempat:(($('rr-tp')||{}).value||'').trim(),pid:($('rr-pid')&&$('rr-pid').checked)?1:0}).then(()=>{closeM();toast('Ruang disimpan','ok');rrReload();}).catch(e=>toast(e.message,'er'));
 }
 function rrAktif(id){
   const r=rrR(id);if(!r)return;
@@ -5530,7 +5772,8 @@ function ujSetGet(){
 }
 function ujSetStore(o){try{localStorage.setItem(ujSetKey(),JSON.stringify(o));}catch(e){}}
 function ujSetTarget(){return(SPKL||[]).filter(x=>S.user.r==='GURU'?x.g===S.user.id:true);}
-function ujSetHTML(){
+function ujSetHTML(){return ujSetHTML0()+pidSetHTML();}
+function ujSetHTML0(){
   if(SPKL===null){spkLoad();return`<div class="card mu">${lbar('Memuat…')}</div>`;}
   const v=ujSetGet(),n=ujSetTarget().length;
   return`<div class="card"><h3 style="margin:0 0 4px">Pengaturan ujian</h3><p class="mu" style="margin:0 0 12px">Pengaturan ini berlaku keseluruhan: menjadi nilai awal untuk ujian baru dan dapat diterapkan sekaligus ke semua ujian yang sudah ada${S.user.r==='GURU'?' milik Anda':''}.</p>`+
@@ -5540,6 +5783,23 @@ function ujSetHTML(){
     `<div><label for="us-bk">Maks. keluar halaman (kali)</label><input id="us-bk" class="in" style="max-width:180px" type="number" min="0" max="50" inputmode="numeric" placeholder="Tanpa pembatasan" value="${esc(v.bk)}"></div></div>`+
     `<div class="row" style="margin-top:14px"><button type="button" class="btn ghost" onclick="ujSetSave(false)">Simpan sebagai pengaturan awal</button><button type="button" class="btn pri" onclick="ujSetSave(true)"${n?'':' disabled'}>Simpan &amp; terapkan ke semua ujian (${n})</button></div>`+
     `</div>`;
+}
+let PIDC=null,PIDB=false;
+function pidLoad(){
+  if(PIDB)return;PIDB=true;
+  rpc('pidCfgGet',{}).then(r=>{PIDB=false;PIDC=r.info||{dt:{},def:{}};if(S.tab==='ujian'&&S.ujt==='set')render(true);}).catch(e=>{PIDB=false;PIDC={dt:{},def:{}};toast(e.message,'er');if(S.tab==='ujian'&&S.ujt==='set')render(true);});
+}
+function pidSetHTML(){
+  if(PIDC===null){pidLoad();return`<div class="card mu" style="margin-top:12px">${lbar('Memuat…')}</div>`;}
+  const dt=PIDC.dt||{},df=PIDC.def||{};
+  const f=SPK_JN.map(j=>`<div style="flex:1;min-width:130px"><label for="pid-${j[0]}">${esc(j[1])}</label><input id="pid-${j[0]}" class="in" type="number" min="0" max="3600" inputmode="numeric" placeholder="Otomatis" value="${dt[j[0]]>0?dt[j[0]]:''}"></div>`).join('');
+  return`<div class="card" style="margin-top:12px"><h3 style="margin:0 0 4px">Layar proyektor (PID / Infocus)</h3><p class="mu" style="margin:0 0 12px">Lama tiap soal tampil di layar, dibedakan menurut jenis soal (detik). Berlaku untuk semua paket soal aktif di ruang berproyektor. Kosong = otomatis: durasi paket dibagi rata jumlah soal; bila durasi paket kosong dipakai ${df.PG||60} detik (PG), ${df.PGK||90} (PG Kompleks), ${df.BS||30} (Benar/Salah), ${df.URAIAN||180} (Uraian).</p><div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-start">${f}</div><div class="row" style="margin-top:14px"><button type="button" class="btn pri" onclick="pidSave()">Simpan waktu per jenis soal</button></div></div>`;
+}
+function pidSave(){
+  const dt={};let er='';
+  SPK_JN.forEach(j=>{const v=((($('pid-'+j[0])||{}).value)||'').trim();if(v!==''&&(!/^\d+$/.test(v)||+v>3600))er='Detik per soal: isi angka 0 sampai 3600';dt[j[0]]=v;});
+  if(er)return toast(er,'er');
+  rpc('pidCfgSave',{dt:dt}).then(r=>{PIDC=Object.assign(PIDC||{},{dt:(r.info&&r.info.dt)||{}});toast('Waktu per jenis soal disimpan','ok');render(true);}).catch(e=>toast(e.message,'er'));
 }
 let UJSETBUSY=false;
 function ujSetRead(){
@@ -5632,7 +5892,7 @@ function spkListHTML(){
 let SPKS={},SPKM=false;
 function spkMode(on){SPKM=!!on;if(!SPKM)SPKS={};spkDraw();}
 const spkCan=()=>S.user.r==='GURU'||isPAAdm();
-const spkSt=x=>!x.fu?'BELUM':(x.fs==='TUTUP'?'TUTUP':'BUKA');
+const spkSt=x=>!x.fu?'BELUM':'BUKA';
 /* Jenjang: Wustho = pesertanya kelas 1-3 (1A, 2B, ...); Ulya = pesertanya kelas 4-6. Filter kapsul hanya untuk Admin Operator & Admin Kurikulum */
 const spkJj=x=>{const a=klSel(x.kl).map(k=>{const m=String(k).match(/\d+/);return m?+m[0]:0;});return{W:a.some(n=>n>=1&&n<=3),U:a.some(n=>n>=4&&n<=6)};};
 const spkBase=()=>{
@@ -5683,7 +5943,7 @@ function spkBarHTML(){
   const b=(t,a,c)=>`<button type="button" class="btn ${c||'ghost'} sm"${off} onclick="spkMassal('${a}')">${t}</button>`;
   const hapus=spkCan();
   if(!SPKM)return`<div class="spk-bar off"><button type="button" class="btn ghost sm" onclick="spkMode(true)">Pilih ujian</button></div>`;
-  return`<div class="spk-bar on"><div class="top"><label><input type="checkbox" ${k&&k===L.length?'checked':''} onchange="spkPickAll(this.checked)"> Pilih semua (${L.length})</label>${k?`<span class="mu">${k} dipilih</span>`:''}</div><div class="row">${b('Buka ujian','buka')}${b('Tutup ujian','tutup')}${hapus?b('Hapus ujian','hapus','ghost dg'):''}<button type="button" class="btn ghost sm" onclick="spkMode(false)">Batal</button></div></div>`;
+  return`<div class="spk-bar on"><div class="top"><label><input type="checkbox" ${k&&k===L.length?'checked':''} onchange="spkPickAll(this.checked)"> Pilih semua (${L.length})</label>${k?`<span class="mu">${k} dipilih</span>`:''}</div><div class="row">${hapus?b('Hapus ujian','hapus','ghost dg'):''}<button type="button" class="btn ghost sm" onclick="spkMode(false)">Batal</button></div></div>`;
 }
 function spkBarDraw(){const e=$('spk-bar');if(e)e.innerHTML=spkBarHTML();}
 function spkPick(id,on,el){
@@ -5998,7 +6258,7 @@ function ujEdSave(buat){
 function simPageBack(){
   confirmM('Tutup halaman Edit ujian','Perubahan yang belum disimpan akan hilang. Lanjutkan?',()=>{SIM=null;S.up='';render();});
 }
-function simUj(){const x=SIM&&SIM.paketId?(SPKL||[]).find(t=>t.id===SIM.paketId):null;return x&&x.fu&&x.fs!=='TUTUP'?x:null;}
+function simUj(){return null;}
 function simTutupUj(){
   const x=simUj();if(!x)return;
   confirmM('Tutup ujian','Ujian tidak lagi menerima siswa baru maupun jawaban baru; siswa yang sedang mengerjakan tidak dapat mengirim. Jawaban yang sudah masuk tetap aman. Perubahan soal yang belum disimpan di halaman ini tidak hilang. Lanjutkan?',
@@ -6026,7 +6286,6 @@ function simPageHTML(){
   let idn='';
   if(fu){
     const url=ujUrl(x.fk,x.fp);
-    idn+=`<div class="spk-r e">${btn(tutup?'Buka Ujian':'Tutup Ujian',`spkStatus('${id}')`,'ghost rt')}</div><div class="mc-sub" style="margin-bottom:10px">${tutup?'Ujian ditutup: siswa tidak bisa masuk dan jawaban tidak diterima.':'Ujian dibuka: siswa bisa masuk dan mengirim jawaban.'}</div>`;
   }
   if(AMP===null&&!AMPB)ampLoad();
   const a=(AMP||[]).find(q=>String(q.m).trim().toLowerCase()===String(m.mapel||'').trim().toLowerCase());
