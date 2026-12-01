@@ -2075,6 +2075,8 @@ const kopDef=()=>KOPS.find(k=>k.def)||KOPS[0]||null;
 const kopCur=()=>Object.assign({},KOP_DEF,KOPUSE||kopDef()||{});
 
 const ICO={
+  up:'<path d="M18 15l-6-6-6 6"/>',
+  down:'<path d="M6 9l6 6 6-6"/>',
   back:'<path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>',
   task:'<path d="M9 4h6v3H9z"/><path d="M7 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="M8 14l2.5 2.5L16 11"/>',
   ai:'<path d="M12 2.5l2.3 5.6 5.6 2.3-5.6 2.3L12 18.3l-2.3-5.6-5.6-2.3 5.6-2.3z"/><path d="M18.6 14.6l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z"/>',
@@ -2560,7 +2562,7 @@ function gsCall(action,token,p){
   return fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:action,token:token||null,p:p||{}})})
     .then(res=>{if(!res.ok)throw new Error('Koneksi gagal ('+res.status+')');lpBump(70);return res.json();}).then(d=>{lpBump(90);return d;});
 }
-const SVW={};"pidCfgSave ruangSave ruangPinReset ruangDel jadwalRuangSave jadwalRuangDel soalPaketSave soalPaketKelas soalPaketMateri soalPaketDel soalPaketMassal soalUjianBuat soalUjianAtur soalUjianBatas soalFormStatus soalFormNilai saveLaporan kirimUsulan paJenisSave paJenisDel savePA delPA soJenisSave soJenisDel soUSave soUDel soUGabung absMapelSave absEkskulSave absEkskulSaveMaster absEkskulAnggota absEkskulDel tahSave tahMateriSave tahMateriDel izinAjukan izinBatal izinVerif izinSetujui bkSesiSave bkSesiDel bkPerjanjianSave bkPerjanjianDel sarItemSave sarItemDel sarAduan sarAduanBatal sarAduanProses sarAduanSelesai sarPinjam sarPinjamBatal sarPinjamAksi sarPinjamSerah sarPinjamKembali kesJenisSave kesJenisDel kesLanggar kesLanggarBatal kesLanggarProses kesLanggarSelesai kesPrestSave kesPrestDel kesKegSave kesKegDel ubahAkun returnDraft setPeriode addPeriode deletePeriode toggleKunci saveJadwal saveAbsensi saveTugas toggleTugas saveKop delKop setKopUtama saveCfg saveNt delNt saveUser resetUsername resetUsernameMassal resetSandiMassal resetSandi delUser importGuru saveTemplate delTemplate saveNilai setSemester saveJenisNilai saveMapel importMapel delMapel jadwalCfgSave jadwalMapelSave importSiswa saveSiswa delSiswa delKelas".split(' ').forEach(x=>{SVW[x]=1;});
+const SVW={};"pidCfgSave ruangUrut ruangSave ruangPinReset ruangDel jadwalRuangSave jadwalRuangDel soalPaketSave soalPaketKelas soalPaketMateri soalPaketDel soalPaketMassal soalUjianBuat soalUjianAtur soalUjianBatas soalFormStatus soalFormNilai saveLaporan kirimUsulan paJenisSave paJenisDel savePA delPA soJenisSave soJenisDel soUSave soUDel soUGabung absMapelSave absEkskulSave absEkskulSaveMaster absEkskulAnggota absEkskulDel tahSave tahMateriSave tahMateriDel izinAjukan izinBatal izinVerif izinSetujui bkSesiSave bkSesiDel bkPerjanjianSave bkPerjanjianDel sarItemSave sarItemDel sarAduan sarAduanBatal sarAduanProses sarAduanSelesai sarPinjam sarPinjamBatal sarPinjamAksi sarPinjamSerah sarPinjamKembali kesJenisSave kesJenisDel kesLanggar kesLanggarBatal kesLanggarProses kesLanggarSelesai kesPrestSave kesPrestDel kesKegSave kesKegDel ubahAkun returnDraft setPeriode addPeriode deletePeriode toggleKunci saveJadwal saveAbsensi saveTugas toggleTugas saveKop delKop setKopUtama saveCfg saveNt delNt saveUser resetUsername resetUsernameMassal resetSandiMassal resetSandi delUser importGuru saveTemplate delTemplate saveNilai setSemester saveJenisNilai saveMapel importMapel delMapel jadwalCfgSave jadwalMapelSave importSiswa saveSiswa delSiswa delKelas".split(' ').forEach(x=>{SVW[x]=1;});
 const SVP={v:0,t:0,n:0,h:0};
 const svLabel=a=>a==='soalUjianBuat'?'Membuat ujian\u2026':a==='soalUjianAtur'?'Menyimpan durasi\u2026':a==='soalUjianBatas'?'Menyimpan pembatasan\u2026':a==='soalFormNilai'?'Menyimpan nilai ke menu Nilai\u2026':a==='soalFormStatus'?'Mengubah status Form\u2026':a==='soalPaketMassal'?'Memproses paket soal\u2026':a==='pindahRole'?'Beralih ke '+(ROLE_L[S.ar]||'role lain')+'\u2026':/^del|Del$|^deletePeriode$/.test(a)?'Menghapus data\u2026':/^import/.test(a)?'Mengimpor data\u2026':'Menyimpan data\u2026';
 function svEl(){
@@ -5573,6 +5575,26 @@ function rrLoad(){
 function rrRefresh(){if(S.tab==='ujian'&&S.ujt==='ruang'&&(!S.up||S.up==='edit'))render(true);}
 function rrReload(){RUL=null;rrRefresh();}
 const rrR=id=>(RUL&&RUL.ruang||[]).find(x=>x.id===id);
+/* Urutan kartu ruang: geser naik/turun di antara ruang dengan status yang sama (aktif / nonaktif); tersimpan di server dan dipakai juga di daftar ruang halaman login */
+function rrGeserBtn(r){
+  const g=(RUL.ruang||[]).filter(x=>x.aktif===r.aktif);
+  if(g.length<2)return'';
+  const i=g.findIndex(x=>x.id===r.id),id=esc(r.id);
+  const b=(t,d,ic,off)=>`<button type="button" class="btn ghost sm ic" title="${t}" aria-label="${t}"${off?' disabled':''} onclick="rrGeser('${id}',${d})">${ico(ic)}</button>`;
+  return b('Naikkan urutan ruang',-1,'up',i<=0)+b('Turunkan urutan ruang',1,'down',i>=g.length-1);
+}
+let RRGB=false;
+function rrGeser(id,d){
+  if(RRGB||!RUL)return;
+  const r=rrR(id);if(!r)return;
+  const g=RUL.ruang.filter(x=>x.aktif===r.aktif),i=g.findIndex(x=>x.id===id),t=g[i+d];
+  if(!t)return;
+  const a=RUL.ruang.indexOf(r),b=RUL.ruang.indexOf(t);
+  RUL.ruang[a]=t;RUL.ruang[b]=r;
+  rrRefresh();
+  RRGB=true;
+  rpc('ruangUrut',{ids:RUL.ruang.map(x=>x.id)}).then(()=>{RRGB=false;}).catch(e=>{RRGB=false;toast(e.message,'er');rrReload();});
+}
 function rrSalin(t,msg){
   (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg,'ok')).catch(()=>toast('Salin manual: '+t,'er'));
 }
@@ -5617,7 +5639,7 @@ function rrCard(r,pk,hari){
   };
   const open=!!RRO[r.id];
   return`<div class="card rr-c${r.aktif?'':' off'}${open?' open':''}">
-<div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><div class="rr-th" role="button" tabindex="0" aria-expanded="${open}" onclick="rrTogR('${id}',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><span class="rr-ch">${ico('chev')}</span><div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(r.nm)}${r.aktif?'':' <span class="badge b-er">NONAKTIF</span>'}${r.pid?' <span class="badge b-ok">PROYEKTOR</span>':''}</h3>${r.tp?`<div style="margin-top:2px;font-size:.78rem;color:var(--pr);overflow-wrap:anywhere">${esc(r.tp)}</div>`:''}</div></div><div class="row" style="gap:6px;flex:none">${b('Ubah ruang',`rrRuangForm('${id}')`,'','edit')}</div></div>
+<div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><div class="rr-th" role="button" tabindex="0" aria-expanded="${open}" onclick="rrTogR('${id}',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><span class="rr-ch">${ico('chev')}</span><div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(r.nm)}${r.aktif?'':' <span class="badge b-er">NONAKTIF</span>'}${r.pid?' <span class="badge b-ok">PROYEKTOR</span>':''}</h3>${r.tp?`<div style="margin-top:2px;font-size:.78rem;color:var(--pr);overflow-wrap:anywhere">${esc(r.tp)}</div>`:''}</div></div><div class="row" style="gap:6px;flex:none">${rrGeserBtn(r)}${b('Ubah ruang',`rrRuangForm('${id}')`,'','edit')}</div></div>
 <div class="rr-body">
 <div class="rr-h row" style="justify-content:space-between;align-items:center"><span>Jadwal ujian</span>${b('Tambah jadwal',`rrJadwalForm('${id}','')`,'pri','plus')}</div>
 ${tg.length?up.map(hr).join('')+ps.map(hr).join(''):'<p class="mu" style="margin:6px 0">Belum ada jadwal.</p>'}
