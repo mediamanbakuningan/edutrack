@@ -227,6 +227,15 @@ ul{margin:4px 0 4px 18px}li{margin:2px 0}
 .rr-g{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));margin-bottom:6px}
 .rr-c{margin:0;min-width:0}.rr-c.off{opacity:.65}
 .btn.ic{padding:7px;display:inline-flex;align-items:center;justify-content:center;line-height:0;min-width:34px;min-height:34px}
+.rr-th{display:flex;gap:8px;align-items:flex-start;flex:1;min-width:0;cursor:pointer;border-radius:8px}
+.rr-th:focus-visible,.rr-dh:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.rr-ch{display:inline-flex;flex:none;margin-top:2px;transition:transform .2s}
+[aria-expanded=true]>.rr-ch,[aria-expanded=true] .rr-ch:first-child{transform:rotate(180deg)}
+.rr-body,.rr-db{display:none}
+.rr-c.open>.rr-body,.rr-d.open>.rr-db{display:block}
+.rr-d{border-top:1px solid var(--bd);margin-top:6px}
+.rr-dh{display:flex;gap:8px;align-items:center;padding:9px 0;cursor:pointer;font-weight:600;font-size:.9rem}
+.rr-d .rr-j{border-top:0;padding-left:26px}
 .rr-pin{font:700 1.1rem ui-monospace,Menlo,monospace;letter-spacing:.18em;border:1px dashed var(--bd);border-radius:8px;padding:4px 10px}
 .rr-h{font-weight:700;font-size:.85rem;margin:14px 0 2px}
 .rr-j{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--bd)}
@@ -1805,6 +1814,8 @@ const ICO={
   ,keg:'<path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/>'
   ,rank:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>'
   ,bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>'
+  ,share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8-4"/>'
+  ,chev:'<path d="M6 9l6 6 6-6"/>'
   ,copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'
   ,ext:'<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/>'
   ,plus:'<path d="M12 5v14M5 12h14"/>'
@@ -5343,20 +5354,32 @@ function rrHTML(){
   return head+(ak.length?'<div class="rr-g">'+ak.map(r=>rrCard(r,pk,hari)).join('')+'</div>':'<p class="mu">Tidak ada ruang aktif.</p>')
     +(off.length?`<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700;padding:6px 0">Ruang nonaktif (${off.length})</summary><div class="rr-g" style="margin-top:8px">${off.map(r=>rrCard(r,pk,hari)).join('')}</div></details>`:'');
 }
+let RRO={},RRD={};
+function rrTogR(id,el){const c=el.closest('.rr-c');if(!c)return;const o=c.classList.toggle('open');RRO[id]=o;el.setAttribute('aria-expanded',o?'true':'false');}
+function rrTogD(key,el){const d=el.closest('.rr-d');if(!d)return;const o=d.classList.toggle('open');RRD[key]=o;el.setAttribute('aria-expanded',o?'true':'false');}
 function rrCard(r,pk,hari){
-  const id=esc(r.id),url=rmUrl(r.kode),ush=rmShort(r.kode);
-  const js=RUL.jadwal.filter(j=>j.r===r.id),nx=js.filter(j=>j.tgl>=hari),ps=js.filter(j=>j.tgl<hari).reverse();
+  const id=esc(r.id);
+  const js=RUL.jadwal.filter(j=>j.r===r.id);
   const it=j=>{
     const x=pk[j.pk],nm=x?(x.mt||x.mp||x.nm):(SPKL===null?'…':'(paket dihapus)');
-    return`<div class="rr-j${j.tgl===hari?' today':''}"><div class="rr-jt"><b>${esc(nm)}</b><span>${x&&x.kl?'Kelas '+esc(x.kl)+' · ':''}${esc(ruTgl(j.tgl))}${j.tgl===hari?'<i class="rr-bd">Hari ini</i>':''}</span><span>PIN soal: <b class="rr-pinj">${esc(j.pn||'-')}</b></span></div><div class="row" style="gap:6px;flex:none"><button type="button" class="btn ghost sm ic" title="Ganti PIN soal" aria-label="Ganti PIN soal" onclick="rrJadwalPin('${esc(j.id)}')">${ico('idreset')}</button><button type="button" class="btn ghost sm ic" title="Ubah jadwal" aria-label="Ubah jadwal" onclick="rrJadwalForm('${id}','${esc(j.id)}')">${ico('edit')}</button><button type="button" class="btn ghost sm ic" title="Hapus jadwal" aria-label="Hapus jadwal" onclick="rrJadwalDel('${esc(j.id)}')">${ico('trash')}</button></div></div>`;
+    return`<div class="rr-j${j.tgl===hari?' today':''}"><div class="rr-jt"><b>${esc(nm)}</b><span>${x&&x.kl?'Kelas '+esc(x.kl)+' · ':''}PIN soal: <b class="rr-pinj">${esc(j.pn||'-')}</b></span></div><div class="row" style="gap:6px;flex:none"><button type="button" class="btn ghost sm ic" title="Bagikan PIN ke pengawas lewat WhatsApp" aria-label="Bagikan PIN ke pengawas lewat WhatsApp" onclick="rrWaJadwal('${id}','${esc(j.id)}')">${ico('share')}</button><button type="button" class="btn ghost sm ic" title="Ganti PIN soal" aria-label="Ganti PIN soal" onclick="rrJadwalPin('${esc(j.id)}')">${ico('idreset')}</button><button type="button" class="btn ghost sm ic" title="Ubah jadwal" aria-label="Ubah jadwal" onclick="rrJadwalForm('${id}','${esc(j.id)}')">${ico('edit')}</button><button type="button" class="btn ghost sm ic" title="Hapus jadwal" aria-label="Hapus jadwal" onclick="rrJadwalDel('${esc(j.id)}')">${ico('trash')}</button></div></div>`;
   };
   const b=(t,f,c,i)=>`<button type="button" class="btn ${c||'ghost'} sm ic" title="${t}" aria-label="${t}" onclick="${f}">${ico(i)}</button>`;
-  return`<div class="card rr-c${r.aktif?'':' off'}">
-<div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(r.nm)}${r.aktif?'':' <span class="badge b-er">NONAKTIF</span>'}</h3>${r.tp?`<div class="mu" style="margin-top:2px;overflow-wrap:anywhere">${esc(r.tp)}</div>`:''}</div><div class="row" style="gap:6px;flex:none">${b('Ubah ruang',`rrRuangForm('${id}')`,'','edit')}${b(r.aktif?'Nonaktifkan':'Aktifkan',`rrAktif('${id}')`,'','power')}${b('Hapus ruang',`rrRuangDel('${id}')`,'','trash')}</div></div>
+  const key=(t)=>esc(r.id+'|'+t);
+  const tg=[...new Set(js.map(j=>j.tgl))];
+  const up=tg.filter(t=>t>=hari).sort(),ps=tg.filter(t=>t<hari).sort().reverse();
+  const hr=t=>{
+    const L=js.filter(j=>j.tgl===t),k=r.id+'|'+t,op=RRD[k]!==undefined?RRD[k]:t===hari;
+    return`<div class="rr-d${op?' open':''}"><div class="rr-dh" role="button" tabindex="0" aria-expanded="${op}" onclick="rrTogD('${key(t)}',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><span class="rr-ch">${ico('chev')}</span><span style="flex:1;min-width:0">${esc(ruTgl(t))}${t===hari?'<i class="rr-bd">Hari ini</i>':''}</span><span class="mu">${L.length} paket</span></div><div class="rr-db">${L.map(it).join('')}</div></div>`;
+  };
+  const open=!!RRO[r.id];
+  return`<div class="card rr-c${r.aktif?'':' off'}${open?' open':''}">
+<div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><div class="rr-th" role="button" tabindex="0" aria-expanded="${open}" onclick="rrTogR('${id}',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><span class="rr-ch">${ico('chev')}</span><div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(r.nm)}${r.aktif?'':' <span class="badge b-er">NONAKTIF</span>'}</h3>${r.tp?`<div class="mu" style="margin-top:2px;overflow-wrap:anywhere">${esc(r.tp)}</div>`:''}</div></div><div class="row" style="gap:6px;flex:none">${b('Ubah ruang',`rrRuangForm('${id}')`,'','edit')}${b(r.aktif?'Nonaktifkan':'Aktifkan',`rrAktif('${id}')`,'','power')}${b('Hapus ruang',`rrRuangDel('${id}')`,'','trash')}</div></div>
+<div class="rr-body">
 <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px"><span style="font-weight:600">PIN pengawas</span><span class="rr-pin">${esc(r.pin)}</span>${b('Ganti PIN',`rrPinReset('${id}')`,'','idreset')}</div>
 <div class="rr-h row" style="justify-content:space-between;align-items:center"><span>Jadwal ujian</span>${b('Tambah jadwal',`rrJadwalForm('${id}','')`,'pri','plus')}</div>
-${nx.length?nx.map(it).join(''):'<p class="mu" style="margin:6px 0">Belum ada jadwal yang akan datang.</p>'}
-${ps.length?`<details style="margin-top:6px"><summary style="cursor:pointer;font-size:.85rem" class="mu">Jadwal lampau (${ps.length})</summary>${ps.map(it).join('')}</details>`:''}
+${tg.length?up.map(hr).join('')+ps.map(hr).join(''):'<p class="mu" style="margin:6px 0">Belum ada jadwal.</p>'}
+</div>
 </div>`;
 }
 function rrKonfirm(judul,pesan,label,fn){modal(judul,`<p class="mu" style="margin-top:0">${pesan}</p>`,[CANCEL,{t:label,c:'pri',f:()=>{closeM();fn();}}]);}
@@ -5386,6 +5409,17 @@ function rrRuangDel(id){
 function rrJadwalDel(jid){
   rrKonfirm('Hapus jadwal','Jadwal ini dihapus dari ruang. Soal dan ujiannya tetap ada.','Hapus',
     ()=>rpc('jadwalRuangDel',{id:jid}).then(()=>{toast('Jadwal dihapus','ok');rrReload();}).catch(e=>toast(e.message,'er')));
+}
+function rrWaJadwal(rid,jid){
+  const r=rrR(rid),j=(RUL.jadwal||[]).find(x=>x.id===jid);if(!r||!j)return;
+  const x=(SPKL||[]).find(k=>k.id===j.pk),pkt=x?(x.mt||x.mp||x.nm)+(x.kl?' · Kelas '+x.kl:''):'-';
+  const nmr=r.nm+(r.tp?' ('+r.tp+')':'');
+  const t='*PENGAWAS '+r.nm.toUpperCase()+'*\n\nAssalamu\'alaikum wr. wb.\nBerikut informasi pengawasan ujian online:\n\n'
+    +'Ruang: '+nmr+'\nTanggal: '+ruTgl(j.tgl)+'\nPaket soal: '+pkt+'\n\n'
+    +'Link: '+rmUrl(r.kode)+'\nPIN pengawas: *'+r.pin+'*\nPIN soal: *'+(j.pn||'-')+'*\n\n'
+    +'Cara masuk:\n- Buka link, pilih *Pengawas*, lalu isi PIN pengawas.\n- PIN soal diberikan kepada siswa saat ujian dimulai (sesuai jam pelajaran). Siswa memilih paket soal lalu memasukkan PIN soal.\n\n'
+    +'Catatan: PIN ini khusus pengawas, mohon tidak dibagikan sebelum ujian dimulai.\n\nJazakumullah khairan.';
+  ruWa(t);
 }
 function rrWa(id,j){
   const r=rrR(id);if(!r)return;
