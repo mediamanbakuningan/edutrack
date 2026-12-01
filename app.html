@@ -611,6 +611,7 @@ html{scroll-behavior:smooth}
 .ru-list{display:grid;gap:10px;margin-top:14px}
 .ru-box{margin-top:14px;padding:16px;border:1px solid var(--bd);border-radius:12px;text-align:center;color:var(--mu);font-size:.9rem;position:relative}
 .ru-room{position:relative;width:100%;padding:14px 16px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font:inherit;font-weight:600;font-size:.95rem;cursor:pointer;text-align:center}
+.ru-room small{display:block;font-weight:400;font-size:.8rem;color:var(--mu);margin-top:2px}
 .ru-room:hover:not(:disabled){border-color:var(--pr);color:var(--pr)}
 .ru-room:disabled:not(.ru-load){opacity:.5;cursor:default}
 .ru-load::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:2.5px;pointer-events:none;
@@ -1468,7 +1469,7 @@ function rmGate(msg){
       '<label class="ujl" for="rm-pin">PIN pengawas</label><input id="rm-pin" class="ujin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" onkeydown="if(event.key===\'Enter\')rmPin()">'+
       '<div id="uj-e" class="uje">'+ujEsc(msg||'')+'</div><button id="rm-pgo" class="ujgo" type="button" onclick="rmPin()">Masuk sebagai Pengawas</button>';
   }
-  ujShow('<div class="ujw"><div class="ujc"><div class="ujjud a">'+ujEsc(d.nm)+'</div><div class="ujmeta"><span>'+ujEsc(rmTgl(d.tgl))+'</span></div>'+roles+body+'</div></div>');
+  ujShow('<div class="ujw"><div class="ujc"><div class="ujjud a">'+ujEsc(d.nm)+(d.tp?' · '+ujEsc(d.tp):'')+'</div><div class="ujmeta"><span>'+ujEsc(rmTgl(d.tgl))+'</span></div>'+roles+body+'</div></div>');
   var f=ujEl(s?'rm-n':'rm-pin');if(f)setTimeout(function(){f.focus();},50);
 }
 /* ----- Siswa ----- */
@@ -2467,7 +2468,7 @@ function ruLoginHTML(){
   if(RLG===null){ruLoad();return'<div class="ru-box ru-load" role="status" aria-live="polite">Memuat ruang ujian…</div>';}
   if(RLE)return'<div class="ru-box">Daftar ruang gagal dimuat.<button type="button" class="btn ghost w" style="margin-top:10px" onclick="RLG=null;render()">Coba lagi</button></div>';
   if(!RLG.length)return'<div class="ru-box">Belum ada ruang ujian yang aktif.</div>';
-  return'<div class="ru-list">'+RLG.map(r=>`<button type="button" class="ru-room" onclick="ruPilih('${esc(r.kode)}',this)">${esc(r.nm)}</button>`).join('')+'</div>';
+  return'<div class="ru-list">'+RLG.map(r=>`<button type="button" class="ru-room" onclick="ruPilih('${esc(r.kode)}',this)">${esc(r.nm)}${r.tp?`<small>${esc(r.tp)}</small>`:''}</button>`).join('')+'</div>';
 }
 function ruPilih(k,el){
   document.querySelectorAll('.ru-room').forEach(b=>{b.disabled=true;});
@@ -5351,25 +5352,23 @@ function rrCard(r,pk,hari){
   };
   const b=(t,f,c,i)=>`<button type="button" class="btn ${c||'ghost'} sm ic" title="${t}" aria-label="${t}" onclick="${f}">${ico(i)}</button>`;
   return`<div class="card rr-c${r.aktif?'':' off'}">
-<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0;overflow-wrap:anywhere">${esc(r.nm)}</h3><span class="badge ${r.aktif?'b-ok':'b-er'}">${r.aktif?'AKTIF':'NONAKTIF'}</span></div>
-<div class="mu" style="margin-top:6px">Kode ruang: <b>${esc(r.kode)}</b></div>
+<div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(r.nm)}${r.aktif?'':' <span class="badge b-er">NONAKTIF</span>'}</h3>${r.tp?`<div class="mu" style="margin-top:2px;overflow-wrap:anywhere">${esc(r.tp)}</div>`:''}</div><div class="row" style="gap:6px;flex:none">${b('Ubah ruang',`rrRuangForm('${id}')`,'','edit')}${b(r.aktif?'Nonaktifkan':'Aktifkan',`rrAktif('${id}')`,'','power')}${b('Hapus ruang',`rrRuangDel('${id}')`,'','trash')}</div></div>
 <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px"><span style="font-weight:600">PIN pengawas</span><span class="rr-pin">${esc(r.pin)}</span>${b('Ganti PIN',`rrPinReset('${id}')`,'','idreset')}</div>
-<div class="rr-h">Jadwal ujian</div>
+<div class="rr-h row" style="justify-content:space-between;align-items:center"><span>Jadwal ujian</span>${b('Tambah jadwal',`rrJadwalForm('${id}','')`,'pri','plus')}</div>
 ${nx.length?nx.map(it).join(''):'<p class="mu" style="margin:6px 0">Belum ada jadwal yang akan datang.</p>'}
 ${ps.length?`<details style="margin-top:6px"><summary style="cursor:pointer;font-size:.85rem" class="mu">Jadwal lampau (${ps.length})</summary>${ps.map(it).join('')}</details>`:''}
-<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px;border-top:1px solid var(--bd);padding-top:12px">${b('Tambah jadwal',`rrJadwalForm('${id}','')`,'pri','izin')}${b('Ubah ruang',`rrRuangForm('${id}')`,'','edit')}${b(r.aktif?'Nonaktifkan':'Aktifkan',`rrAktif('${id}')`,'','power')}${b('Hapus ruang',`rrRuangDel('${id}')`,'','trash')}</div>
 </div>`;
 }
 function rrKonfirm(judul,pesan,label,fn){modal(judul,`<p class="mu" style="margin-top:0">${pesan}</p>`,[CANCEL,{t:label,c:'pri',f:()=>{closeM();fn();}}]);}
 function rrRuangForm(id){
   const r=id?rrR(id):null;
-  modal(r?'Ubah ruang':'Tambah ruang ujian',`<label for="rr-nm" style="font-weight:600">Nama ruang</label><input id="rr-nm" class="in" style="width:100%;margin-top:4px" maxlength="60" placeholder="mis. Ruang 1 atau Lab Komputer" value="${esc(r?r.nm:'')}" onkeydown="if(event.key==='Enter')rrRuangSimpan('${esc(id)}')">${r?`<label for="rr-kd" style="font-weight:600;display:block;margin-top:12px">Kode ruang</label><input id="rr-kd" class="in" style="width:100%;margin-top:4px" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" value="${esc(r.kode)}"><p class="mu" style="margin-bottom:0">3-20 huruf kecil/angka tanpa spasi. Mengubah kode membuat link lama tidak berlaku.</p>`:'<p class="mu" style="margin-bottom:0">Kode ruang dan PIN pengawas dibuat otomatis.</p>'}`,
+  modal(r?'Ubah ruang':'Tambah ruang ujian',`<label for="rr-nm" style="font-weight:600">Nama ruang</label><input id="rr-nm" class="in" style="width:100%;margin-top:4px" maxlength="60" placeholder="mis. Ruang 1" value="${esc(r?r.nm:'')}" onkeydown="if(event.key==='Enter')rrRuangSimpan('${esc(id)}')"><label for="rr-tp" style="font-weight:600;display:block;margin-top:12px">Nama tempat ujian</label><input id="rr-tp" class="in" style="width:100%;margin-top:4px" maxlength="60" placeholder="mis. Lab Komputer" value="${esc(r?r.tp:'')}" onkeydown="if(event.key==='Enter')rrRuangSimpan('${esc(id)}')">${r?'':'<p class="mu" style="margin-bottom:0">PIN pengawas dibuat otomatis.</p>'}`,
     [CANCEL,{t:'Simpan',c:'pri',f:()=>rrRuangSimpan(id)}]);
 }
 function rrRuangSimpan(id){
   const nama=($('rr-nm')||{}).value||'';
   if(!nama.trim())return toast('Isi nama ruang','er');
-  rpc('ruangSave',{id:id||'',nama:nama,kode:(($('rr-kd')||{}).value||'').trim().toLowerCase()}).then(()=>{closeM();toast('Ruang disimpan','ok');rrReload();}).catch(e=>toast(e.message,'er'));
+  rpc('ruangSave',{id:id||'',nama:nama,tempat:(($('rr-tp')||{}).value||'').trim()}).then(()=>{closeM();toast('Ruang disimpan','ok');rrReload();}).catch(e=>toast(e.message,'er'));
 }
 function rrAktif(id){
   const r=rrR(id);if(!r)return;
