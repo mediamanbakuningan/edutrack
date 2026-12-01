@@ -1472,22 +1472,46 @@ function rmGate(msg){
   var f=ujEl(s?'rm-n':'rm-pin');if(f)setTimeout(function(){f.focus();},50);
 }
 /* ----- Siswa ----- */
-function rmMulai(jid){
+function rmMulai(){
   var el=ujEl('rm-n'),b=ujEl('rm-go');
   if(el){var n=(el.value||'').replace(/\s+/g,'');if(!n){ujErr('Isi NISN terlebih dahulu');return;}RM.nisn=n;}
   if(b){if(b.disabled)return;b.disabled=true;b.textContent='Memverifikasi…';}
   ujErr('');
-  ujApi('ruangMasuk',{kode:RM.kode,nisn:RM.nisn,jid:jid||''}).then(function(d){
-    if(d.pilih){rmPilih(d);return;}
-    clearInterval(RM.t);
-    UJ={kode:d.kode,info:d.info,tk:d.tk,soal:d.soal||[],jw:{},kl:0,aktif:true,done:false,sending:false,timeUp:false,lastLeave:0,dlg:false,p0:performance.now(),dur:d.dur||0,nama:d.nm,kelas:d.kl,tmr:0};
-    ujRender();ujAktif();
+  ujApi('ruangMasuk',{kode:RM.kode,nisn:RM.nisn,jid:''}).then(function(d){
+    if(d.pilih){RM.pil=d;rmPilih(d);return;}
+    rmEnter(d);
   }).catch(function(e){if(b){b.disabled=false;b.textContent='Masuk Ujian';}ujErr(e.message);});
 }
+function rmEnter(d){
+  clearInterval(RM.t);
+  UJ={kode:d.kode,info:d.info,tk:d.tk,soal:d.soal||[],jw:{},kl:0,aktif:true,done:false,sending:false,timeUp:false,lastLeave:0,dlg:false,p0:performance.now(),dur:d.dur||0,nama:d.nm,kelas:d.kl,tmr:0};
+  ujRender();ujAktif();
+}
 function rmPilih(d){
-  ujShow('<div class="ujw"><div class="ujc"><div class="ujjud a">'+ujEsc(RM.info.nm)+'</div><p class="ujm" style="margin:10px 0 4px">Halo, <b>'+ujEsc(d.nm)+'</b>. Ada lebih dari satu ujian yang sedang berlangsung. Pilih yang akan dikerjakan:</p>'+
-    d.pilih.map(function(x){return '<button type="button" class="ujgo" onclick="rmMulai(\''+ujEsc(x.jid)+'\')">'+ujEsc(x.mt||x.mp)+'</button>';}).join('')+
+  ujShow('<div class="ujw"><div class="ujc"><div class="ujjud a">'+ujEsc(RM.info.nm)+'</div><p class="ujm" style="margin:10px 0 4px">Halo, <b>'+ujEsc(d.nm)+'</b>. Pilih paket soal yang akan dikerjakan, lalu masukkan PIN soal dari pengawas.</p>'+
+    d.pilih.map(function(x){return '<button type="button" class="ujgo" onclick="rmPaket(\''+ujEsc(x.jid)+'\')">'+ujEsc(x.mt||x.mp)+'</button>';}).join('')+
     '<div id="uj-e" class="uje"></div></div></div>');
+}
+function rmPaket(jid){
+  var d=RM.pil,x=d&&d.pilih.filter(function(i){return i.jid===jid;})[0];if(!x)return;
+  RM.pj=jid;
+  if(!x.pn){rmMasukPin(true);return;}
+  ujShow('<div class="ujw"><div class="ujc"><div class="ujjud a">'+ujEsc(x.mt||x.mp)+'</div><p class="ujm" style="margin:10px 0 4px">Masukkan PIN soal yang diberikan pengawas.</p>'+
+    '<label class="ujl" for="rm-ps">PIN soal</label><input id="rm-ps" class="ujin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN soal" onkeydown="if(event.key===\'Enter\')rmMasukPin()">'+
+    '<div id="uj-e" class="uje"></div><button id="rm-psg" class="ujgo" type="button" onclick="rmMasukPin()">Mulai Ujian</button>'+
+    '<button type="button" class="ujgo" style="background:transparent;color:inherit;border:1px solid currentColor;margin-top:8px" onclick="rmPilih(RM.pil)">Kembali</button></div></div>');
+  setTimeout(function(){var f=ujEl('rm-ps');if(f)f.focus();},50);
+}
+function rmMasukPin(tanpa){
+  var el=ujEl('rm-ps'),b=ujEl('rm-psg'),v=el?(el.value||'').replace(/\s+/g,''):'';
+  if(!tanpa&&!v){ujErr('Isi PIN soal');return;}
+  if(b){if(b.disabled)return;b.disabled=true;b.textContent='Memverifikasi…';}
+  ujErr('');
+  ujApi('ruangMasuk',{kode:RM.kode,nisn:RM.nisn,jid:RM.pj,pinsoal:v}).then(rmEnter).catch(function(e){
+    if(b){b.disabled=false;b.textContent='Mulai Ujian';}
+    if(tanpa){rmPilih(RM.pil);}
+    ujErr(e.message);
+  });
 }
 /* ----- Pengawas ----- */
 function rmPin(){
@@ -1524,7 +1548,7 @@ function rmBar(){
   var e=ujEl('rm-bar'),d=RM.d;if(!e||!d)return;
   var sc=e.querySelector('.rm-chips'),x=sc?sc.scrollLeft:0;
   e.innerHTML='<div class="rm-cap">'+ujEsc(d.nm)+' · '+ujEsc(rmTgl(d.tgl))+(RM.manual?'':' · mengikuti jadwal')+'</div><div class="rm-chips">'+(d.sesi||[]).map(function(s){
-    return '<button type="button" class="rm-chip'+(s.jid===RM.jid?' on':'')+'" onclick="rmPilihSesi(\''+ujEsc(s.jid)+'\')"><b>'+ujEsc(s.mt||s.mp)+' · '+ujEsc(s.kl)+'</b><span class="rm-bd '+s.st+'">'+RM_ST[s.st]+'</span></button>';
+    return '<button type="button" class="rm-chip'+(s.jid===RM.jid?' on':'')+'" onclick="rmPilihSesi(\''+ujEsc(s.jid)+'\')"><b>'+ujEsc(s.mt||s.mp)+' · '+ujEsc(s.kl)+'</b>'+(s.pn?'<span>PIN soal: <b>'+ujEsc(s.pn)+'</b></span>':'')+'<span class="rm-bd '+s.st+'">'+RM_ST[s.st]+'</span></button>';
   }).join('')+'</div>';
   var sc2=e.querySelector('.rm-chips');if(sc2)sc2.scrollLeft=x;
 }
@@ -5323,7 +5347,7 @@ function rrCard(r,pk,hari){
   const js=RUL.jadwal.filter(j=>j.r===r.id),nx=js.filter(j=>j.tgl>=hari),ps=js.filter(j=>j.tgl<hari).reverse();
   const it=j=>{
     const x=pk[j.pk],nm=x?(x.mt||x.mp||x.nm):(SPKL===null?'…':'(paket dihapus)');
-    return`<div class="rr-j${j.tgl===hari?' today':''}"><div class="rr-jt"><b>${esc(nm)}</b><span>${x&&x.kl?'Kelas '+esc(x.kl)+' · ':''}${esc(ruTgl(j.tgl))}${j.tgl===hari?'<i class="rr-bd">Hari ini</i>':''}</span></div><div class="row" style="gap:6px;flex:none"><button type="button" class="btn ghost sm ic" title="Ubah jadwal" aria-label="Ubah jadwal" onclick="rrJadwalForm('${id}','${esc(j.id)}')">${ico('edit')}</button><button type="button" class="btn ghost sm ic" title="Hapus jadwal" aria-label="Hapus jadwal" onclick="rrJadwalDel('${esc(j.id)}')">${ico('trash')}</button></div></div>`;
+    return`<div class="rr-j${j.tgl===hari?' today':''}"><div class="rr-jt"><b>${esc(nm)}</b><span>${x&&x.kl?'Kelas '+esc(x.kl)+' · ':''}${esc(ruTgl(j.tgl))}${j.tgl===hari?'<i class="rr-bd">Hari ini</i>':''}</span><span>PIN soal: <b class="rr-pinj">${esc(j.pn||'-')}</b></span></div><div class="row" style="gap:6px;flex:none"><button type="button" class="btn ghost sm ic" title="Ganti PIN soal" aria-label="Ganti PIN soal" onclick="rrJadwalPin('${esc(j.id)}')">${ico('idreset')}</button><button type="button" class="btn ghost sm ic" title="Ubah jadwal" aria-label="Ubah jadwal" onclick="rrJadwalForm('${id}','${esc(j.id)}')">${ico('edit')}</button><button type="button" class="btn ghost sm ic" title="Hapus jadwal" aria-label="Hapus jadwal" onclick="rrJadwalDel('${esc(j.id)}')">${ico('trash')}</button></div></div>`;
   };
   const b=(t,f,c,i)=>`<button type="button" class="btn ${c||'ghost'} sm ic" title="${t}" aria-label="${t}" onclick="${f}">${ico(i)}</button>`;
   return`<div class="card rr-c${r.aktif?'':' off'}">
@@ -5339,7 +5363,7 @@ ${ps.length?`<details style="margin-top:6px"><summary style="cursor:pointer;font
 function rrKonfirm(judul,pesan,label,fn){modal(judul,`<p class="mu" style="margin-top:0">${pesan}</p>`,[CANCEL,{t:label,c:'pri',f:()=>{closeM();fn();}}]);}
 function rrRuangForm(id){
   const r=id?rrR(id):null;
-  modal(r?'Ubah ruang':'Tambah ruang ujian',`<label for="rr-nm" style="font-weight:600">Nama ruang</label><input id="rr-nm" class="in" style="width:100%;margin-top:4px" maxlength="60" placeholder="mis. Ruang 1 atau Lab Komputer" value="${esc(r?r.nm:'')}" onkeydown="if(event.key==='Enter')rrRuangSimpan('${esc(id)}')"><label for="rr-kd" style="font-weight:600;display:block;margin-top:12px">Kode ruang (untuk link)</label><input id="rr-kd" class="in" style="width:100%;margin-top:4px" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="${r?'':'Kosongkan agar dibuat otomatis, mis. ruang1'}" value="${esc(r?r.kode:'')}"><p class="mu" style="margin-bottom:0">3-20 huruf kecil/angka tanpa spasi. ${r?'Mengubah kode membuat link lama tidak berlaku.':'PIN pengawas dibuat otomatis.'}</p>`,
+  modal(r?'Ubah ruang':'Tambah ruang ujian',`<label for="rr-nm" style="font-weight:600">Nama ruang</label><input id="rr-nm" class="in" style="width:100%;margin-top:4px" maxlength="60" placeholder="mis. Ruang 1 atau Lab Komputer" value="${esc(r?r.nm:'')}" onkeydown="if(event.key==='Enter')rrRuangSimpan('${esc(id)}')">${r?`<label for="rr-kd" style="font-weight:600;display:block;margin-top:12px">Kode ruang</label><input id="rr-kd" class="in" style="width:100%;margin-top:4px" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" value="${esc(r.kode)}"><p class="mu" style="margin-bottom:0">3-20 huruf kecil/angka tanpa spasi. Mengubah kode membuat link lama tidak berlaku.</p>`:'<p class="mu" style="margin-bottom:0">Kode ruang dan PIN pengawas dibuat otomatis.</p>'}`,
     [CANCEL,{t:'Simpan',c:'pri',f:()=>rrRuangSimpan(id)}]);
 }
 function rrRuangSimpan(id){
@@ -5391,6 +5415,11 @@ function rrJadwalForm(rid,jid){
 function rrCari(q){
   q=String(q||'').toLowerCase().trim();
   document.querySelectorAll('.rr-pk').forEach(e=>{e.style.display=!q||e.dataset.t.indexOf(q)>=0?'':'none';});
+}
+function rrJadwalPin(id){
+  rrKonfirm('Ganti PIN soal','PIN soal yang lama tidak berlaku lagi. Siswa yang belum masuk harus memakai PIN baru.','Ganti PIN',()=>{
+    rpc('jadwalRuangPinReset',{id:id}).then(()=>{toast('PIN soal diganti','ok');rrReload();}).catch(e=>toast(e.message,'er'));
+  });
 }
 function rrJadwalSimpan(rid,jid){
   const p={ruangId:rid,tanggal:($('rr-tg')||{}).value||''};
