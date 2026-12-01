@@ -1145,7 +1145,7 @@ function installApp(){
 <div id="modal" class="ov"><div class="mc"><div class="bt"><h3 id="m-title"></h3><button class="btn ghost sm" onclick="closeM()" aria-label="Tutup">✕</button></div><div id="m-body"></div><div id="m-foot" class="row"></div></div></div>
 <div id="toasts" role="status" aria-live="polite"></div>
 <style id="uj-css">
-body.uj-mode>*:not(#uj){display:none!important}
+body.uj-mode>*:not(#uj):not(#pd){display:none!important}
 #uj{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#f1f5f9;color:#0f172a;z-index:99999;font-size:15px;line-height:1.55}
 #uj *{box-sizing:border-box}
 .ujw{max-width:780px;margin:0 auto;padding:16px 14px 90px}
@@ -1735,6 +1735,7 @@ function pdSiap(d){
       '<button type="button" onclick="pdFull()" aria-label="Layar penuh" title="Layar penuh (F)">'+PD_IC.full+'</button>'+
       '<button type="button" onclick="pdKeluar()" aria-label="Keluar" title="Keluar">'+PD_IC.out+'</button>'+
     '</div>';
+  var gt=ujEl('uj');if(gt)gt.style.display='none';/* sembunyikan gerbang PIN agar tidak menutupi layar proyektor */
   document.body.appendChild(o);
   document.addEventListener('keydown',pdKey);
   document.addEventListener('mousemove',pdShowCtl);
@@ -1861,6 +1862,7 @@ function pdKeluar(langsung){
   try{if(PD.wl)PD.wl.release();}catch(e){}
   try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
   var o=ujEl('pd');if(o)o.remove();
+  var gt=ujEl('uj');if(gt)gt.style.display='';
   PD.run=0;
   ujApi('ruangInfo',{kode:RM.kode}).then(function(x){RM.info=x;pdGate('');}).catch(function(){pdGate('');});
 }
@@ -5753,7 +5755,7 @@ function rrRuangForm(id){
 function rrRuangExtra(r){
   const id=esc(r.id),bt=(i,t,f)=>`<button type="button" class="btn ghost sm" onclick="${f}">${ico(i)} ${t}</button>`;
   return`<div class="rf-h">Pengaturan ruang</div><div class="rf-box">`+
-    `<div class="rf-r"><div class="rf-rt"><b>PIN pengawas</b><span>Dipakai pengawas untuk masuk ke ruang ini</span></div><span class="rr-pin">${esc(r.pin)}</span>${bt('idreset','Ganti PIN',`closeM();rrPinReset('${id}')`)}</div>`+
+    (r.pid?'':`<div class="rf-r"><div class="rf-rt"><b>PIN pengawas</b><span>Dipakai pengawas untuk masuk ke ruang ini</span></div><span class="rr-pin">${esc(r.pin)}</span>${bt('idreset','Ganti PIN',`closeM();rrPinReset('${id}')`)}</div>`)+
     `<div class="rf-r"><div class="rf-rt"><b>Status ruang</b><span>${r.aktif?'Ruang dapat dipakai untuk ujian':'Ruang tidak dapat dipakai sampai diaktifkan'}</span></div><span class="rf-st${r.aktif?'':' off'}">${r.aktif?'Aktif':'Nonaktif'}</span>${bt('power',r.aktif?'Nonaktifkan':'Aktifkan',`closeM();rrAktif('${id}')`)}</div>`+
     `</div><div class="rf-box rf-dz"><div class="rf-r"><div class="rf-rt"><b>Hapus ruang</b><span>Beserta seluruh jadwalnya. Tidak dapat dibatalkan.</span></div>${bt('trash','Hapus ruang',`closeM();rrRuangDel('${id}')`)}</div></div>`;
 }
@@ -5779,9 +5781,19 @@ function rrJadwalDel(jid){
   rrKonfirm('Hapus jadwal','Jadwal ini dihapus dari ruang. Soal dan ujiannya tetap ada.','Hapus',
     ()=>rpc('jadwalRuangDel',{id:jid}).then(()=>{toast('Jadwal dihapus','ok');rrReload();}).catch(e=>toast(e.message,'er')));
 }
+function rrWaPid(r,j,pkt){
+  const nmr=r.nm+(r.tp?' ('+r.tp+')':'');
+  return "*"+r.nm.toUpperCase()+" (LAYAR PROYEKTOR)*\n\nAssalamu'alaikum wr. wb.\nJadwal ujian online di ruang berproyektor:\n\n"
+    +"Ruang: "+nmr+(j?"\nTanggal: "+ruTgl(j.tgl)+"\nPaket soal: "+pkt:"")+"\n\n"
+    +"Link: "+rmDomain()+"\n"+(j?"PIN soal: *"+(j.pn||'-')+"*\n\n":"\n")
+    +"Cara masuk: buka link → tab *Ruang Ujian* → pilih *"+r.nm+"* → pilih mata pelajaran → isi *PIN soal* → *Tampilkan Soal* → *Mulai Ujian*.\n"
+    +"Soal tampil di layar dan berganti otomatis. Jangan tutup atau refresh halaman selama ujian.\n\n"
+    +RU_INSTALL+"PIN soal jangan dibagikan sebelum ujian dimulai.\n\nJazakumullah khairan.";
+}
 function rrWaJadwal(rid,jid){
   const r=rrR(rid),j=(RUL.jadwal||[]).find(x=>x.id===jid);if(!r||!j)return;
   const x=(SPKL||[]).find(k=>k.id===j.pk),pkt=x?(x.mt||x.mp||x.nm)+(x.kl?' · Kelas '+rrJKl(j,x).join(', '):''):'-';
+  if(r.pid)return ruWa(rrWaPid(r,j,pkt));
   const nmr=r.nm+(r.tp?' ('+r.tp+')':'');
   const t="*PENGAWAS "+r.nm.toUpperCase()+"*\n\nAssalamu'alaikum wr. wb.\nJadwal pengawasan ujian online:\n\n"
     +"Ruang: "+nmr+"\nTanggal: "+ruTgl(j.tgl)+"\nPaket soal: "+pkt+"\n\n"
@@ -5794,6 +5806,7 @@ function rrWaJadwal(rid,jid){
 }
 function rrWa(id,j){
   const r=rrR(id);if(!r)return;
+  if(r.pid)return ruWa(rrWaPid(r,null,''));
   const url=rmDomain();
   const t=j==='s'
     ?"*"+r.nm.toUpperCase()+"*\n\nAssalamu'alaikum wr. wb.\nLink ujian online: "+url+"\n\nCara masuk: buka link → tab *Ruang Ujian* → pilih *"+r.nm+"* → *Siswa* → isi NISN.\nSoal tampil sesuai jadwal kelas. Jangan tutup atau refresh halaman saat ujian.\n\n"+RU_INSTALL+"Jazakumullah khairan."
