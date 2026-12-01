@@ -194,13 +194,9 @@ ul{margin:4px 0 4px 18px}li{margin:2px 0}
 }
 }
 
-.hs-sw{display:flex;align-items:center;gap:12px;margin:8px 0 10px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;cursor:pointer;position:relative}
-.hs-sw input{position:absolute;opacity:0;width:1px;height:1px}
-.hs-sw-t{flex:none;position:relative;width:44px;height:26px;border-radius:26px;background:#cbd5e1;transition:background .2s}
-.hs-sw-t::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
-.hs-sw input:checked+.hs-sw-t{background:var(--pr,#1e56e0)}
-.hs-sw input:checked+.hs-sw-t::after{transform:translateX(18px)}
-.hs-sw input:focus-visible+.hs-sw-t{outline:2px solid var(--pr,#1e56e0);outline-offset:2px}
+.hs-sw{display:flex;align-items:flex-start;gap:12px;margin:8px 0 10px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;cursor:pointer}
+.hs-sw input{flex:none;width:20px;height:20px;margin:2px 0 0;cursor:pointer;accent-color:var(--pr,#1e56e0)}
+.hs-sw:has(input:checked){border-color:var(--pr,#1e56e0)}
 .hs-sw-l{min-width:0}.hs-sw-l b{display:block;font-size:.92rem}.hs-sw-l small{display:block;margin-top:2px;font-size:.78rem}
 .hsg{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .hsc{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);min-width:0}
@@ -250,6 +246,19 @@ ul{margin:4px 0 4px 18px}li{margin:2px 0}
 .rr-jt{min-width:0}.rr-jt b{display:block;overflow-wrap:anywhere}.rr-jt span{display:block;font-size:.8rem;color:var(--mu)}
 .rr-j.today .rr-jt b{color:var(--pr)}
 .rr-bd{font-style:normal;font-size:.66rem;font-weight:700;background:var(--pr);color:#fff;border-radius:99px;padding:1px 7px;margin-left:4px}
+.rf-f label{margin:0 0 6px}.rf-f+.rf-f{margin-top:14px}
+.rf-f small{display:block;margin-top:4px;font-size:.76rem;color:var(--mu)}
+.rf-h{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);margin:20px 0 8px}
+.rf-box{border:1px solid var(--bd);border-radius:12px;background:var(--bg);overflow:hidden}
+.rf-r{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px}
+.rf-r+.rf-r{border-top:1px solid var(--bd)}
+.rf-rt{min-width:0;flex:1 1 150px}.rf-rt b{display:block;font-size:.88rem}.rf-rt span{display:block;font-size:.76rem;color:var(--mu);margin-top:1px}
+.rf-st{display:inline-block;font-size:.72rem;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--okb);color:var(--ok)}
+.rf-st.off{background:var(--bd);color:var(--mu)}
+.rf-dz{margin-top:12px;border:1px solid #fca5a5;background:var(--erb)}
+.rf-dz .rf-rt b{color:var(--er)}
+.rf-dz .btn{color:var(--er);border-color:#fca5a5}
+@media(max-width:480px){.rf-r .btn{width:100%;justify-content:center}.rf-r .rr-pin{align-self:flex-start}}
 .rr-pk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--bd);cursor:pointer}
 .ru-c>summary::after{content:"";flex:none;width:8px;height:8px;margin:-3px 3px 0 2px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg);transition:transform .18s}
 .ru-c[open]>summary::after{transform:rotate(-135deg);margin-top:3px}
@@ -5376,16 +5385,20 @@ ${tg.length?up.map(hr).join('')+ps.map(hr).join(''):'<p class="mu" style="margin
 }
 function rrKonfirm(judul,pesan,label,fn){modal(judul,`<p class="mu" style="margin-top:0">${pesan}</p>`,[CANCEL,{t:label,c:'pri',f:()=>{closeM();fn();}}]);}
 function rrRuangForm(id){
-  const r=id?rrR(id):null;
-  modal(r?'Ubah ruang':'Tambah ruang ujian',`<label for="rr-nm" style="font-weight:600">Nama ruang</label><input id="rr-nm" class="in" style="width:100%;margin-top:4px" maxlength="60" placeholder="mis. Ruang 1" value="${esc(r?r.nm:'')}" onkeydown="if(event.key==='Enter')rrRuangSimpan('${esc(id)}')"><label for="rr-tp" style="font-weight:600;display:block;margin-top:12px">Nama tempat ujian</label><input id="rr-tp" class="in" style="width:100%;margin-top:4px" maxlength="60" placeholder="mis. Lab Komputer" value="${esc(r?r.tp:'')}" onkeydown="if(event.key==='Enter')rrRuangSimpan('${esc(id)}')">${r?rrRuangExtra(r):'<p class="mu" style="margin-bottom:0">PIN pengawas dibuat otomatis.</p>'}`,
+  const r=id?rrR(id):null,k=esc(id);
+  const ent=`onkeydown="if(event.key==='Enter')rrRuangSimpan('${k}')"`;
+  modal(r?'Ubah ruang':'Tambah ruang ujian',
+    `<div class="rf-f"><label for="rr-nm">Nama ruang</label><input id="rr-nm" class="in" maxlength="60" placeholder="mis. Ruang 1" value="${esc(r?r.nm:'')}" ${ent}></div>`+
+    `<div class="rf-f"><label for="rr-tp">Nama tempat ujian</label><input id="rr-tp" class="in" maxlength="60" placeholder="mis. Lab Komputer" value="${esc(r?r.tp:'')}" ${ent}><small>Opsional. Tampil di samping nama ruang.</small></div>`+
+    (r?rrRuangExtra(r):'<p class="mu" style="margin:14px 0 0">PIN pengawas dibuat otomatis setelah ruang disimpan.</p>'),
     [CANCEL,{t:'Simpan',c:'pri',f:()=>rrRuangSimpan(id)}]);
 }
 function rrRuangExtra(r){
-  const id=esc(r.id),bt=(i,t,f,c)=>`<button type="button" class="btn ${c||'ghost'} sm"${c?' style="color:var(--er)"':''} onclick="${f}">${ico(i)} ${t}</button>`;
-  return`<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--bd)">`+
-    `<div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><span style="font-weight:600">PIN pengawas</span><span class="rr-pin">${esc(r.pin)}</span>${bt('idreset','Ganti PIN',`closeM();rrPinReset('${id}')`)}</div>`+
-    `<div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px"><span style="font-weight:600">Status ruang</span><span class="mu">${r.aktif?'Aktif':'Nonaktif'}</span>${bt('power',r.aktif?'Nonaktifkan':'Aktifkan',`closeM();rrAktif('${id}')`)}</div>`+
-    `<div style="margin-top:12px">${bt('trash','Hapus ruang',`closeM();rrRuangDel('${id}')`,'ghost dg')}</div></div>`;
+  const id=esc(r.id),bt=(i,t,f)=>`<button type="button" class="btn ghost sm" onclick="${f}">${ico(i)} ${t}</button>`;
+  return`<div class="rf-h">Pengaturan ruang</div><div class="rf-box">`+
+    `<div class="rf-r"><div class="rf-rt"><b>PIN pengawas</b><span>Dipakai pengawas untuk masuk ke ruang ini</span></div><span class="rr-pin">${esc(r.pin)}</span>${bt('idreset','Ganti PIN',`closeM();rrPinReset('${id}')`)}</div>`+
+    `<div class="rf-r"><div class="rf-rt"><b>Status ruang</b><span>${r.aktif?'Ruang dapat dipakai untuk ujian':'Ruang tidak dapat dipakai sampai diaktifkan'}</span></div><span class="rf-st${r.aktif?'':' off'}">${r.aktif?'Aktif':'Nonaktif'}</span>${bt('power',r.aktif?'Nonaktifkan':'Aktifkan',`closeM();rrAktif('${id}')`)}</div>`+
+    `</div><div class="rf-box rf-dz"><div class="rf-r"><div class="rf-rt"><b>Hapus ruang</b><span>Beserta seluruh jadwalnya. Tidak dapat dibatalkan.</span></div>${bt('trash','Hapus ruang',`closeM();rrRuangDel('${id}')`)}</div></div>`;
 }
 function rrRuangSimpan(id){
   const nama=($('rr-nm')||{}).value||'';
@@ -5581,7 +5594,7 @@ function spkCard(x,hs){
   const bt=(t,f,i,c)=>`<button type="button" class="btn ${c||'ghost'} sm ic" title="${t}" aria-label="${t}" onclick="${f}">${ico(i)}</button>`;
   let acts='';
   if(can){
-    if(hs)acts=bt('Buka Hasil & Nilai',`spkHasil('${id}')`,'chk','pri');
+    if(hs)acts=`<button type="button" class="btn pri sm" title="Buka Hasil & Nilai" aria-label="Buka Hasil & Nilai" onclick="spkHasil('${id}')">Buka</button>`;
     else{
       if(!x.fu)acts+=bt('Buat Ujian',`spkUjian('${id}')`,'plus','pri');
       acts+=bt('Edit ujian',`spkOpen('${id}')`,'edit');
@@ -5854,7 +5867,6 @@ function hsPageHTML(){
     return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Memuat hasil ujian…</h2></div><div class="row"><button type="button" class="btn ghost ib" onclick="spkHasilTutup()" title="Kembali" aria-label="Kembali">${ico('back')}</button></div></div><div class="card" role="status" aria-label="Memuat"><div class="hsg">${sk}</div></div>`;
   }
   const H=HSL.h,gur=S.user.r==='GURU';
-  const mps=MP.filter(m=>!gur||mpMine(m,S.user.id));
   const kodes=hsKodeList();
   const info=`<span class="mu">${(H.baris||[]).length} siswa terbaca · ${H.belum} siswa belum mengirim · skor maksimum ${Math.round(((H.maxAuto||0)+(H.maxUr||0))*100)/100}${H.ur.length?' (termasuk '+H.ur.length+' uraian yang dinilai guru)':''}</span>`;
   const tak=(H.tak||[]).length?`<p class="mu" style="color:var(--er)">${H.tak.length} jawaban dengan NISN yang tidak dikenali tidak ikut dihitung: ${esc(H.tak.map(t=>t.nisn||'(kosong)').join(', '))}.</p>`:'';
@@ -5862,9 +5874,8 @@ function hsPageHTML(){
   const sel=(id,lab,opts,fn)=>`<select id="${id}" class="in" style="width:auto" aria-label="${lab}" onchange="${fn}"><option value="">${lab}</option>${opts}</select>`;
   return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Hasil Ujian: ${esc(H.nm)}</h2></div><div class="row"><button type="button" class="btn ghost ib" onclick="spkHasilTutup()" title="Kembali" aria-label="Kembali">${ico('back')}</button><button type="button" class="btn ghost" onclick="spkHasilMuat()">Muat ulang jawaban</button><button type="button" class="btn pri" onclick="spkHasilSimpan()">Simpan ke Nilai</button></div></div>`+
     `<div class="card"><div style="margin-bottom:8px">${info}</div>${tak}${tn}`+
-    (H.ur.length?`<label class="hs-sw"><input type="checkbox" role="switch" ${HSL.isi?'checked':''} onchange="hsIsi(this.checked)"><span class="hs-sw-t" aria-hidden="true"></span><span class="hs-sw-l"><b>Isi skor kosong dengan skor maksimal</b><small class="mu">Semua uraian yang skornya masih kosong diisi skor maksimal. Skor yang sudah Anda isi tidak diubah.</small></span></label>`:'')+
+    (H.ur.length?`<label class="hs-sw"><input type="checkbox" ${HSL.isi?'checked':''} onchange="hsIsi(this.checked)"><span class="hs-sw-l"><b>Isi skor kosong dengan skor maksimal</b><small class="mu">Semua uraian yang skornya masih kosong diisi skor maksimal. Skor yang sudah Anda isi tidak diubah.</small></span></label>`:'')+
     `<div class="row" style="margin:8px 0;flex-wrap:wrap">`+
-      sel('hs-m','Mapel tujuan',mps.map(m=>`<option value="${esc(m.id)}" ${m.id===HSL.mp?'selected':''}>${esc(m.n)}</option>`).join(''),"hsSet('mp',this.value)")+
       sel('hs-k','Kelas',HSL.kls.map(k=>`<option value="${esc(k)}" ${k===HSL.kl?'selected':''}>${esc(k)}</option>`).join(''),"hsSet('kl',this.value)")+
       sel('hs-j','Simpan sebagai penilaian',kodes.map(k=>`<option value="${esc(k.k)}" ${k.k===HSL.kode?'selected':''}>${esc(k.l)} (skala ${k.sc.lab})</option>`).join(''),"hsSet('kode',this.value)")+
     `</div><div id="hs-t">${hsTblHTML()}</div>`+
@@ -5872,7 +5883,7 @@ function hsPageHTML(){
 }
 function spkHasilSimpan(){
   if(!HSL)return;
-  if(!HSL.mp)return toast('Pilih mapel tujuan','er');
+  if(!HSL.mp)return toast('Mapel paket soal ini tidak ditemukan di data mapel Anda. Periksa nama mapel pada paket soal.','er');
   if(!HSL.kl)return toast('Pilih kelas','er');
   if(!HSL.kode)return toast('Pilih penilaian tujuan','er');
   const rows=hsRows();
