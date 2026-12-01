@@ -1017,6 +1017,10 @@ html.pwa-can .pwa-btn{display:inline-flex}
 .spk-c.st-buka,.mcard.st-ok,.ru-c.st-buka{border-left:7px solid var(--ok)}
 .spk-c.st-tutup,.ru-c.st-tutup{border-left:9px solid #dc2626;box-shadow:inset 0 0 0 1px #fca5a5}
 .spk-c.st-belum,.mcard.st-no{border-left:7px solid var(--wa)}
+.rr-c.st-buka{border-left:7px solid var(--ok)}
+.rr-c.st-tutup{border-left:9px solid #dc2626;box-shadow:inset 0 0 0 1px #fca5a5}
+.rr-c.st-belum{border-left:7px solid var(--wa)}
+.rr-c.sel{border-color:var(--pri,#2563eb);box-shadow:0 0 0 1px var(--pri,#2563eb) inset}
 .mcard.tap.st-ok:hover{border-color:var(--bd) var(--bd) var(--bd) var(--ok)}.mcard.tap.st-no:hover{border-color:var(--bd) var(--bd) var(--bd) var(--wa)}
 .spk-c.sel{border-color:var(--pri,#2563eb)}
 /* ===== Dropdown (accordion) pengaturan ===== */
@@ -5355,7 +5359,17 @@ function rrHTML(){
     +(off.length?`<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700;padding:6px 0">Ruang nonaktif (${off.length})</summary><div class="rr-g" style="margin-top:8px">${off.map(r=>rrCard(r,pk,hari)).join('')}</div></details>`:'');
 }
 let RRO={},RRD={};
-function rrTogR(id,el){const c=el.closest('.rr-c');if(!c)return;const o=c.classList.toggle('open');RRO[id]=o;el.setAttribute('aria-expanded',o?'true':'false');}
+function rrTogR(id,el){
+  const c=el.closest('.rr-c');if(!c)return;
+  const o=c.classList.toggle('open');
+  if(o)document.querySelectorAll('.rr-c.open').forEach(x=>{
+    if(x===c)return;
+    x.classList.remove('open');
+    const h=x.querySelector('.rr-th');if(h)h.setAttribute('aria-expanded','false');
+  });
+  RRO={};if(o)RRO[id]=true;
+  el.setAttribute('aria-expanded',o?'true':'false');
+}
 function rrTogD(key,el){const d=el.closest('.rr-d');if(!d)return;const o=d.classList.toggle('open');RRD[key]=o;el.setAttribute('aria-expanded',o?'true':'false');}
 function rrCard(r,pk,hari){
   const id=esc(r.id);
@@ -5374,9 +5388,8 @@ function rrCard(r,pk,hari){
   };
   const open=!!RRO[r.id];
   return`<div class="card rr-c${r.aktif?'':' off'}${open?' open':''}">
-<div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><div class="rr-th" role="button" tabindex="0" aria-expanded="${open}" onclick="rrTogR('${id}',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><span class="rr-ch">${ico('chev')}</span><div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(r.nm)}${r.aktif?'':' <span class="badge b-er">NONAKTIF</span>'}</h3>${r.tp?`<div class="mu" style="margin-top:2px;overflow-wrap:anywhere">${esc(r.tp)}</div>`:''}</div></div><div class="row" style="gap:6px;flex:none">${b('Ubah ruang',`rrRuangForm('${id}')`,'','edit')}${b(r.aktif?'Nonaktifkan':'Aktifkan',`rrAktif('${id}')`,'','power')}${b('Hapus ruang',`rrRuangDel('${id}')`,'','trash')}</div></div>
+<div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><div class="rr-th" role="button" tabindex="0" aria-expanded="${open}" onclick="rrTogR('${id}',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><span class="rr-ch">${ico('chev')}</span><div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(r.nm)}${r.aktif?'':' <span class="badge b-er">NONAKTIF</span>'}</h3>${r.tp?`<div style="margin-top:2px;font-size:.78rem;color:var(--pr);overflow-wrap:anywhere">${esc(r.tp)}</div>`:''}</div></div><div class="row" style="gap:6px;flex:none">${b('Ubah ruang',`rrRuangForm('${id}')`,'','edit')}</div></div>
 <div class="rr-body">
-<div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px"><span style="font-weight:600">PIN pengawas</span><span class="rr-pin">${esc(r.pin)}</span>${b('Ganti PIN',`rrPinReset('${id}')`,'','idreset')}</div>
 <div class="rr-h row" style="justify-content:space-between;align-items:center"><span>Jadwal ujian</span>${b('Tambah jadwal',`rrJadwalForm('${id}','')`,'pri','plus')}</div>
 ${tg.length?up.map(hr).join('')+ps.map(hr).join(''):'<p class="mu" style="margin:6px 0">Belum ada jadwal.</p>'}
 </div>
@@ -5385,8 +5398,15 @@ ${tg.length?up.map(hr).join('')+ps.map(hr).join(''):'<p class="mu" style="margin
 function rrKonfirm(judul,pesan,label,fn){modal(judul,`<p class="mu" style="margin-top:0">${pesan}</p>`,[CANCEL,{t:label,c:'pri',f:()=>{closeM();fn();}}]);}
 function rrRuangForm(id){
   const r=id?rrR(id):null;
-  modal(r?'Ubah ruang':'Tambah ruang ujian',`<label for="rr-nm" style="font-weight:600">Nama ruang</label><input id="rr-nm" class="in" style="width:100%;margin-top:4px" maxlength="60" placeholder="mis. Ruang 1" value="${esc(r?r.nm:'')}" onkeydown="if(event.key==='Enter')rrRuangSimpan('${esc(id)}')"><label for="rr-tp" style="font-weight:600;display:block;margin-top:12px">Nama tempat ujian</label><input id="rr-tp" class="in" style="width:100%;margin-top:4px" maxlength="60" placeholder="mis. Lab Komputer" value="${esc(r?r.tp:'')}" onkeydown="if(event.key==='Enter')rrRuangSimpan('${esc(id)}')">${r?'':'<p class="mu" style="margin-bottom:0">PIN pengawas dibuat otomatis.</p>'}`,
+  modal(r?'Ubah ruang':'Tambah ruang ujian',`<label for="rr-nm" style="font-weight:600">Nama ruang</label><input id="rr-nm" class="in" style="width:100%;margin-top:4px" maxlength="60" placeholder="mis. Ruang 1" value="${esc(r?r.nm:'')}" onkeydown="if(event.key==='Enter')rrRuangSimpan('${esc(id)}')"><label for="rr-tp" style="font-weight:600;display:block;margin-top:12px">Nama tempat ujian</label><input id="rr-tp" class="in" style="width:100%;margin-top:4px" maxlength="60" placeholder="mis. Lab Komputer" value="${esc(r?r.tp:'')}" onkeydown="if(event.key==='Enter')rrRuangSimpan('${esc(id)}')">${r?rrRuangExtra(r):'<p class="mu" style="margin-bottom:0">PIN pengawas dibuat otomatis.</p>'}`,
     [CANCEL,{t:'Simpan',c:'pri',f:()=>rrRuangSimpan(id)}]);
+}
+function rrRuangExtra(r){
+  const id=esc(r.id),bt=(i,t,f,c)=>`<button type="button" class="btn ${c||'ghost'} sm"${c?' style="color:var(--er)"':''} onclick="${f}">${ico(i)} ${t}</button>`;
+  return`<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--bd)">`+
+    `<div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><span style="font-weight:600">PIN pengawas</span><span class="rr-pin">${esc(r.pin)}</span>${bt('idreset','Ganti PIN',`closeM();rrPinReset('${id}')`)}</div>`+
+    `<div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px"><span style="font-weight:600">Status ruang</span><span class="mu">${r.aktif?'Aktif':'Nonaktif'}</span>${bt('power',r.aktif?'Nonaktifkan':'Aktifkan',`closeM();rrAktif('${id}')`)}</div>`+
+    `<div style="margin-top:12px">${bt('trash','Hapus ruang',`closeM();rrRuangDel('${id}')`,'ghost dg')}</div></div>`;
 }
 function rrRuangSimpan(id){
   const nama=($('rr-nm')||{}).value||'';
@@ -5432,9 +5452,13 @@ function rrWa(id,j){
 function rrPaketOpsi(){return(SPKL||[]).filter(x=>x.fu&&x.fm==='IN').sort((a,b)=>String(a.mt||a.mp||a.nm).localeCompare(String(b.mt||b.mp||b.nm),'id')||String(a.kl).localeCompare(String(b.kl),'id',{numeric:true}));}
 function rrJadwalForm(rid,jid){
   const r=rrR(rid);if(!r)return;
-  const ops=rrPaketOpsi();
-  if(!ops.length)return toast('Belum ada ujian yang dibuat. Buat dulu di tab Ujian Online.','er');
+  const all=rrPaketOpsi();
+  if(!all.length)return toast('Belum ada ujian yang dibuat. Buat dulu di tab Ujian Online.','er');
   const j=jid?(RUL.jadwal||[]).find(x=>x.id===jid):null;
+  /* Paket yang sudah dijadwalkan (di ruang mana pun) tidak ditawarkan lagi; saat ubah jadwal, paket milik jadwal itu tetap ada */
+  const dipakai={};(RUL.jadwal||[]).forEach(x=>{if(!j||x.id!==j.id)dipakai[x.pk]=1;});
+  const ops=all.filter(x=>!dipakai[x.id]);
+  if(!ops.length)return toast('Semua paket soal sudah dijadwalkan.','er');
   const lbl=x=>`<b>${esc(x.mt||x.mp||x.nm)}</b><span class="mu" style="display:block;font-size:.8rem">${x.kl?'Kelas '+esc(x.kl)+' · ':''}${esc(x.nm)}</span>`;
   const waktu=`<div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px"><div style="flex:1;min-width:150px"><label for="rr-tg" style="font-weight:600">Tanggal</label><input id="rr-tg" type="date" class="in" style="width:100%;margin-top:4px" value="${esc(j?j.tgl:ruHariIni())}"></div></div><p class="mu" style="margin:6px 0 0;font-size:.82rem">Jadwal per hari. Siswa bisa masuk sepanjang hari itu selama ujian dibuka oleh guru. Lama mengerjakan mengikuti durasi ujian.</p>`;
   let body;
@@ -5487,7 +5511,7 @@ function ujHasilListHTML(){
   if(!all.length)return'<p class="mu">Belum ada ujian yang dibuat. Buat ujian di tab Ujian Online, lalu hasilnya muncul di sini.</p>';
   const L=spkVisible().filter(x=>x.fu);
   if(!L.length)return'<p class="mu">Tidak ada ujian yang cocok dengan filter.</p>';
-  return'<div class="spk">'+L.map(x=>spkCard(x,true)).join('')+'</div>';
+  return'<div class="rr-g">'+L.map(x=>spkCard(x,true)).join('')+'</div>';
 }
 /* ===== Tab Pengaturan Ujian: judul, waktu pengisian, maks. keluar (berlaku keseluruhan) ===== */
 const ujSetKey=()=>'er-ujset-'+((S.user&&S.user.id)||'');
@@ -5557,14 +5581,23 @@ function spkLoad(){
 function spkDraw(){const e=$('spk-l');if(e)e.innerHTML=spkListHTML();}
 const SPK_JN=[['PG','PG'],['PGK','PG Kompleks'],['BS','Benar/Salah'],['URAIAN','Uraian']];
 function spkCard(x,hs){
-  const can=S.user.r==='GURU'||isPAAdm(),own=S.user.r==='GURU'&&x.g===S.user.id,del=isPAAdm()||own,jn=x.jn||{},id=esc(x.id);
-  const chips=SPK_JN.filter(j=>jn[j[0]]).map(j=>`<span class="spk-ch">${j[1]} <b>${jn[j[0]]}</b></span>`).join('')+(x.gb?`<span class="spk-ch g">Bergambar <b>${x.gb}</b></span>`:'');
-  const btn=(t,f,c,w)=>`<button type="button" class="btn ${c||'ghost'} sm${w?' w':''}" onclick="${f}">${t}</button>`;
+  const can=S.user.r==='GURU'||isPAAdm(),own=S.user.r==='GURU'&&x.g===S.user.id,del=isPAAdm()||own,id=esc(x.id);
+  const bt=(t,f,i,c)=>`<button type="button" class="btn ${c||'ghost'} sm ic" title="${t}" aria-label="${t}" onclick="${f}">${ico(i)}</button>`;
   let acts='';
-  if(can)acts=hs?btn('Buka Hasil &amp; Nilai',`spkHasil('${id}')`,'pri'):(x.fu?ib('',`spkOpen('${id}')`,'edit','Edit ujian')+(del?ib('del',`spkDel('${id}')`,'trash','Hapus paket soal'):''):btn('Buat Ujian',`spkUjian('${id}')`,'pri')+ib('',`spkOpen('${id}')`,'edit','Edit ujian')+(del?ib('del',`spkDel('${id}')`,'trash','Hapus paket soal'):''));
-  const meta=`${x.mp?`<span>${esc(x.mp)}</span>`:''}${x.mt?`<span>Materi: ${esc(x.mt)}</span>`:''}${x.kl?`<span>Kelas ${esc(x.kl)}</span>`:''}<span>${x.n} soal</span><span>Skor ${x.sk!=null?x.sk:'-'}</span>${x.fu?`<span>${x.fd?x.fd+' menit':'Tanpa batas waktu'}</span><span>${x.fb?'Maks. keluar '+x.fb+'×':'Tanpa batas keluar'}</span>`:''}${S.user.r!=='GURU'?`<span>${esc(x.gn)}</span>`:''}<span>${timeShow(x.u)}</span>`;
-  const ck=can&&SPKM&&!hs?`<input type="checkbox" aria-label="Pilih paket ${esc(x.nm)}" ${SPKS[x.id]?'checked':''} onchange="spkPick('${id}',this.checked,this)">`:'';
-  return`<div class="spk-c st-${spkSt(x).toLowerCase()}${SPKS[x.id]?' sel':''}" title="${spkSt(x)==='BUKA'?'Ujian dibuka':spkSt(x)==='TUTUP'?'Ujian ditutup':'Ujian belum dibuat'}"><div class="spk-i"><div class="spk-h"><div class="spk-k">${ck}<div class="spk-t" title="${esc(x.nm)}">${esc(x.nm)}</div></div></div>${spkBadge(x,hs)}</div>${acts?`<div class="spk-a">${acts}</div>`:''}</div>`;
+  if(can){
+    if(hs)acts=bt('Buka Hasil & Nilai',`spkHasil('${id}')`,'chk','pri');
+    else{
+      if(!x.fu)acts+=bt('Buat Ujian',`spkUjian('${id}')`,'plus','pri');
+      acts+=bt('Edit ujian',`spkOpen('${id}')`,'edit');
+      if(del)acts+=bt('Hapus paket soal',`spkDel('${id}')`,'trash');
+    }
+  }
+  const sub=[x.mt||x.mp,x.kl?'Kelas '+x.kl:'',x.n+' soal',x.fu&&x.fd?x.fd+' menit':'',S.user.r!=='GURU'?x.gn:''].filter(Boolean).map(esc).join(' · ');
+  const ck=can&&SPKM&&!hs?`<input type="checkbox" aria-label="Pilih paket ${esc(x.nm)}" ${SPKS[x.id]?'checked':''} onchange="spkPick('${id}',this.checked,this)" style="margin-top:4px;flex:none">`:'';
+  return`<div class="card rr-c st-${spkSt(x).toLowerCase()}${SPKS[x.id]?' sel':''}" title="${spkSt(x)==='BUKA'?'Ujian dibuka':spkSt(x)==='TUTUP'?'Ujian ditutup':'Ujian belum dibuat'}">
+<div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><div class="row" style="gap:8px;align-items:flex-start;flex:1;min-width:0">${ck}<div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(x.nm)}</h3><div class="mu" style="margin-top:2px;font-size:.78rem;overflow-wrap:anywhere">${sub}</div></div></div>${acts?`<div class="row" style="gap:6px;flex:none">${acts}</div>`:''}</div>
+<div style="margin-top:8px">${spkBadge(x,hs)}</div>
+</div>`;
 }
 function spkBadge(x,hs){
   if(!x.fu&&!hs)return'<div class="spk-chs"><span class="spk-ch">Belum dilaksanakan</span></div>';
@@ -5584,7 +5617,7 @@ function spkListHTML(){
   if(!SPKL.length)return'<p class="mu">Belum ada paket soal. Buka tab Bank soal, lalu klik "Impor ke ujian" pada berkas Word.</p>';
   const L=spkVisible();
   if(!L.length)return'<p class="mu">Tidak ada paket soal yang cocok dengan filter.</p>';
-  return'<div id="spk-bar">'+spkBarHTML()+'</div><div class="spk">'+L.map(x=>spkCard(x,false)).join('')+'</div>';
+  return'<div id="spk-bar">'+spkBarHTML()+'</div><div class="rr-g">'+L.map(x=>spkCard(x,false)).join('')+'</div>';
 }
 /* ===== Pilih paket & aksi massal (buka / tutup / hapus) ===== */
 let SPKS={},SPKM=false;
@@ -5646,7 +5679,7 @@ function spkBarHTML(){
 function spkBarDraw(){const e=$('spk-bar');if(e)e.innerHTML=spkBarHTML();}
 function spkPick(id,on,el){
   if(on)SPKS[id]=1;else delete SPKS[id];
-  const c=el&&el.closest?el.closest('.spk-c'):null;if(c)c.classList.toggle('sel',!!on);
+  const c=el&&el.closest?el.closest('.rr-c'):null;if(c)c.classList.toggle('sel',!!on);
   spkBarDraw();
 }
 function spkPickAll(on){
