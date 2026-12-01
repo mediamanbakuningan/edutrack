@@ -2562,7 +2562,7 @@ function gsCall(action,token,p){
   return fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:action,token:token||null,p:p||{}})})
     .then(res=>{if(!res.ok)throw new Error('Koneksi gagal ('+res.status+')');lpBump(70);return res.json();}).then(d=>{lpBump(90);return d;});
 }
-const SVW={};"pidCfgSave ruangUrut ruangSave ruangPinReset ruangDel jadwalRuangSave jadwalRuangDel soalPaketSave soalPaketKelas soalPaketMateri soalPaketDel soalPaketMassal soalUjianBuat soalUjianAtur soalUjianBatas soalFormStatus soalFormNilai saveLaporan kirimUsulan paJenisSave paJenisDel savePA delPA soJenisSave soJenisDel soUSave soUDel soUGabung absMapelSave absEkskulSave absEkskulSaveMaster absEkskulAnggota absEkskulDel tahSave tahMateriSave tahMateriDel izinAjukan izinBatal izinVerif izinSetujui bkSesiSave bkSesiDel bkPerjanjianSave bkPerjanjianDel sarItemSave sarItemDel sarAduan sarAduanBatal sarAduanProses sarAduanSelesai sarPinjam sarPinjamBatal sarPinjamAksi sarPinjamSerah sarPinjamKembali kesJenisSave kesJenisDel kesLanggar kesLanggarBatal kesLanggarProses kesLanggarSelesai kesPrestSave kesPrestDel kesKegSave kesKegDel ubahAkun returnDraft setPeriode addPeriode deletePeriode toggleKunci saveJadwal saveAbsensi saveTugas toggleTugas saveKop delKop setKopUtama saveCfg saveNt delNt saveUser resetUsername resetUsernameMassal resetSandiMassal resetSandi delUser importGuru saveTemplate delTemplate saveNilai setSemester saveJenisNilai saveMapel importMapel delMapel jadwalCfgSave jadwalMapelSave importSiswa saveSiswa delSiswa delKelas".split(' ').forEach(x=>{SVW[x]=1;});
+const SVW={};"pidCfgSave ruangUrut ruangSave ruangPinReset ruangDel jadwalRuangSave jadwalRuangDel soalPaketSave soalPaketProyektor soalPaketKelas soalPaketMateri soalPaketDel soalPaketMassal soalUjianBuat soalUjianAtur soalUjianBatas soalFormStatus soalFormNilai saveLaporan kirimUsulan paJenisSave paJenisDel savePA delPA soJenisSave soJenisDel soUSave soUDel soUGabung absMapelSave absEkskulSave absEkskulSaveMaster absEkskulAnggota absEkskulDel tahSave tahMateriSave tahMateriDel izinAjukan izinBatal izinVerif izinSetujui bkSesiSave bkSesiDel bkPerjanjianSave bkPerjanjianDel sarItemSave sarItemDel sarAduan sarAduanBatal sarAduanProses sarAduanSelesai sarPinjam sarPinjamBatal sarPinjamAksi sarPinjamSerah sarPinjamKembali kesJenisSave kesJenisDel kesLanggar kesLanggarBatal kesLanggarProses kesLanggarSelesai kesPrestSave kesPrestDel kesKegSave kesKegDel ubahAkun returnDraft setPeriode addPeriode deletePeriode toggleKunci saveJadwal saveAbsensi saveTugas toggleTugas saveKop delKop setKopUtama saveCfg saveNt delNt saveUser resetUsername resetUsernameMassal resetSandiMassal resetSandi delUser importGuru saveTemplate delTemplate saveNilai setSemester saveJenisNilai saveMapel importMapel delMapel jadwalCfgSave jadwalMapelSave importSiswa saveSiswa delSiswa delKelas".split(' ').forEach(x=>{SVW[x]=1;});
 const SVP={v:0,t:0,n:0,h:0};
 const svLabel=a=>a==='soalUjianBuat'?'Membuat ujian\u2026':a==='soalUjianAtur'?'Menyimpan durasi\u2026':a==='soalUjianBatas'?'Menyimpan pembatasan\u2026':a==='soalFormNilai'?'Menyimpan nilai ke menu Nilai\u2026':a==='soalFormStatus'?'Mengubah status Form\u2026':a==='soalPaketMassal'?'Memproses paket soal\u2026':a==='pindahRole'?'Beralih ke '+(ROLE_L[S.ar]||'role lain')+'\u2026':/^del|Del$|^deletePeriode$/.test(a)?'Menghapus data\u2026':/^import/.test(a)?'Mengimpor data\u2026':'Menyimpan data\u2026';
 function svEl(){
@@ -3651,8 +3651,8 @@ function suListHTML(){
 const suRefreshList=()=>{const e=$('su-list');if(e)e.innerHTML=suListHTML();};
 function suCard(x){
   const own=S.user.r==='GURU'&&x.g===S.user.id,kur=S.user.r==='KURIKULUM',del=isPAAdm()||own;
-  const files=(x.f||[]).map(f=>`<div class="att-i">${ico('clip')}<span class="att-n" title="${esc(f.n)}">${esc(f.n)}</span><span class="mu nw">${fmtSize(f.s)}</span><button type="button" class="btn ghost sm" onclick="suDl('${esc(x.id)}','${esc(f.id)}')">Unduh</button>${(own||isPAAdm())&&/\.docx$/i.test(f.n||'')?(suImported(x.id)?'':`<button type="button" class="btn ghost sm" onclick="suImp('${esc(x.id)}','${esc(f.id)}')">Impor ke ujian</button>`):''}</div>`).join('');
-  const impd=suImported(x.id),canImp=(own||isPAAdm())&&(x.f||[]).some(f=>/\.docx$/i.test(f.n||''));
+  const files=(x.f||[]).map(f=>`<div class="att-i">${ico('clip')}<span class="att-n" title="${esc(f.n)}">${esc(f.n)}</span><span class="mu nw">${fmtSize(f.s)}</span><button type="button" class="btn ghost sm" onclick="suDl('${esc(x.id)}','${esc(f.id)}')">Unduh</button>${(own||isPAAdm())&&/\.(docx|pdf)$/i.test(f.n||'')?(suImported(x.id)?'':`<button type="button" class="btn ghost sm" onclick="suImp('${esc(x.id)}','${esc(f.id)}')">Impor ke ujian</button>`):''}</div>`).join('');
+  const impd=suImported(x.id),canImp=(own||isPAAdm())&&(x.f||[]).some(f=>/\.(docx|pdf)$/i.test(f.n||''));
   const scls=impd?' st-ok':canImp?' st-no':'',stt=impd?'Sudah diimpor ke Ujian Online':canImp?'Belum diimpor ke Ujian Online':'';
   return`<div class="mcard${scls}"${stt?` title="${stt}"`:''}><div class="mc-h"><div><b>${esc(x.t)}</b>${x.jn?` <span class="badge b-ok">${esc(x.jn)}</span>`:''}${x.k?`<div class="mc-sub">${esc(x.k)}</div>`:''}<div class="mc-sub">${S.user.r!=='GURU'?'Pembuat: '+esc(screator(x.g))+' · ':''}${esc(x.mp||S.sm)} · Kelas ${esc(x.kl||S.sk)}</div></div></div>`+
     `<div style="margin-top:8px">${files||'<p class="mu">Tidak ada berkas.</p>'}</div>`+
@@ -5118,6 +5118,9 @@ function sqParseXml(docXml,numXml,DP,hdr){
     });
   }
   walk(body);
+  return sqBuild(blocks,hdr);
+}
+function sqBuild(blocks,hdr){
   /* ---- susun jadi soal ---- */
   const HEAD=/^(soal\s+)?(pilihan\s*ganda(\s*kom\w*)?|benar\s*[-\u2013\u2014\/]?\s*salah|uraian(\s+singkat)?|essay|esai)\b/i;
   const jenisOf=h=>/kom/i.test(h)?'PGK':/pilihan/i.test(h)?'PG':/benar|salah/i.test(h)?'BS':'URAIAN';
@@ -5176,15 +5179,16 @@ function sqParseXml(docXml,numXml,DP,hdr){
       }
       if(!cur){res.petunjuk[sec]=((res.petunjuk[sec]||'')+' '+tt).trim();return;}
       if(cur.opsi.length&&isOpt){if(b.row&&cur.warn.indexOf('Ada baris tabel yang tidak dikenali (opsi mungkin tergabung)')<0)cur.warn.push('Ada baris tabel yang tidak dikenali (opsi mungkin tergabung)');const o=cur.opsi[cur.opsi.length-1];o.t=(o.t+' '+tt).trim();if(b.img){o.img=true;o.ids=(o.ids||[]).concat(b.ids||[]);}}
-      else{cur.teks=(cur.teks+'\n'+tt).trim();if(b.img){cur.img=true;cur.ids=(cur.ids||[]).concat(b.ids||[]);}}
+      else{cur.teks=(cur.teks+(b.soft?' ':'\n')+tt).trim();if(b.img){cur.img=true;cur.ids=(cur.ids||[]).concat(b.ids||[]);}}
       return;
     }
     /* ---- bagian kunci jawaban ---- */
     if(!ksec)return;
     const K=KEYS[ksec]||(KEYS[ksec]={});
     if(ksec==='PG'){
-      const tk=tt.split('\t');
-      for(let i=0;i<tk.length-1;i++)if(/^\d+$/.test(tk[i])&&/^[A-E]$/i.test(tk[i+1])){K[+tk[i]]=tk[i+1].toUpperCase();}
+      const tk=tt.split('\t');let hit=0;
+      for(let i=0;i<tk.length-1;i++)if(/^\d+$/.test(tk[i])&&/^[A-E]$/i.test(tk[i+1])){K[+tk[i]]=tk[i+1].toUpperCase();hit++;}
+      if(!hit){const re=/(\d+)\s*[.):\-]?\s*([A-Ea-e])(?![A-Za-z])/g;let mm;while((mm=re.exec(tt)))K[+mm[1]]=mm[2].toUpperCase();}
       return;
     }
     const m=tt.match(/^(\d+)\s*(?:\.(?!\d)|\))\s*(.*)$/s);
@@ -5322,6 +5326,69 @@ async function soalParseDocx(buf){
   }catch(e){res.soal.forEach(q=>{q.gq=[];q.opsi.forEach(o=>{o.g=null;});});}
   return res;
 }
+
+/* ===== Pembaca soal PDF (berisi teks) → blok baris yang sama dengan hasil baca Word ===== */
+async function soalParsePdf(buf){
+  await loadPdfJs();
+  const pdf=await window.pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise,pages=[];
+  let chars=0;
+  for(let n=1;n<=pdf.numPages;n++){
+    const tc=await(await pdf.getPage(n)).getTextContent();
+    const its=tc.items.filter(i=>typeof i.str==='string'&&i.str.trim()!=='').map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width||0,h:Math.max(Math.abs(i.height||0),Math.abs(i.transform[3]||0),6)}));
+    its.forEach(i=>{chars+=i.s.trim().length;});
+    its.sort((a,b)=>(b.y-a.y)||(a.x-b.x));
+    const rows=[];
+    its.forEach(i=>{
+      const r=rows.find(r=>Math.abs(r.y-i.y)<=Math.max(2,i.h*0.45));
+      if(r)r.it.push(i);else rows.push({y:i.y,it:[i]});
+    });
+    rows.sort((a,b)=>b.y-a.y);
+    pages.push(rows.map(r=>{
+      r.it.sort((a,b)=>a.x-b.x);
+      let t='',end=null;
+      r.it.forEach(i=>{
+        if(end!==null){
+          const gap=i.x-end;
+          if(gap>i.h*1.5)t+='\t';
+          else if(gap>i.h*0.15&&!/\s$/.test(t)&&!/^\s/.test(i.s))t+=' ';
+        }
+        t+=i.s;end=i.x+i.w;
+      });
+      return t.replace(/[ \t]+$/,'').replace(/^[ \t]+/,'');
+    }).filter(Boolean));
+  }
+  if(chars<30)throw new Error('PDF ini tidak berisi teks (kemungkinan hasil pindai/foto). Gunakan berkas Word (.docx) atau PDF hasil ekspor dari Word.');
+  /* buang header/footer yang berulang di halaman 2 dst. dan nomor halaman */
+  const key=t=>t.replace(/\d+/g,'#').trim(),cnt={};
+  pages.forEach(L=>{L.slice(0,2).concat(L.slice(-2)).forEach(t=>{const k=key(t);cnt[k]=(cnt[k]||0)+1;});});
+  const lim=Math.max(2,Math.ceil(pages.length*0.6));
+  const lines=[];
+  pages.forEach((L,pi)=>{
+    L.forEach((t,li)=>{
+      const edge=li<2||li>=L.length-2;
+      if(edge&&(/^(halaman|page|hal\.?)\s*\d+(\s*(dari|of|\/)\s*\d+)?$/i.test(t)||/^[-\u2013\u2014]?\s*\d{1,3}\s*[-\u2013\u2014]?$/.test(t)))return;
+      if(edge&&pi>0&&pages.length>1&&cnt[key(t)]>=lim)return;
+      lines.push(t);
+    });
+  });
+  const blocks=[];let inKey=false;
+  const push=t=>blocks.push({t:t,img:false,ids:[],nf:null,soft:true});
+  lines.forEach(t=>{
+    if(/^kunci\s+jawaban/i.test(t))inKey=true;
+    if(inKey){push(t);return;}
+    /* opsi sebaris: "A. 5    B. 6    C. 7" → satu opsi per baris */
+    let parts=[t];
+    if(/^[A-Ea-e]\s*[.)]\s/.test(t)){const p=t.split(/\t(?=[A-Ea-e]\s*[.)]\s)/);if(p.length>1)parts=p;}
+    parts.forEach(x=>{
+      x=x.replace(/\t+/g,' ').replace(/^(\d{1,3})\)\s+/,'$1. ');
+      if(x.trim())push(x);
+    });
+  });
+  const res=sqBuild(blocks,[]);
+  res.kopGbr=null;res.kopImg=false;
+  res.soal.forEach(q=>{q.gq=[];q.opsi.forEach(o=>{o.g=null;});});
+  return res;
+}
 /* ===== Impor soal Word → pratinjau & koreksi ===== */
 let SIM=null;
 const SIM_SKOR={PG:2,PGK:4,BS:2,URAIAN:4};
@@ -5348,17 +5415,19 @@ function simNorm(q){
 function suImp(pid,fid){
   if(suImported(pid))return toast('Soal ini sudah diimpor ke ujian. Buka tab Ujian Online. Hapus paket soalnya dulu bila ingin mengimpor ulang.','er');
   if(typeof JSZip==='undefined')return toast('Pustaka ZIP belum termuat. Periksa koneksi internet lalu muat ulang halaman.','er');
-  toast('Membaca berkas Word…');
+  toast('Membaca berkas…');
   rpc('soUGet',{id:pid,fileId:fid}).then(r=>{
     const i=r.info||{};
-    if(!/\.docx$/i.test(i.n||''))throw new Error('Impor hanya untuk berkas Word (.docx)');
-    return b64Blob(i.d,i.t).arrayBuffer().then(soalParseDocx).then(res=>({res:res,i:i}));
+    if(!/\.(docx|pdf)$/i.test(i.n||''))throw new Error('Impor hanya untuk berkas Word (.docx) atau PDF');
+    const isPdf=/\.pdf$/i.test(i.n||'');
+    return b64Blob(i.d,i.t).arrayBuffer().then(isPdf?soalParsePdf:soalParseDocx).then(res=>({res:res,i:i,pdf:isPdf}));
   }).then(x=>{
     if(!x.res.soal.length)return toast('Tidak ada soal yang terbaca dari berkas ini.','er');
     const up=(SUL||[]).find(t=>t.id===pid);
-    SIM={pid:pid,fid:fid,uploadId:pid,paketId:'',nama:(up&&up.t)||String(x.i.n||'').replace(/\.docx$/i,''),nm:x.i.n,meta:x.res.meta,kop:(x.res.kop||[]).join('\n'),kopImg:!!x.res.kopImg,kopGbr:x.res.kopGbr||null,kopAda:false,kopGbrDel:false,soal:x.res.soal.map(simNorm)};
+    SIM={pid:pid,fid:fid,uploadId:pid,paketId:'',nama:(up&&up.t)||String(x.i.n||'').replace(/\.(docx|pdf)$/i,''),nm:x.i.n,meta:x.res.meta,kop:(x.res.kop||[]).join('\n'),kopImg:!!x.res.kopImg,kopGbr:x.res.kopGbr||null,kopAda:false,kopGbrDel:false,soal:x.res.soal.map(simNorm)};
     simAutoSkor(SIM.soal);
     simSave(true);
+    if(x.pdf)toast('Soal dibaca dari PDF. Periksa teks, opsi, dan kunci di pratinjau (gambar & rumus tidak ikut terbaca).');
   }).catch(e=>toast(e.message||'Gagal membaca berkas','er'));
 }
 function simWarns(q){
@@ -5367,8 +5436,8 @@ function simWarns(q){
   if(opt){
     if(q.opsi.length<2)w.push('Opsi kurang dari 2');
     q.opsi.forEach((o,j)=>{if(!String(o.t).trim()&&!o.g)w.push('Opsi '+simL(j)+' kosong');});
-    if(!q.opsi.some(o=>o.k))w.push('Kunci belum dipilih');
-  }else if(q.jenis==='BS'&&!q.bs)w.push('Kunci belum dipilih');
+    if(!(SIM&&SIM.px)&&!q.opsi.some(o=>o.k))w.push('Kunci belum dipilih');
+  }else if(q.jenis==='BS'&&!q.bs&&!(SIM&&SIM.px))w.push('Kunci belum dipilih');
   return w;
 }
 const simWarnHTML=q=>simWarns(q).map(w=>`<div class="mc-sub" style="color:var(--er)">• ${esc(w)}</div>`).join('');
@@ -5447,10 +5516,19 @@ function simShow(){
   const m=SIM.meta||{};
   modal('Pratinjau impor soal',
     `<p class="mu" style="margin-top:0">${esc(SIM.nm)}${m.mapel?' · '+esc(m.mapel):''}${m.kelas?' · Kelas '+esc(m.kelas):''}. Periksa tipe soal, opsi, gambar, dan kunci jawaban, lalu klik Simpan &amp; buka Ujian Online. Gambar di soal dan opsi ikut terimpor; pakai ikon klip atau tombol gambar untuk menambah atau mengganti.</p>`+
-    `<label for="sim-nm">Nama paket soal *</label><input id="sim-nm" class="in" dir="auto" maxlength="150" value="${esc(SIM.nama||'')}" oninput="SIM.nama=this.value" style="margin-bottom:10px"><div id="sim-kg" style="margin-bottom:10px">${simKgHTML()}</div><div id="sim-sum"></div>`+
+    `<label for="sim-nm">Nama paket soal *</label><input id="sim-nm" class="in" dir="auto" maxlength="150" value="${esc(SIM.nama||'')}" oninput="SIM.nama=this.value" style="margin-bottom:10px"><div id="sim-kg" style="margin-bottom:10px">${simKgHTML()}</div>${simPxHTML()}<div id="sim-sum" style="margin-top:10px"></div>`+
     `<div id="sim-list" style="max-height:58vh;overflow:auto">${SIM.soal.map((q,i)=>simCard(i)).join('')}</div>`+
     `<button type="button" class="btn ghost sm" style="margin-top:8px" onclick="simAddQ()">+ Tambah soal</button>`,
     [{t:'Tutup',c:'ghost',f:()=>{SIM=null;closeM();}},{t:'Unduh JSON',c:'ghost',f:simJson},{t:'Simpan & buka Ujian Online',c:'pri',f:simSave}]);
+  simSum();
+}
+function simPxHTML(){
+  return`<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-weight:600;cursor:pointer"><input type="checkbox" id="sim-px" ${SIM&&SIM.px?'checked':''} onchange="simPx(this.checked)" style="margin-top:3px;flex:none"><span>Pakai proyektor<span class="mu" style="display:block;font-weight:400;font-size:.82rem">Soal ditayangkan lewat proyektor. Paket tetap bisa dibuat menjadi ujian walau soalnya belum punya kunci jawaban.</span></span></label>`;
+}
+function simPx(on){
+  if(!SIM)return;
+  SIM.px=!!on;
+  SIM.soal.forEach((q,i)=>{const e=$('sqw-'+i);if(e)e.innerHTML=simWarnHTML(q);});
   simSum();
 }
 function simRef(i){const e=$('sqw-'+i);if(e)e.innerHTML=simWarnHTML(SIM.soal[i]);simSum();}
@@ -5489,7 +5567,7 @@ function simSave(lg){
   const bad=SIM.soal.filter(q=>simWarns(q).some(w=>!/gambar|tabel|Mirip|Kunci di berkas/.test(w))).length;
   if(bad&&!lg)return toast(bad+' soal belum lengkap (teks, opsi, atau kunci). Lihat tulisan merah pada kartu soal.','er');
   SIMBUSY=true;
-  rpc('soalPaketSave',{id:SIM.paketId||'',uploadId:SIM.uploadId||'',longgar:lg,nama:nama,kopGbr:SIM.kopGbr||undefined,kopGbrDel:!!SIM.kopGbrDel,soal:simBuild()}).then(r=>{
+  rpc('soalPaketSave',{id:SIM.paketId||'',uploadId:SIM.uploadId||'',longgar:lg,proyektor:!!SIM.px,nama:nama,kopGbr:SIM.kopGbr||undefined,kopGbrDel:!!SIM.kopGbrDel,soal:simBuild()}).then(r=>{
     SIMBUSY=false;const pg=!!(SIM&&SIM.page),upl=SIM&&SIM.uploadId,tot=SIM?Math.round(SIM.soal.reduce((a,q)=>a+(+q.skor||0),0)*100)/100:100;SIM=null;
     if(!pg)return simLanjut(r.info||{},nama,upl,tot);
     toast('Paket soal tersimpan ('+((r.info&&r.info.n)||0)+' soal)','ok');
@@ -5883,7 +5961,7 @@ function spkCard(x,hs){
       if(del)acts+=bt('Hapus paket soal',`spkDel('${id}')`,'trash');
     }
   }
-  const sub=[x.mt||x.mp,x.kl?'Kelas '+x.kl:'',x.n+' soal',x.fu&&x.fd?x.fd+' menit':'',S.user.r!=='GURU'?x.gn:''].filter(Boolean).map(esc).join(' · ');
+  const sub=[x.mt||x.mp,x.kl?'Kelas '+x.kl:'',x.n+' soal',x.fu&&x.fd?x.fd+' menit':'',x.px?'Pakai proyektor':'',S.user.r!=='GURU'?x.gn:''].filter(Boolean).map(esc).join(' · ');
   const ck=can&&SPKM&&!hs?`<input type="checkbox" aria-label="Pilih paket ${esc(x.nm)}" ${SPKS[x.id]?'checked':''} onchange="spkPick('${id}',this.checked,this)" style="margin-top:4px;flex:none">`:'';
   return`<div class="card rr-c st-${spkSt(x).toLowerCase()}${SPKS[x.id]?' sel':''}" title="${spkSt(x)==='BUKA'?'Ujian dibuka':spkSt(x)==='TUTUP'?'Ujian ditutup':'Ujian belum dibuat'}">
 <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><div class="row" style="gap:8px;align-items:flex-start;flex:1;min-width:0">${ck}<div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(x.nm)}</h3><div class="mu" style="margin-top:2px;font-size:.78rem;overflow-wrap:anywhere">${sub}</div></div></div>${acts?`<div class="row" style="gap:6px;flex:none">${acts}</div>`:''}</div>
@@ -5905,7 +5983,7 @@ function spkCopyUrl(){
 }
 function spkListHTML(){
   if(SPKL===null)return lbar('Memuat…');
-  if(!SPKL.length)return'<p class="mu">Belum ada paket soal. Buka tab Bank soal, lalu klik "Impor ke ujian" pada berkas Word.</p>';
+  if(!SPKL.length)return'<p class="mu">Belum ada paket soal. Buka tab Bank soal, lalu klik "Impor ke ujian" pada berkas Word atau PDF.</p>';
   const L=spkVisible();
   if(!L.length)return'<p class="mu">Tidak ada paket soal yang cocok dengan filter.</p>';
   return'<div id="spk-bar">'+spkBarHTML()+'</div><div class="rr-g">'+L.map(x=>spkCard(x,false)).join('')+'</div>';
@@ -6214,8 +6292,8 @@ function spkOpen(id){
     const jd0=x.jd||x0.jd||'',sm0=x.sm||x0.sm||'';
     const gs0=ujSetGet(),fu0=!!x0.fu;
     const ed={jd:jd0||gs0.jd,sm:sm0||gs0.sm,mt:x.mt||x0.mt||'',kl:klSel(x.kl),dur:fu0?(x0.fd?String(x0.fd):''):gs0.dur,bk:fu0?(x0.fb?String(x0.fb):''):gs0.bk,jn:jl[0]};
-    SIM={pid:'',fid:'',uploadId:'',paketId:x.id,nama:x.nm,nm:x.nm,meta:{mapel:x.mp,kelas:x.kl},kop:x.kop||'',kopImg:false,kopGbr:null,kopAda:!!x.ki,kopGbrDel:false,soal:(x.soal||[]).map(simNorm),page:true,ed:ed};
-    SIM.orig=ujEdOrig(Object.assign({},ed,{jd:jd0,sm:sm0,dur:fu0&&x0.fd?String(x0.fd):'',bk:fu0&&x0.fb?String(x0.fb):''}));SIM.snap=ujEdSnap();
+    SIM={pid:'',fid:'',uploadId:'',paketId:x.id,nama:x.nm,nm:x.nm,meta:{mapel:x.mp,kelas:x.kl},kop:x.kop||'',kopImg:false,kopGbr:null,kopAda:!!x.ki,kopGbrDel:false,px:!!x.px,soal:(x.soal||[]).map(simNorm),page:true,ed:ed};
+    SIM.orig=ujEdOrig(Object.assign({},ed,{jd:jd0,sm:sm0,dur:fu0&&x0.fd?String(x0.fd):'',bk:fu0&&x0.fb?String(x0.fb):''}));SIM.orig.px=!!x.px;SIM.snap=ujEdSnap();
     S.sid=id;S.up='edit';render();simSum();try{window.scrollTo(0,0);}catch(e){}
   }).catch(e=>{
     if(SIM&&SIM.loading&&SIM.lid===id){SIM=null;S.up='';render();}
@@ -6261,7 +6339,8 @@ function ujEdSave(buat){
     if(simUj())return toast('Ujian masih dibuka, jadi perubahan soal belum bisa disimpan. Klik Tutup Ujian dulu.','er');
   }
   const steps=[];
-  if(dirty)steps.push({run:()=>rpc('soalPaketSave',{id:id,uploadId:'',longgar:false,nama:nama,kopGbr:SIM.kopGbr||undefined,kopGbrDel:!!SIM.kopGbrDel,soal:simBuild()}),ok:()=>{SIM.snap=ujEdSnap();SIM.kopAda=SIM.kopAda||!!SIM.kopGbr;}});
+  if(!dirty&&!!SIM.px!==!!o.px)steps.push({run:()=>rpc('soalPaketProyektor',{paketId:id,px:!!SIM.px}),ok:()=>{o.px=!!SIM.px;x.px=SIM.px?1:0;}});
+  if(dirty)steps.push({run:()=>rpc('soalPaketSave',{id:id,uploadId:'',longgar:false,proyektor:!!SIM.px,nama:nama,kopGbr:SIM.kopGbr||undefined,kopGbrDel:!!SIM.kopGbrDel,soal:simBuild()}),ok:()=>{o.px=!!SIM.px;x.px=SIM.px?1:0;SIM.snap=ujEdSnap();SIM.kopAda=SIM.kopAda||!!SIM.kopGbr;}});
   if(mt!==o.mt||jd!==o.jd||sm!==o.sm)steps.push({run:()=>rpc('soalPaketMateri',{paketId:id,materi:mt,judul:jd,smt:sm}),ok:()=>{o.mt=mt;o.jd=jd;o.sm=sm;}});
   const kl=ed.kl.slice().sort().join(',');
   if(kl!==o.kl)steps.push({run:()=>rpc('soalPaketKelas',{paketId:id,kelas:ed.kl}),ok:()=>{o.kl=kl;}});
@@ -6319,7 +6398,7 @@ function simPageHTML(){
     `<label>Peserta ujian (kelas)</label><div id="spk-kl" class="in" style="display:flex;flex-wrap:wrap;gap:8px 16px;height:auto;max-height:180px;overflow:auto">${klBoxes('spk',ks,ed.kl)}</div>`+
     `<div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-start"><div><label for="ed-n">Jumlah soal</label><input id="ed-n" class="in" style="max-width:140px" readonly value="${SIM.soal.length} soal"><div class="mc-sub">Terisi otomatis</div></div>`+
     (fu?'':`<div><label for="ed-jn">Jenis soal</label><select id="ed-jn" class="in" style="max-width:220px">${jl.map(j=>`<option ${j===ed.jn?'selected':''}>${esc(j)}</option>`).join('')}</select></div>`)+
-    `</div>`;
+    `</div>`+simPxHTML();
   h+=dt('id','Identitas ujian',fu?'tautan, status, materi, peserta':'materi, peserta',idn);
   h+=dt('soal','Soal ujian','tipe, opsi, kunci jawaban, dan skor',
     ban+`<div id="sim-sum"></div><div id="sim-list" style="margin-top:8px">${SIM.soal.map((q,i)=>simCard(i)).join('')}</div><div class="row" style="margin-top:8px"><button type="button" class="btn ghost" onclick="simAddQ()">+ Tambah soal</button></div>`);
@@ -6334,7 +6413,7 @@ function spkDel(id){
 function simJson(){
   const out={sumber:SIM.nm,meta:SIM.meta,soal:simBuild()};
   const url=URL.createObjectURL(new Blob([JSON.stringify(out,(k,v)=>k==='d'&&typeof v==='string'&&v.length>200?'(data gambar tidak disertakan)':v,2)],{type:'application/json'}));
-  const a=document.createElement('a');a.href=url;a.download='soal-terstruktur-'+String(SIM.nm).replace(/\.docx$/i,'').replace(/[\\\/:*?"<>|]+/g,'-')+'.json';
+  const a=document.createElement('a');a.href=url;a.download='soal-terstruktur-'+String(SIM.nm).replace(/\.(docx|pdf)$/i,'').replace(/[\\\/:*?"<>|]+/g,'-')+'.json';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
 }
 function rkPdf(k){
