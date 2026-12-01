@@ -5568,7 +5568,7 @@ function simSave(lg){
   const bad=SIM.soal.filter(q=>simWarns(q).some(w=>!/gambar|tabel|Mirip|Kunci di berkas/.test(w))).length;
   if(bad&&!lg)return toast(bad+' soal belum lengkap (teks, opsi, atau kunci). Lihat tulisan merah pada kartu soal.','er');
   SIMBUSY=true;
-  rpc('soalPaketSave',{id:SIM.paketId||'',uploadId:SIM.uploadId||'',longgar:lg,proyektor:!!SIM.px,nama:nama,kopGbr:SIM.kopGbr||undefined,kopGbrDel:!!SIM.kopGbrDel,soal:simBuild()}).then(r=>{
+  rpc('soalPaketSave',{id:SIM.paketId||'',uploadId:SIM.uploadId||'',longgar:lg,impor:lg,proyektor:!!SIM.px,nama:nama,kopGbr:SIM.kopGbr||undefined,kopGbrDel:!!SIM.kopGbrDel,soal:simBuild()}).then(r=>{
     SIMBUSY=false;const pg=!!(SIM&&SIM.page),upl=SIM&&SIM.uploadId,tot=SIM?Math.round(SIM.soal.reduce((a,q)=>a+(+q.skor||0),0)*100)/100:100;SIM=null;
     if(!pg)return simLanjut(r.info||{},nama,upl,tot);
     toast('Paket soal tersimpan ('+((r.info&&r.info.n)||0)+' soal)','ok');
@@ -5664,6 +5664,7 @@ function rrReload(){RUL=null;rrRefresh();}
 const rrR=id=>(RUL&&RUL.ruang||[]).find(x=>x.id===id);
 /* Urutan kartu ruang: geser naik/turun di antara ruang dengan status yang sama (aktif / nonaktif); tersimpan di server dan dipakai juga di daftar ruang halaman login */
 function rrGeserBtn(r){
+  return'';/* panah pindah posisi disembunyikan: urutan ruang sudah sesuai */
   const g=(RUL.ruang||[]).filter(x=>x.aktif===r.aktif);
   if(g.length<2)return'';
   const i=g.findIndex(x=>x.id===r.id),id=esc(r.id);
@@ -6341,10 +6342,12 @@ function ujEdSave(buat){
   if(dur!==''&&(!/^\d+$/.test(dur)||+dur>600))return toast('Waktu pengisian: angka 0 sampai 600 menit','er');
   if(x.fu&&bk!==''&&(!/^\d+$/.test(bk)||+bk>50))return toast('Batas keluar halaman: angka 0 sampai 50','er');
   const dirty=ujEdSnap()!==SIM.snap;
-  if(dirty){
+  if(dirty||buat){
     const bad=SIM.soal.filter(q=>simWarns(q).some(w=>!/gambar|tabel|Mirip|Kunci di berkas/.test(w))).length;
     if(bad)simOpenSoal();
     if(bad)return toast(bad+' soal belum lengkap (teks, opsi, atau kunci). Lihat tulisan merah pada kartu soal.','er');
+  }
+  if(dirty){
     if(simUj())return toast('Ujian masih dibuka, jadi perubahan soal belum bisa disimpan. Klik Tutup Ujian dulu.','er');
   }
   const steps=[];
