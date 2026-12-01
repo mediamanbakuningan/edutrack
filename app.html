@@ -3034,7 +3034,7 @@ function ampuGuruIds(m,k){
 const ampuGurus=(m,k)=>ampuGuruIds(m,k).map(id=>gname(id)).filter(n=>n&&n!=='-');
 /* Baris relasi kelas-mapel-guru untuk tiga dropdown yang saling terhubung */
 function cascRows(view){
-  if(view==='ujian')return(SPKL||[]).filter(x=>(S.ujt!=='hasil'&&S.ujt!=='ruang'||x.fu)&&(!S.fus||spkSt(x)===S.fus)).flatMap(x=>klSel(x.kl).map(k=>({k,m:x.mp||'',g:x.g||'',gn:x.gn||gname(x.g)})));
+  if(view==='ujian')return(SPKL||[]).filter(x=>(S.ujt==='hasil'?spkLaksana(x):(S.ujt!=='ruang'||x.fu))&&(!S.fus||spkSt(x)===S.fus)).flatMap(x=>klSel(x.kl).map(k=>({k,m:x.mp||'',g:x.g||'',gn:x.gn||gname(x.g)})));
   const out=[];
   (AMP||[]).forEach(a=>(a.ks||[]).forEach(k=>{
     const ids=ampuGuruIds(a.m,k);
@@ -5502,9 +5502,10 @@ function rrJadwalSimpan(rid,jid){
 function ujRuangHTML(){return isPAAdm()?rrHTML():'';}
 function ujHasilListHTML(){
   if(SPKL===null){spkLoad();return`<div class="card mu">${lbar('Memuat…')}</div>`;}
-  const all=SPKL.filter(x=>x.fu);
-  if(!all.length)return'<p class="mu">Belum ada ujian yang dibuat. Buat ujian di tab Ujian Online, lalu hasilnya muncul di sini.</p>';
-  const L=spkVisible().filter(x=>x.fu);
+  /* Hanya paket yang sudah dilaksanakan (ujian dibuat dan sudah ada jawaban siswa yang masuk) */
+  const all=SPKL.filter(spkLaksana);
+  if(!all.length)return'<p class="mu">Belum ada ujian yang dilaksanakan. Hasil muncul di sini setelah ada siswa yang mengirim jawaban.</p>';
+  const L=spkVisible().filter(spkLaksana);
   if(!L.length)return'<p class="mu">Tidak ada ujian yang cocok dengan filter.</p>';
   return'<div class="rr-g">'+L.map(x=>spkCard(x,true)).join('')+'</div>';
 }
@@ -5646,7 +5647,7 @@ function spkStatusSel(){
   const fn=spkStFn();
   if(!fn||!(SPKL||[]).length)return'';
   const hs=S.ujt==='hasil',f=S[spkStKey()]||'';
-  const B=spkBase().filter(x=>!hs||x.fu),ns=B.filter(fn).length,nb=B.length-ns;
+  const B=spkBase().filter(x=>!hs||spkLaksana(x)),ns=B.filter(fn).length,nb=B.length-ns;
   const o=(v,l,n)=>`<option value="${v}"${f===v?' selected':''}>${l} (${n})</option>`;
   return`<select class="in" style="width:auto" aria-label="${hs?'Status pengiriman nilai':'Status pelaksanaan ujian'}" onchange="ujSt(this.value)">${o('','Status: Semua',B.length)}${o('sudah',hs?'Nilai sudah dikirim':'Sudah dilaksanakan',ns)}${o('belum',hs?'Nilai belum dikirim':'Belum dilaksanakan',nb)}</select>`;
 }
