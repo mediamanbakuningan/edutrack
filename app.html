@@ -1377,7 +1377,7 @@ function pmCount(){
 function pmHead(){
   var d=PM.d,h=ujEl('pm-hd');if(!d||!h)return;
   var c=pmCount(),tot=(d.sis||[]).length,pct=tot?Math.round(c.SELESAI/tot*100):0;
-  var tags=[d.mp,d.mt,d.kl?'Kelas '+d.kl:'',d.dur?'Waktu '+d.dur+' menit':'Tanpa batas waktu'].filter(Boolean).map(function(t){return '<span class="pm-tag">'+ujEsc(t)+'</span>';}).join('')+
+  var tags=[d.mp,d.mt,d.kl?'Kelas '+rmKl(d.kl):'',d.dur?'Waktu '+d.dur+' menit':'Tanpa batas waktu'].filter(Boolean).map(function(t){return '<span class="pm-tag">'+ujEsc(t)+'</span>';}).join('')+
     '<span class="pm-tag '+(d.fs==='TUTUP'?'close':'open')+'">'+(d.fs==='TUTUP'?'Ujian ditutup':'Ujian dibuka')+'</span>';
   h.innerHTML='<div class="pm-top"><div style="min-width:0"><div class="pm-eyebrow">Monitoring ujian</div><h2 class="pm-title">'+ujEsc(d.nm||'')+'</h2></div>'+
     (d.lk?'<a class="pm-btn" href="'+ujEsc(pmLihatUrl(d.lk))+'" target="_blank" rel="noopener">Lihat soal</a>':'')+'</div>'+
@@ -1455,12 +1455,13 @@ function rmBoot(){
   if(!/^[a-z0-9]{3,20}$/.test(k)){ujShow(ujErrHTML('Tautan ruang ujian tidak valid'));return;}
   ujApi('ruangInfo',{kode:k}).then(function(d){RM.info=d;rmGate('');}).catch(function(e){ujShow(ujErrHTML(e.message));});
 }
+function rmKl(v){return String(v==null?'':v).split(',').map(function(x){return x.trim();}).filter(Boolean).join(', ');}
 function rmRole(r){RM.role=r;rmGate('');}
 function rmSchHTML(){
   var L=(RM.info&&RM.info.sesi)||[];
   if(!L.length)return '<div class="ujal er">Belum ada jadwal ujian di ruang ini hari ini.</div>';
   return '<div class="rm-lb">Jadwal hari ini</div>'+L.map(function(s){
-    return '<div class="rm-it"><div><b>'+ujEsc(s.mt||s.mp)+'</b><span>Kelas '+ujEsc(s.kl)+'</span></div><span class="rm-bd '+s.st+'">'+RM_ST[s.st]+'</span></div>';
+    return '<div class="rm-it"><div><b>'+ujEsc(s.mt||s.mp)+'</b><span>Kelas '+ujEsc(rmKl(s.kl))+'</span></div><span class="rm-bd '+s.st+'">'+RM_ST[s.st]+'</span></div>';
   }).join('');
 }
 function rmInfoRefresh(){
@@ -1562,7 +1563,7 @@ function rmBar(){
   var e=ujEl('rm-bar'),d=RM.d;if(!e||!d)return;
   var sc=e.querySelector('.rm-chips'),x=sc?sc.scrollLeft:0;
   e.innerHTML='<div class="rm-cap">'+ujEsc(d.nm)+' · '+ujEsc(rmTgl(d.tgl))+(RM.manual?'':' · mengikuti jadwal')+'</div><div class="rm-chips">'+(d.sesi||[]).map(function(s){
-    return '<button type="button" class="rm-chip'+(s.jid===RM.jid?' on':'')+'" onclick="rmPilihSesi(\''+ujEsc(s.jid)+'\')"><b>'+ujEsc(s.mt||s.mp)+' · '+ujEsc(s.kl)+'</b>'+(s.pn?'<span>PIN soal: <b>'+ujEsc(s.pn)+'</b></span>':'')+'<span class="rm-bd '+s.st+'">'+RM_ST[s.st]+'</span></button>';
+    return '<button type="button" class="rm-chip'+(s.jid===RM.jid?' on':'')+'" onclick="rmPilihSesi(\''+ujEsc(s.jid)+'\')"><b>'+ujEsc(s.mt||s.mp)+' · '+ujEsc(rmKl(s.kl))+'</b>'+(s.pn?'<span>PIN soal: <b>'+ujEsc(s.pn)+'</b></span>':'')+'<span class="rm-bd '+s.st+'">'+RM_ST[s.st]+'</span></button>';
   }).join('')+'</div>';
   var sc2=e.querySelector('.rm-chips');if(sc2)sc2.scrollLeft=x;
 }
@@ -5219,7 +5220,7 @@ function vUjian(){
   }
   if(S.up==='edit'&&SIM&&SIM.page)return simPageHTML();
   const can=spkCan();
-  if(!can||(S.ujt==='set'&&S.user.r==='GURU'))S.ujt='';
+  if(!can||(S.ujt==='set'&&S.user.r==='GURU')||(S.ujt==='ruang'&&!isPAAdm()))S.ujt='';
   const tabs=can?ujTabsHTML():'';
   if(S.up==='hasil'&&HSL){S.ujt='hasil';return(can?ujTabsHTML():'')+hsPageHTML();}
   S.up='';
@@ -5233,29 +5234,9 @@ function vUjian(){
 /* Tiga tab: Ujian Online - Hasil & Nilai - Pengaturan */
 function ujTabsHTML(){
   const t=S.ujt||'',b=(k,l)=>`<button type="button" class="ujtab${t===k?' on':''}" onclick="ujTab('${k}')"${t===k?' aria-current="page"':''}>${l}</button>`;
-  return`<div class="ujtabs">${b('','Paket Soal')}${b('ruang','Ruang Ujian')}${b('hasil','Hasil &amp; Nilai')}${S.user.r==='GURU'?'':b('set','Pengaturan')}</div>`;
+  return`<div class="ujtabs">${b('','Paket Soal')}${isPAAdm()?b('ruang','Ruang Ujian'):''}${b('hasil','Hasil &amp; Nilai')}${S.user.r==='GURU'?'':b('set','Pengaturan')}</div>`;
 }
 function ujTab(k){S.ujt=k;HSL=null;S.up='';render(true);}
-function ruCopy(id){
-  const e=$(id);if(!e)return;e.select();const url=e.value;
-  (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(url):Promise.reject()).then(()=>toast('Tautan disalin','ok')).catch(()=>{try{document.execCommand('copy');toast('Tautan disalin','ok');}catch(x){toast('Salin manual dari kotak tautan','er');}});
-}
-/* ===== Unduh link ujian / link monitoring (Ruang Ujian) ===== */
-const RU_T={u:{h:'Link ujian online',t:'DAFTAR LINK UJIAN ONLINE',f:'link-ujian-online',sh:'Link ujian'},m:{h:'Link monitoring pengawas',t:'DAFTAR LINK MONITORING PENGAWAS',f:'link-monitoring-ujian',sh:'Link monitoring'}};
-function ruRows(j){
-  const L=spkVisible().filter(x=>x.fu&&(j==='u'||x.pk));
-  return L.map((x,i)=>({no:i+1,id:x.id,nm:x.nm,mp:x.mp,kl:x.kl,fd:x.fd,mt:x.mt,url:j==='u'?ujUrl(x.fk,x.fp):pmUrl(x.pk)}));
-}
-function ruNama(j,ext){
-  const d=new Date(),p=n=>String(n).padStart(2,'0');
-  return RU_T[j].f+'-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.'+ext;
-}
-function ruUnduh(j){
-  const r=ruRows(j);
-  if(!r.length)return toast(j==='m'?'Belum ada link monitoring. Perbarui kode Apps Script lalu deploy ulang.':'Tidak ada ujian untuk diunduh','er');
-  modal('Unduh '+RU_T[j].h.toLowerCase(),`<p class="mu" style="margin-top:0"><b>${r.length}</b> link dari ujian yang tampil (sesuai dropdown) akan dimasukkan ke tabel dengan kolom No, Nama paket soal, dan ${esc(RU_T[j].h)}. Pilih format file. Tautan di kedua format bisa diklik.</p>`,
-    [CANCEL,{t:'PDF',c:'ghost',f:()=>{closeM();if(needP(ruPdf,[j]))return;ruPdf(j);}},{t:'Excel',c:'pri',f:()=>{closeM();ruXlsx(j);}}]);
-}
 /* ===== Share link ujian (grup siswa) / link pengawas (grup pengawas) langsung ke WhatsApp ===== */
 function ruTgl(v){
   const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');
@@ -5263,78 +5244,11 @@ function ruTgl(v){
   return d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 }
 function ruHariIni(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
-function ruCaption(j,items,part,total,tgl){
-  const sis=j==='u';
-  const jud=sis?'*LINK UJIAN ONLINE*':'*LINK MONITORING PENGAWAS*';
-  const hal=total>1?' ('+part+'/'+total+')':'';
-  const buka=sis?"Assalamu'alaikum wr. wb.\nBerikut link ujian online yang dikerjakan oleh siswa:":"Assalamu'alaikum wr. wb.\nBerikut link monitoring ujian untuk bapak/ibu pengawas:";
-  const body=items.map(x=>{
-    const ttl=x.mt||x.mp||'Ujian';
-    const info=[x.kl,x.fd?x.fd+' menit':''].filter(Boolean);
-    return '*'+ttl+'*'+(info.length?' | '+info.join(' | '):'')+'\n'+x.url;
-  }).join('\n\n');
-  const tutup=sis?'Catatan:\n- Buka link dengan koneksi internet yang stabil.\n- Isi identitas dengan benar dan kerjakan dengan jujur.\n- Jangan membagikan link ini di luar grup.':'Catatan:\n- Link ini khusus untuk memantau jalannya ujian.\n- Mohon tidak dibagikan kepada siswa.';
-  return jud+hal+'\n\n'+buka+'\nHari/Tanggal: '+ruTgl(tgl)+'\n\n'+body+(part===total?'\n\n'+tutup+'\n\nJazakumullah khairan.':'');
-}
 function ruWa(t){window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener');}
-/* Langkah 1: pilih ruang ujian / ruang pengawas dengan ceklis. Langkah 2: buka WhatsApp */
-function ruShare(j){
-  const r=ruRows(j);
-  if(!r.length)return toast(j==='m'?'Belum ada link pengawas. Perbarui kode Apps Script lalu deploy ulang.':'Tidak ada ujian untuk dibagikan','er');
-  const sis=j==='u';
-  const li=r.map((x,i)=>{
-    const sub=[x.mt||x.mp,x.kl].filter(Boolean).join(' | ');
-    return `<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--bd);cursor:pointer"><input type="checkbox" class="ru-ck" data-i="${i}" checked onchange="ruCkSync()" style="margin-top:3px"><span style="min-width:0"><b>${esc(x.nm)}</b>${sub?`<span class="mu" style="display:block;font-size:.82rem">${esc(sub)}</span>`:''}</span></label>`;
-  }).join('');
-  modal('Pilih '+(sis?'ruang ujian':'ruang pengawas')+' yang dibagikan',
-    `<p class="mu" style="margin-top:0">Centang ${sis?'ruang ujian':'ruang pengawas'} yang linknya akan dikirim ke grup ${sis?'siswa':'pengawas'}.</p><label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-weight:600;cursor:pointer"><input type="checkbox" id="ru-all" checked onchange="ruCkAll(this.checked)"> Pilih semua (<span id="ru-cnt">${r.length}</span>/${r.length})</label><div style="max-height:50vh;overflow:auto">${li}</div>`,
-    [CANCEL,{t:'Lanjut ke WhatsApp',c:'pri',f:()=>{
-      const ids=[...document.querySelectorAll('.ru-ck')].filter(e=>e.checked).map(e=>+e.dataset.i);
-      if(!ids.length)return toast('Centang minimal satu ruang','er');
-      const pil=ids.map((i,n)=>Object.assign({},r[i],{no:n+1}));
-      closeM();ruKirim(j,pil,ruHariIni());
-    }}]);
-}
-function ruCkAll(on){document.querySelectorAll('.ru-ck').forEach(e=>{e.checked=on;});ruCkSync();}
-function ruCkSync(){
-  const a=[...document.querySelectorAll('.ru-ck')],k=a.filter(e=>e.checked).length;
-  const c=$('ru-cnt');if(c)c.textContent=k;
-  const all=$('ru-all');if(all)all.checked=a.length>0&&k===a.length;
-}
-function ruKirim(j,r,tgl){
-  const MAX=3000,parts=[];let cur=[];
-  r.forEach(x=>{
-    const t=ruCaption(j,cur.concat([x]),1,1,tgl);
-    if(cur.length&&encodeURIComponent(t).length>MAX){parts.push(cur);cur=[];}
-    cur.push(x);
-  });
-  if(cur.length)parts.push(cur);
-  const txt=parts.map((a,i)=>ruCaption(j,a,i+1,parts.length,tgl));
-  if(txt.length===1)return ruWa(txt[0]);
-  modal('Share '+RU_T[j].h.toLowerCase(),`<p class="mu" style="margin-top:0">Daftar terlalu panjang untuk satu pesan, jadi dibagi menjadi <b>${txt.length}</b> pesan. Kirim berurutan ke grup ${j==='u'?'siswa':'pengawas'}.</p>`,
-    [{t:'Tutup',c:'ghost',f:()=>closeM()}].concat(txt.map((t,i)=>({t:'Kirim '+(i+1)+'/'+txt.length,c:'pri',f:()=>ruWa(t)}))));
-}
-function ruXlsx(j){
-  if(needX())return;
-  const r=ruRows(j);if(!r.length)return toast('Tidak ada link untuk diunduh','er');
-  const ws=XLSX.utils.aoa_to_sheet([['No','Nama paket soal',RU_T[j].h]].concat(r.map(x=>[x.no,x.nm,x.url])));
-  r.forEach((x,i)=>{ws['C'+(i+2)]={t:'s',v:x.url,l:{Target:x.url,Tooltip:'Buka tautan'}};});
-  ws['!cols']=[{wch:5},{wch:52},{wch:90}];
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,RU_T[j].sh);
-  XLSX.writeFile(wb,ruNama(j,'xlsx'));
-  toast('Tabel link diunduh','ok');
-}
-function ruPdf(j){
-  const r=ruRows(j);if(!r.length)return toast('Tidak ada link untuk diunduh','er');
-  savePdf({land:true,title:RU_T[j].t,sub:r.length+' paket soal',
-    head:['No','Nama paket soal',RU_T[j].h],body:r.map(x=>[String(x.no),x.nm,x.url]),
-    widths:[12,90,175],ctr:[0],fs:9,name:ruNama(j,'pdf'),
-    cellFx:d=>{if(d.column.index===2){d.cell.styles.textColor=[0,0,200];}},
-    drawFx:(d,doc)=>{if(d.column.index===2){const x=r[d.row.index];if(x)doc.link(d.cell.x,d.cell.y,d.cell.width,d.cell.height,{url:x.url});}}});
-  toast('Tabel link diunduh','ok');
-}
 /* ===== Ruang Ujian (admin): satu tautan per ruang untuk siswa & pengawas, jadwal banyak soal ===== */
 let RUL=null,RULB=false;
+/* Untuk pesan WhatsApp: hanya domain tanpa https, menuju halaman login (tab Ruang Ujian) */
+const rmDomain=()=>location.host;
 const rmUrl=k=>{const u=new URL(location.href);u.search='';u.hash='';u.pathname='/';u.searchParams.set('r',k);return u.href;};
 const rmShort=k=>rmUrl(k).replace(/^https?:\/\//,'').replace(/^www\./,'');
 function rrLoad(){
@@ -5376,7 +5290,7 @@ function rrCard(r,pk,hari){
   const js=RUL.jadwal.filter(j=>j.r===r.id);
   const it=j=>{
     const x=pk[j.pk],nm=x?(x.mt||x.mp||x.nm):(SPKL===null?'…':'(paket dihapus)');
-    return`<div class="rr-j${j.tgl===hari?' today':''}"><div class="rr-jt"><b>${esc(nm)}</b><span>${x&&x.kl?'Kelas '+esc(x.kl)+' · ':''}PIN soal: <b class="rr-pinj">${esc(j.pn||'-')}</b></span></div><div class="row" style="gap:6px;flex:none"><button type="button" class="btn ghost sm ic" title="Bagikan PIN ke pengawas lewat WhatsApp" aria-label="Bagikan PIN ke pengawas lewat WhatsApp" onclick="rrWaJadwal('${id}','${esc(j.id)}')">${ico('share')}</button><button type="button" class="btn ghost sm ic" title="Ganti PIN soal" aria-label="Ganti PIN soal" onclick="rrJadwalPin('${esc(j.id)}')">${ico('idreset')}</button><button type="button" class="btn ghost sm ic" title="Ubah jadwal" aria-label="Ubah jadwal" onclick="rrJadwalForm('${id}','${esc(j.id)}')">${ico('edit')}</button><button type="button" class="btn ghost sm ic" title="Hapus jadwal" aria-label="Hapus jadwal" onclick="rrJadwalDel('${esc(j.id)}')">${ico('trash')}</button></div></div>`;
+    return`<div class="rr-j${j.tgl===hari?' today':''}"><div class="rr-jt"><b>${esc(nm)}</b><span>${x&&x.kl?'Kelas '+esc(rrJKl(j,x).join(', '))+' · ':''}PIN soal: <b class="rr-pinj">${esc(j.pn||'-')}</b></span></div><div class="row" style="gap:6px;flex:none"><button type="button" class="btn ghost sm ic" title="Bagikan PIN ke pengawas lewat WhatsApp" aria-label="Bagikan PIN ke pengawas lewat WhatsApp" onclick="rrWaJadwal('${id}','${esc(j.id)}')">${ico('share')}</button><button type="button" class="btn ghost sm ic" title="Ganti PIN soal" aria-label="Ganti PIN soal" onclick="rrJadwalPin('${esc(j.id)}')">${ico('idreset')}</button><button type="button" class="btn ghost sm ic" title="Ubah jadwal" aria-label="Ubah jadwal" onclick="rrJadwalForm('${id}','${esc(j.id)}')">${ico('edit')}</button><button type="button" class="btn ghost sm ic" title="Hapus jadwal" aria-label="Hapus jadwal" onclick="rrJadwalDel('${esc(j.id)}')">${ico('trash')}</button></div></div>`;
   };
   const b=(t,f,c,i)=>`<button type="button" class="btn ${c||'ghost'} sm ic" title="${t}" aria-label="${t}" onclick="${f}">${ico(i)}</button>`;
   const key=(t)=>esc(r.id+'|'+t);
@@ -5432,46 +5346,66 @@ function rrJadwalDel(jid){
 }
 function rrWaJadwal(rid,jid){
   const r=rrR(rid),j=(RUL.jadwal||[]).find(x=>x.id===jid);if(!r||!j)return;
-  const x=(SPKL||[]).find(k=>k.id===j.pk),pkt=x?(x.mt||x.mp||x.nm)+(x.kl?' · Kelas '+x.kl:''):'-';
+  const x=(SPKL||[]).find(k=>k.id===j.pk),pkt=x?(x.mt||x.mp||x.nm)+(x.kl?' · Kelas '+rrJKl(j,x).join(', '):''):'-';
   const nmr=r.nm+(r.tp?' ('+r.tp+')':'');
   const t='*PENGAWAS '+r.nm.toUpperCase()+'*\n\nAssalamu\'alaikum wr. wb.\nBerikut informasi pengawasan ujian online:\n\n'
     +'Ruang: '+nmr+'\nTanggal: '+ruTgl(j.tgl)+'\nPaket soal: '+pkt+'\n\n'
-    +'Link: '+rmUrl(r.kode)+'\nPIN pengawas: *'+r.pin+'*\nPIN soal: *'+(j.pn||'-')+'*\n\n'
-    +'Cara masuk:\n- Buka link, pilih *Pengawas*, lalu isi PIN pengawas.\n- PIN soal diberikan kepada siswa saat ujian dimulai (sesuai jam pelajaran). Siswa memilih paket soal lalu memasukkan PIN soal.\n\n'
+    +'Link: '+rmDomain()+'\nPIN pengawas: *'+r.pin+'*\nPIN soal: *'+(j.pn||'-')+'*\n\n'
+    +'Cara masuk pengawas:\n- Buka link, pilih tab *Ruang Ujian*, pilih *'+r.nm+'*, lalu pilih *Pengawas* dan isi PIN pengawas.\n\n'
+    +'Cara masuk siswa ke ruang ujian:\n1. Buka link, pilih tab *Ruang Ujian*, lalu pilih *'+r.nm+'*.\n2. Pilih *Siswa*, tulis NISN, lalu klik *Masuk Ujian*.\n3. Pilih paket soal yang akan dikerjakan.\n4. Masukkan *PIN soal* dari pengawas, lalu klik *Mulai Ujian*.\n- PIN soal diberikan kepada siswa saat ujian dimulai (sesuai jam pelajaran).\n- Jangan menutup atau me-refresh halaman saat ujian berlangsung.\n\n'
     +'Catatan: PIN ini khusus pengawas, mohon tidak dibagikan sebelum ujian dimulai.\n\nJazakumullah khairan.';
   ruWa(t);
 }
 function rrWa(id,j){
   const r=rrR(id);if(!r)return;
-  const url=rmUrl(r.kode);
+  const url=rmDomain();
   const t=j==='s'
-    ?"*"+r.nm.toUpperCase()+"*\n\nAssalamu'alaikum wr. wb.\nBerikut link ruang ujian online:\n"+url+"\n\nCara masuk:\n- Buka link, pilih *Siswa*, lalu isi NISN.\n- Soal yang tampil mengikuti jadwal ujian kelas masing-masing.\n- Jangan menutup atau me-refresh halaman saat ujian.\n\nJazakumullah khairan."
-    :"*"+r.nm.toUpperCase()+" (PENGAWAS)*\n\nAssalamu'alaikum wr. wb.\nBerikut link monitoring ruang ujian:\n"+url+"\n\nCara masuk:\n- Buka link, pilih *Pengawas*.\n- Masukkan PIN: *"+r.pin+"*\n- Pantau siswa per sesi sesuai jadwal hari ini.\n\nCatatan: link dan PIN ini khusus pengawas, mohon tidak dibagikan kepada siswa.\n\nJazakumullah khairan.";
+    ?"*"+r.nm.toUpperCase()+"*\n\nAssalamu'alaikum wr. wb.\nBerikut link ruang ujian online:\n"+url+"\n\nCara masuk:\n- Buka link, pilih tab *Ruang Ujian*, pilih *"+r.nm+"*, lalu pilih *Siswa* dan isi NISN.\n- Soal yang tampil mengikuti jadwal ujian kelas masing-masing.\n- Jangan menutup atau me-refresh halaman saat ujian.\n\nJazakumullah khairan."
+    :"*"+r.nm.toUpperCase()+" (PENGAWAS)*\n\nAssalamu'alaikum wr. wb.\nBerikut link monitoring ruang ujian:\n"+url+"\n\nCara masuk:\n- Buka link, pilih tab *Ruang Ujian*, pilih *"+r.nm+"*, lalu pilih *Pengawas*.\n- Masukkan PIN: *"+r.pin+"*\n- Pantau siswa per sesi sesuai jadwal hari ini.\n\nCatatan: link dan PIN ini khusus pengawas, mohon tidak dibagikan kepada siswa.\n\nJazakumullah khairan.";
   ruWa(t);
 }
 function rrPaketOpsi(){return(SPKL||[]).filter(x=>x.fu&&x.fm==='IN').sort((a,b)=>String(a.mt||a.mp||a.nm).localeCompare(String(b.mt||b.mp||b.nm),'id')||String(a.kl).localeCompare(String(b.kl),'id',{numeric:true}));}
+/* Kelas peserta sebuah jadwal: kelas yang dipilih di jadwal itu; jadwal lama (kosong) = semua kelas paket */
+const rrJKl=(j,x)=>klSel(j.kl).length?klSel(j.kl):klSel(x&&x.kl);
+/* Kelas paket yang belum dijadwalkan (selain oleh jadwal "except") */
+function rrSisaKelas(x,except){
+  const pakai={};
+  (RUL.jadwal||[]).forEach(j=>{if(j.pk!==x.id||j.id===except)return;rrJKl(j,x).forEach(k=>{pakai[k]=1;});});
+  return klSel(x.kl).filter(k=>!pakai[k]);
+}
+const rrAdaSisa=(x,except)=>klSel(x.kl).length?rrSisaKelas(x,except).length>0:!(RUL.jadwal||[]).some(j=>j.pk===x.id&&j.id!==except);
+function rrKlBox(x,except,pilih){
+  const sisa=rrSisaKelas(x,except),sudah=klSel(x.kl).filter(k=>sisa.indexOf(k)<0);
+  if(!klSel(x.kl).length)return'';
+  return`<div class="mu" style="font-size:.8rem;margin-bottom:4px">Kelas peserta</div><div class="row" style="gap:6px 14px;flex-wrap:wrap">${sisa.map(k=>`<label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" class="rr-klc" value="${esc(k)}"${!pilih||pilih.indexOf(k)>=0?' checked':''}>${esc(k)}</label>`).join('')}</div>${sudah.length?`<div class="mu" style="font-size:.78rem;margin-top:4px">Sudah dijadwalkan: ${sudah.map(esc).join(', ')}</div>`:''}`;
+}
 function rrJadwalForm(rid,jid){
   const r=rrR(rid);if(!r)return;
   const all=rrPaketOpsi();
   if(!all.length)return toast('Belum ada ujian yang dibuat. Buat dulu di tab Ujian Online.','er');
   const j=jid?(RUL.jadwal||[]).find(x=>x.id===jid):null;
-  /* Paket yang sudah dijadwalkan (di ruang mana pun) tidak ditawarkan lagi; saat ubah jadwal, paket milik jadwal itu tetap ada */
-  const dipakai={};(RUL.jadwal||[]).forEach(x=>{if(!j||x.id!==j.id)dipakai[x.pk]=1;});
-  const ops=all.filter(x=>!dipakai[x.id]);
-  if(!ops.length)return toast('Semua paket soal sudah dijadwalkan.','er');
+  /* Paket yang seluruh kelasnya sudah dijadwalkan tidak ditawarkan lagi; paket multikelas yang baru sebagian tetap muncul dengan kelas yang tersisa. Saat ubah jadwal, paket milik jadwal itu tetap ada */
+  const ops=all.filter(x=>rrAdaSisa(x,j?j.id:''));
+  if(!ops.length)return toast('Semua paket soal sudah dijadwalkan untuk seluruh kelasnya.','er');
   const lbl=x=>`<b>${esc(x.mt||x.mp||x.nm)}</b><span class="mu" style="display:block;font-size:.8rem">${x.kl?'Kelas '+esc(x.kl)+' · ':''}${esc(x.nm)}</span>`;
   const waktu=`<div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px"><div style="flex:1;min-width:150px"><label for="rr-tg" style="font-weight:600">Tanggal</label><input id="rr-tg" type="date" class="in" style="width:100%;margin-top:4px" value="${esc(j?j.tgl:ruHariIni())}"></div></div><p class="mu" style="margin:6px 0 0;font-size:.82rem">Jadwal per hari. Siswa bisa masuk sepanjang hari itu selama ujian dibuka oleh guru. Lama mengerjakan mengikuti durasi ujian.</p>`;
   let body;
   if(j){
-    body=`<label for="rr-pe" style="font-weight:600">Paket soal</label><select id="rr-pe" class="in" style="width:100%;margin-top:4px">${ops.map(x=>`<option value="${esc(x.id)}"${x.id===j.pk?' selected':''}>${esc((x.mt||x.mp||x.nm)+(x.kl?' · Kelas '+x.kl:'')+' · '+x.nm)}</option>`).join('')}</select>${waktu}`;
+    const cur=ops.find(x=>x.id===j.pk)||ops[0];
+    body=`<label for="rr-pe" style="font-weight:600">Paket soal</label><select id="rr-pe" class="in" style="width:100%;margin-top:4px" onchange="rrKelasEdit('${esc(j.id)}',this.value)">${ops.map(x=>`<option value="${esc(x.id)}"${x.id===j.pk?' selected':''}>${esc((x.mt||x.mp||x.nm)+(x.kl?' · Kelas '+x.kl:'')+' · '+x.nm)}</option>`).join('')}</select><div id="rr-ke" style="margin-top:10px">${rrKlBox(cur,j.id,cur.id===j.pk?rrJKl(j,cur):null)}</div>${waktu}`;
   }else{
-    body=`<div style="font-weight:600">Paket soal <span class="mu" style="font-weight:400">(boleh pilih beberapa untuk jam yang sama)</span></div><input id="rr-q" class="in" type="search" style="width:100%;margin-top:6px" placeholder="Cari mapel, kelas, atau nama paket…" oninput="rrCari(this.value)"><div style="max-height:34vh;overflow:auto;margin-top:6px">${ops.map(x=>`<label class="rr-pk" data-t="${esc((x.mt+' '+x.mp+' '+x.kl+' '+x.nm).toLowerCase())}"><input type="checkbox" class="rr-pkc" value="${esc(x.id)}" style="margin-top:3px"><span style="min-width:0">${lbl(x)}</span></label>`).join('')}</div>${waktu}`;
+    body=`<div style="font-weight:600">Paket soal <span class="mu" style="font-weight:400">(boleh pilih beberapa untuk jam yang sama)</span></div><input id="rr-q" class="in" type="search" style="width:100%;margin-top:6px" placeholder="Cari mapel, kelas, atau nama paket…" oninput="rrCari(this.value)"><div style="max-height:34vh;overflow:auto;margin-top:6px">${ops.map(x=>`<div class="rr-pkw" data-t="${esc((x.mt+' '+x.mp+' '+x.kl+' '+x.nm).toLowerCase())}"><label class="rr-pk"><input type="checkbox" class="rr-pkc" value="${esc(x.id)}" style="margin-top:3px" onchange="rrPkTog(this)"><span style="min-width:0">${lbl(x)}</span></label><div class="rr-kls" data-p="${esc(x.id)}" style="display:none;padding:0 0 10px 28px">${rrKlBox(x,'',null)}</div></div>`).join('')}</div>${waktu}`;
   }
   modal((j?'Ubah jadwal':'Tambah jadwal')+' · '+r.nm,body,[CANCEL,{t:'Simpan',c:'pri',f:()=>rrJadwalSimpan(rid,jid)}]);
 }
+function rrPkTog(cb){const w=cb.closest('.rr-pkw'),k=w&&w.querySelector('.rr-kls');if(k)k.style.display=cb.checked?'':'none';}
+function rrKelasEdit(jid,pid){
+  const x=(SPKL||[]).find(k=>k.id===pid),j=(RUL.jadwal||[]).find(k=>k.id===jid),e=$('rr-ke');
+  if(x&&e)e.innerHTML=rrKlBox(x,jid,j&&j.pk===pid?rrJKl(j,x):null);
+}
 function rrCari(q){
   q=String(q||'').toLowerCase().trim();
-  document.querySelectorAll('.rr-pk').forEach(e=>{e.style.display=!q||e.dataset.t.indexOf(q)>=0?'':'none';});
+  document.querySelectorAll('.rr-pkw').forEach(e=>{e.style.display=!q||e.dataset.t.indexOf(q)>=0?'':'none';});
 }
 function rrJadwalPin(id){
   rrKonfirm('Ganti PIN soal','PIN soal yang lama tidak berlaku lagi. Siswa yang belum masuk harus memakai PIN baru.','Ganti PIN',()=>{
@@ -5480,31 +5414,26 @@ function rrJadwalPin(id){
 }
 function rrJadwalSimpan(rid,jid){
   const p={ruangId:rid,tanggal:($('rr-tg')||{}).value||''};
-  if(jid){p.id=jid;p.paketId=($('rr-pe')||{}).value||'';}
-  else{
+  const pkOf=id=>(SPKL||[]).find(x=>x.id===id);
+  const kls=root=>[...(root?root.querySelectorAll('.rr-klc'):[])].filter(e=>e.checked).map(e=>e.value);
+  if(jid){
+    p.id=jid;p.paketId=($('rr-pe')||{}).value||'';
+    const x=pkOf(p.paketId),k=kls($('rr-ke'));
+    if(x&&klSel(x.kl).length){if(!k.length)return toast('Pilih minimal satu kelas peserta','er');p.kelasMap={};p.kelasMap[p.paketId]=k;}
+  }else{
     p.paketIds=[...document.querySelectorAll('.rr-pkc')].filter(e=>e.checked).map(e=>e.value);
     if(!p.paketIds.length)return toast('Centang minimal satu paket soal','er');
+    p.kelasMap={};
+    for(const id of p.paketIds){
+      const x=pkOf(id);if(!x||!klSel(x.kl).length)continue;
+      const k=kls([...document.querySelectorAll('.rr-kls')].find(e=>e.dataset.p===id));
+      if(!k.length)return toast('Pilih minimal satu kelas peserta untuk '+(x.mt||x.mp||x.nm),'er');
+      p.kelasMap[id]=k;
+    }
   }
   rpc('jadwalRuangSave',p).then(r=>{closeM();toast(jid?'Jadwal disimpan':((r.info&&r.info.n)||1)+' jadwal ditambahkan','ok');rrReload();}).catch(e=>toast(e.message,'er'));
 }
-function ujRuangHTML(){
-  const lama=ujRuangLamaHTML();
-  if(!isPAAdm())return lama;
-  return rrHTML()+`<details style="margin-top:18px"><summary style="cursor:pointer;font-weight:700;padding:6px 0">Tautan per ujian (cara lama)</summary><p class="mu" style="margin:4px 0 10px">Satu tautan per paket soal. Tetap berfungsi, tetapi lebih mudah memakai ruang ujian di atas.</p>${lama}</details>`;
-}
-function ujRuangLamaHTML(){
-  if(SPKL===null){spkLoad();return`<div class="card mu">${lbar('Memuat…')}</div>`;}
-  if(!SPKL.some(x=>x.fu))return'<p class="mu">Belum ada ujian yang dibuat. Buat ujian di tab Ujian Online, lalu tautannya muncul di sini.</p>';
-  const L=spkVisible().filter(x=>x.fu);
-  if(!L.length)return'<p class="mu">Tidak ada ujian yang cocok dengan filter.</p>';
-  const row=(lbl,id,url,ket)=>`<div style="margin-top:10px"><label for="${id}" style="font-weight:600">${lbl}</label><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:4px"><input id="${id}" class="in" style="flex:1;min-width:220px" readonly value="${esc(url)}" onfocus="this.select()"><button type="button" class="btn pri sm" onclick="ruCopy('${id}')">Salin</button><a class="btn ghost sm" href="${esc(url)}" target="_blank" rel="noopener">Buka</a></div>${ket?'<div class="mc-sub">'+ket+'</div>':''}</div>`;
-  const bar=`<div class="row" style="margin-bottom:10px;flex-wrap:wrap"><button type="button" class="btn ghost" onclick="ruShare('u')">Share link ujian</button><button type="button" class="btn ghost" onclick="ruShare('m')">Share link pengawas</button></div>`;
-  return bar+'<div class="spk">'+L.map(x=>{
-    const i=esc(x.id);
-    const mon=x.pk?row('Link monitoring (pengawas)','ru-m-'+i,pmUrl(x.pk)):`<div class="mc-sub" style="margin-top:10px">Link monitoring belum tersedia. Perbarui kode Apps Script lalu deploy ulang.</div>`;
-    return`<details class="ru-c st-${x.fs==='TUTUP'?'tutup':'buka'}" title="${x.fs==='TUTUP'?'Ujian ditutup':'Ujian dibuka'}"><summary><div class="spk-t" title="${esc(x.nm)}">${esc(x.nm)}</div></summary><div class="ru-b">${row('Link ujian (siswa)','ru-u-'+i,ujUrl(x.fk,x.fp))}${mon}</div></details>`;
-  }).join('')+'</div>';
-}
+function ujRuangHTML(){return isPAAdm()?rrHTML():'';}
 function ujHasilListHTML(){
   if(SPKL===null){spkLoad();return`<div class="card mu">${lbar('Memuat…')}</div>`;}
   const all=SPKL.filter(x=>x.fu);
