@@ -1295,55 +1295,44 @@ body.uj-mode>*:not(#uj):not(#pd){display:none!important}
 .pd-s:disabled{opacity:.55;cursor:default;box-shadow:none}
 .pd-s .rm-bd{background:#fff}
 .pd{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;overflow:hidden;font-family:inherit}
-.pd{background:#f1f5f9 linear-gradient(180deg,#e6f2ee 0,#f1f5f9 30vh) no-repeat;color:#0f172a;--pr:#00674F;--pr2:#005340;--pb:#e2e8f0;--pc:#f8fafc;--pa:#d97706;--pm:#64748b}
-.pd{padding:max(1.6vh,10px) max(1.6vw,10px);padding-top:calc(max(1.6vh,10px) + env(safe-area-inset-top,0px));padding-bottom:calc(max(1.6vh,10px) + env(safe-area-inset-bottom,0px));gap:max(1.4vh,8px)}
-/* Card 1: header = identitas soal */
-.pd-top{flex:none;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:2vw;padding:1.3vh 2vw calc(1.3vh + 6px);border-radius:16px;background:var(--pr);color:#fff;box-shadow:0 2px 10px rgba(0,103,79,.25)}
-.pd-id{min-width:0}
-.pd-ttl{font-weight:700;font-size:clamp(16px,3.4vh,40px);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pd-sub{display:flex;flex-wrap:wrap;gap:.4vh .6vw;margin-top:.5vh;font-size:clamp(12px,2.1vh,24px);color:rgba(255,255,255,.88);font-weight:500}
-.pd-sub span+span::before{content:"·";margin-right:.6vw}
-.pd-no{flex:none;font-weight:700;font-size:clamp(14px,2.6vh,30px);padding:.5vh 1.2vw;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;white-space:nowrap}
-.pd-no:empty,.pd-tm:empty{display:none}
-.pd-tm{flex:none;min-width:3.6em;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;font-size:clamp(22px,5vh,60px);line-height:1;color:#fff}
-.pd-tm.lo{color:#fecaca;animation:pdb 1s steps(2,jump-none) infinite}
+.pd.dk{background:#0b1220;color:#f8fafc;--pb:#334155;--pc:#16233a;--pa:#facc15;--pm:#a8b5c9}
+.pd.lt{background:#fff;color:#0f172a;--pb:#cbd5e1;--pc:#f1f5f9;--pa:#b45309;--pm:#475569}
+.pd-bar{flex:none;height:max(6px,1vh);background:var(--pb)}
+.pd-bar i{display:block;height:100%;width:100%;background:var(--pa);transition:width .25s linear}
+.pd.jeda .pd-bar i{background:#94a3b8}
+.pd-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:2vw;padding:1.4vh 3vw .4vh;font-size:clamp(14px,2.6vh,32px);color:var(--pm)}
+.pd-ttl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.pd-no{flex:none;font-weight:800;color:inherit}
+.pd.dk .pd-no{color:#f8fafc}.pd.lt .pd-no{color:#0f172a}
+.pd-tm{flex:none;min-width:3.6em;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;font-size:clamp(22px,5vh,64px);color:var(--pa)}
+.pd-tm.lo{color:#ef4444;animation:pdb 1s steps(2,jump-none) infinite}
 @keyframes pdb{50%{opacity:.35}}
-.pd.jeda .pd-tm::before{content:"JEDA  ";font-size:.45em;letter-spacing:.08em;color:rgba(255,255,255,.85)}
-.pd-bar{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.25)}
-.pd-bar i{display:block;height:100%;width:100%;background:#fbbf24;transition:width .25s linear}
-.pd.jeda .pd-bar i{background:#cbd5e1}
-/* Card 2: soal (di antara header & footer, tidak pernah menimpa keduanya) */
-.pd-main{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;padding:2.2vh 2.4vw;background:#fff;border:1px solid var(--pb);border-radius:16px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
-.pd-q{width:100%;flex:none;margin:auto 0;line-height:1.35;font-weight:600}
+.pd.jeda .pd-tm::before{content:"JEDA  ";font-size:.5em;letter-spacing:.08em;color:var(--pm)}
+.pd-main{flex:1;min-height:0;overflow:auto;padding:1vh 3vw 3vh;display:flex;flex-direction:column;justify-content:center}
+.pd-q{width:100%;line-height:1.35;font-weight:600}
 .pd-qt{white-space:pre-wrap;overflow-wrap:anywhere}
-.pd-q img{display:block;max-width:100%;max-height:var(--qi,min(7em,34vh));object-fit:contain;margin:.4em auto;background:#fff;border-radius:8px}
-.pd-op img{max-height:var(--oi,min(4em,16vh));margin:.3em 0 0}
-.pd-hint{margin-top:.6em;font-size:.6em;font-weight:600;color:var(--pr)}
-.pd-ops{display:grid;grid-template-columns:1fr 1fr;gap:.35em 1.6em;margin-top:.8em;font-size:.88em}
+.pd-q img{display:block;max-width:100%;max-height:30vh;object-fit:contain;margin:.4em auto;background:#fff;border-radius:8px}
+.pd-hint{margin-top:.6em;font-size:.6em;font-weight:600;color:var(--pm)}
+.pd-ops{display:grid;grid-template-columns:1fr 1fr;gap:.45em .8em;margin-top:.7em;font-size:.88em}
 .pd-ops.one{grid-template-columns:1fr}
-.pd-op{display:flex;gap:.6em;align-items:flex-start;padding:.15em 0;overflow-wrap:anywhere}
-.pd-op b{flex:none;width:1.6em;height:1.6em;display:grid;place-items:center;border-radius:50%;background:var(--pr);color:#fff;font-size:.9em;line-height:1}
+.pd-op{display:flex;gap:.55em;align-items:flex-start;background:var(--pc);border:2px solid var(--pb);border-radius:.45em;padding:.35em .6em;overflow-wrap:anywhere}
+.pd-op b{flex:none;width:1.6em;height:1.6em;display:grid;place-items:center;border-radius:50%;background:var(--pa);color:#fff;font-size:.9em;line-height:1}
+.pd.dk .pd-op b{color:#111827}
 .pd-op span{min-width:0;white-space:pre-wrap}
-.pd-c{text-align:center;max-width:1400px;margin:auto;width:100%}
-.pd-h1{color:var(--pr);font-weight:800;font-size:clamp(30px,8vh,96px);line-height:1.15}
+.pd-c{text-align:center;max-width:1400px;margin:0 auto;width:100%}
+.pd-h1{font-weight:800;font-size:clamp(30px,8vh,96px);line-height:1.15}
 .pd-h2{margin-top:1.2vh;font-size:clamp(18px,3.6vh,44px);color:var(--pm);font-weight:600}
 .pd-chips{display:flex;flex-wrap:wrap;gap:1.2vh 1.4vw;justify-content:center;margin-top:3.5vh}
-.pd-chips span{padding:.7vh 1.6vw;background:#fff;border:2px solid var(--pb);border-radius:999px;font-size:clamp(16px,3vh,36px);font-weight:700}
+.pd-chips span{padding:.7vh 1.6vw;border:2px solid var(--pb);border-radius:999px;font-size:clamp(16px,3vh,36px);font-weight:700}
 .pd-note{margin:3.5vh 0 0;font-size:clamp(13px,2.2vh,26px);color:var(--pm)}
-.pd-go{margin-top:4vh;padding:1.6vh 4vw;border:0;border-radius:14px;background:var(--pr);color:#fff;font:800 clamp(18px,3.6vh,42px) inherit;font-family:inherit;cursor:pointer;box-shadow:0 4px 12px rgba(0,103,79,.3)}
-.pd-go:hover{background:var(--pr2)}
-/* Card 3: footer = navigasi kontrol */
-.pd-ctl{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:1vh 1.4vw;background:#fff;border:1px solid var(--pb);border-radius:16px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
-.pd-fh{min-width:0;font-size:clamp(11px,1.8vh,15px);color:var(--pm);line-height:1.4}
-.pd-nav,.pd-tl{display:flex;align-items:center;gap:8px}
-.pd-tl{justify-content:flex-end}
-.pd-ctl button{height:clamp(44px,6.4vh,64px);min-width:clamp(44px,6.4vh,64px);padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--pb);border-radius:12px;background:#f8fafc;color:var(--pr);font:600 clamp(13px,2vh,18px) inherit;font-family:inherit;cursor:pointer}
-.pd-ctl button:hover{background:#ecfdf5;border-color:var(--pr)}
-.pd-ctl button.pri{background:var(--pr);border-color:var(--pr);color:#fff}
-.pd-ctl button.pri:hover{background:var(--pr2)}
-.pd-ctl svg{width:22px;height:22px;flex:none}
-@media(max-width:900px){.pd-fh{display:none}.pd-ctl{grid-template-columns:auto 1fr;}.pd-tl{justify-content:flex-end}}
-@media(max-width:560px){.pd-ctl button .pd-bl{display:none}.pd-top{grid-template-columns:minmax(0,1fr) auto}.pd-no{display:none}}
+.pd-go{margin-top:4vh;padding:1.6vh 4vw;border:0;border-radius:14px;background:var(--pa);color:#fff;font:800 clamp(18px,3.6vh,42px) inherit;font-family:inherit;cursor:pointer}
+.pd.dk .pd-go{color:#111827}
+.pd-ctl{position:absolute;left:50%;bottom:2vh;transform:translateX(-50%);display:flex;gap:8px;padding:8px 10px;border-radius:16px;background:rgba(15,23,42,.94);border:1px solid #334155;transition:opacity .3s;z-index:2}
+.pd-ctl button{width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:12px;background:#1e293b;color:#f8fafc;cursor:pointer}
+.pd-ctl button:hover{background:#334155}
+.pd-ctl svg{width:24px;height:24px}
+.pd.hide .pd-ctl{opacity:0;pointer-events:none}
+.pd.hide{cursor:none}
 .rm-bar{margin-bottom:8px}.rm-cap{font-size:.8rem;color:#64748b;font-weight:600;margin:0 2px 8px}
 .rm-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
 .rm-chip{flex:0 0 auto;text-align:left;border:1.5px solid #e2e8f0;background:#fff;border-radius:12px;padding:8px 12px;cursor:pointer;font:inherit;font-size:.8rem;color:#475569;max-width:260px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
@@ -1679,12 +1668,13 @@ function rmBar(){
   var sc2=e.querySelector('.rm-chips');if(sc2)sc2.scrollLeft=x;
 }
 /* ===== Ruang Proyektor (PID / Infocus): soal tampil besar & berjalan otomatis dari nomor 1 sampai akhir ===== */
-var PD={d:null,i:0,rem:0,run:0,last:0,tm:0,end:0,ht:0,wl:null};
+var PD={d:null,i:0,rem:0,run:0,last:0,tm:0,end:0,ht:0,th:'dk',wl:null};
 var PD_IC={
   prev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
   next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
   pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+  theme:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   full:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 00-2 2v3M16 3h3a2 2 0 012 2v3M8 21H5a2 2 0 01-2-2v-3M16 21h3a2 2 0 002-2v-3"/></svg>',
   out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>'
 };
@@ -1733,39 +1723,27 @@ function pdMuat(pin,tanpa){
 /* ----- Layar proyektor ----- */
 function pdSiap(d){
   clearInterval(RM.t);
-  PD={d:d,i:0,rem:((d.soal[0]&&d.soal[0].dt)||60)*1000,run:0,last:0,tm:0,end:0,ht:0,wl:null};
-  var o=document.createElement('div');o.id='pd';o.className='pd';
-  o.innerHTML='<div class="pd-top"><div class="pd-id"><div class="pd-ttl" id="pd-ttl"></div><div class="pd-sub" id="pd-sub"></div></div><div class="pd-no" id="pd-no"></div><div class="pd-tm" id="pd-tm"></div><div class="pd-bar"><i id="pd-pb"></i></div></div>'+
+  PD={d:d,i:0,rem:((d.soal[0]&&d.soal[0].dt)||60)*1000,run:0,last:0,tm:0,end:0,ht:0,th:PD.th||'dk',wl:null};
+  var o=document.createElement('div');o.id='pd';o.className='pd '+PD.th;
+  o.innerHTML='<div class="pd-bar"><i id="pd-pb"></i></div><div class="pd-top"><div class="pd-ttl" id="pd-ttl"></div><div class="pd-no" id="pd-no"></div><div class="pd-tm" id="pd-tm"></div></div>'+
     '<div class="pd-main" id="pd-main"></div>'+
     '<div class="pd-ctl" id="pd-ctl">'+
-      '<div class="pd-fh">Spasi: jeda · ← →: pindah soal · F: layar penuh</div>'+
-      '<div class="pd-nav">'+
-        '<button type="button" onclick="pdGo(-1)" aria-label="Soal sebelumnya" title="Soal sebelumnya (←)">'+PD_IC.prev+'<span class="pd-bl">Sebelumnya</span></button>'+
-        '<button type="button" class="pri" id="pd-pp" onclick="pdToggle()" aria-label="Jeda atau lanjutkan" title="Jeda / lanjutkan (Spasi)">'+PD_IC.pause+'</button>'+
-        '<button type="button" onclick="pdGo(1)" aria-label="Soal berikutnya" title="Soal berikutnya (→)"><span class="pd-bl">Berikutnya</span>'+PD_IC.next+'</button>'+
-      '</div>'+
-      '<div class="pd-tl">'+
-        '<button type="button" onclick="pdFull()" aria-label="Layar penuh" title="Layar penuh (F)">'+PD_IC.full+'</button>'+
-        '<button type="button" onclick="pdKeluar()" aria-label="Keluar" title="Keluar">'+PD_IC.out+'</button>'+
-      '</div>'+
+      '<button type="button" onclick="pdGo(-1)" aria-label="Soal sebelumnya" title="Soal sebelumnya (←)">'+PD_IC.prev+'</button>'+
+      '<button type="button" id="pd-pp" onclick="pdToggle()" aria-label="Jeda atau lanjutkan" title="Jeda / lanjutkan (Spasi)">'+PD_IC.pause+'</button>'+
+      '<button type="button" onclick="pdGo(1)" aria-label="Soal berikutnya" title="Soal berikutnya (→)">'+PD_IC.next+'</button>'+
+      '<button type="button" onclick="pdTheme()" aria-label="Ganti tema terang atau gelap" title="Terang / gelap (T)">'+PD_IC.theme+'</button>'+
+      '<button type="button" onclick="pdFull()" aria-label="Layar penuh" title="Layar penuh (F)">'+PD_IC.full+'</button>'+
+      '<button type="button" onclick="pdKeluar()" aria-label="Keluar" title="Keluar">'+PD_IC.out+'</button>'+
     '</div>';
   var gt=ujEl('uj');if(gt)gt.style.display='none';/* sembunyikan gerbang PIN agar tidak menutupi layar proyektor */
   document.body.appendChild(o);
   document.addEventListener('keydown',pdKey);
   document.addEventListener('mousemove',pdShowCtl);
   document.addEventListener('touchstart',pdShowCtl,{passive:true});
-  window.addEventListener('resize',pdFitSoon);
-  document.addEventListener('fullscreenchange',pdFitSoon);
-  try{if(window.ResizeObserver){PD.ro=new ResizeObserver(pdFitSoon);PD.ro.observe(ujEl('pd-main'));}}catch(e){}
+  window.addEventListener('resize',pdFit);
   window.onbeforeunload=function(){return 'Ujian di layar sedang berjalan.';};
-  var nm=(d.jd||d.mt||d.mp||''),sub=[];
-  ujEl('pd-ttl').textContent=nm;
-  if(RM&&RM.info&&RM.info.nm)sub.push('Ruang '+RM.info.nm);
-  if(d.mp&&d.mp!==nm)sub.push(d.mp);
-  if(d.mt&&d.mt!==nm&&d.mt!==d.mp)sub.push(d.mt);
-  if(d.kl)sub.push('Kelas '+rmKl(d.kl));
-  if(d.sm)sub.push(d.sm);
-  ujEl('pd-sub').innerHTML=sub.map(function(x){return '<span>'+ujEsc(x)+'</span>';}).join('');
+  var nm=(d.jd||d.mt||d.mp||'');
+  ujEl('pd-ttl').textContent=nm+(d.kl?' · Kelas '+rmKl(d.kl):'');
   pdReady();pdShowCtl();
 }
 function pdDt(i){var q=PD.d.soal[i];return ((q&&q.dt)||60)*1000;}
@@ -1780,7 +1758,7 @@ function pdReady(){
     (d.sm?'<div class="pd-h2">'+ujEsc(d.sm)+'</div>':'')+
     '<div class="pd-h2">'+ujEsc(d.mp)+(d.kl?' · Kelas '+ujEsc(rmKl(d.kl)):'')+'</div>'+
     '<div class="pd-chips"><span>'+n+' soal</span>'+ch+'<span>Total '+Math.ceil(tot/60)+' menit</span></div>'+
-    '<p class="pd-note">Soal akan berganti sendiri sesuai waktu. Spasi: jeda · ← →: pindah soal · F: layar penuh</p>'+
+    '<p class="pd-note">Soal akan berganti sendiri sesuai waktu. Spasi: jeda · ← →: pindah soal · F: layar penuh · T: terang/gelap</p>'+
     '<button type="button" class="pd-go" onclick="pdMulai()">Mulai Ujian</button></div>';
 }
 function pdMulai(){
@@ -1792,14 +1770,14 @@ function pdMulai(){
 }
 function pdOpsPendek(q){
   var L=q.op||[];
-  return !L.some(function(o){return o.g||/\n/.test(String(o.t))||String(o.t).length>40;});
+  return !L.some(function(o){return o.g||String(o.t).length>42;});
 }
 function pdSoal(){
   var d=PD.d,n=d.soal.length,q=d.soal[PD.i],h='<div class="pd-q" id="pd-q"><div class="pd-qt" dir="auto">'+ujEsc(q.s)+'</div>';
   (q.gq||[]).forEach(function(g){h+='<img src="'+g+'" alt="Gambar soal">';});
   if(q.t==='PG'||q.t==='PGK'){
     h+=(q.t==='PGK'?'<div class="pd-hint">Pilih semua jawaban yang benar.</div>':'')+'<div class="pd-ops'+(pdOpsPendek(q)?'':' one')+'">'+
-      (q.op||[]).map(function(o,j){return '<div class="pd-op"><b>'+String.fromCharCode(65+j)+'</b><span dir="auto">'+ujEsc(o.t)+(o.g?'<img class="pd-oi" src="'+o.g+'" alt="">':'')+'</span></div>';}).join('')+'</div>';
+      (q.op||[]).map(function(o,j){return '<div class="pd-op"><b>'+String.fromCharCode(65+j)+'</b><span dir="auto">'+ujEsc(o.t)+(o.g?'<img src="'+o.g+'" alt="">':'')+'</span></div>';}).join('')+'</div>';
   }else if(q.t==='BS'){
     h+='<div class="pd-ops"><div class="pd-op"><b>B</b><span>Benar</span></div><div class="pd-op"><b>S</b><span>Salah</span></div></div>';
   }else{
@@ -1809,38 +1787,13 @@ function pdSoal(){
   ujEl('pd-main').innerHTML=h;
   ujEl('pd-no').textContent='Soal '+(PD.i+1)+' / '+n;
   pdFit();pdTm();
-  Array.prototype.forEach.call(ujEl('pd-main').querySelectorAll('img'),function(im){im.addEventListener('load',pdFitSoon);if(im.decode)im.decode().then(pdFitSoon).catch(function(){});});
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(pdFitSoon);
-  setTimeout(pdFitSoon,150);setTimeout(pdFitSoon,600);
-}
-var pdFitT=0;
-function pdFitSoon(){
-  /* Hitung ulang ukuran teks setelah tata letak benar-benar selesai (layar penuh, gambar, font) */
-  cancelAnimationFrame(pdFitT);pdFitT=requestAnimationFrame(pdFit);
 }
 function pdFit(){
-  /* Cari ukuran huruf terbesar yang membuat seluruh soal (teks, gambar, pilihan) muat di card tanpa digulir.
-     Gambar mendapat jatah tinggi sebagian dari card; bila teks jadi terlalu kecil, jatah gambar dikurangi. */
   var q=ujEl('pd-q'),m=ujEl('pd-main');if(!q||!m)return;
-  var cs=getComputedStyle(m),
-    room=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),
-    rw=m.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),
-    top=Math.max(14,Math.round(Math.min(window.innerWidth/20,window.innerHeight/10)));
-  var nq=q.querySelectorAll('img:not(.pd-oi)').length,no=q.querySelectorAll('.pd-oi').length,
-    one=!!q.querySelector('.pd-ops.one'),orow=no?(one?no:Math.ceil(no/2)):0;
-  function ok(fs,s){
-    q.style.fontSize=fs+'px';
-    if(nq)q.style.setProperty('--qi',Math.max(40,Math.floor(room*.4*s/nq))+'px');
-    if(no)q.style.setProperty('--oi',Math.max(30,Math.floor(room*.28*s/orow))+'px');
-    return q.scrollHeight<=room+1&&q.scrollWidth<=rw+1;
-  }
-  for(var s=1,t=0;t<7;t++,s*=.75){
-    if(ok(top,s))return;
-    var lo=8,hi=top;
-    while(hi-lo>1){var mid=(hi+lo)>>1;if(ok(mid,s))lo=mid;else hi=mid;}
-    ok(lo,s);
-    if(lo>=18||(!nq&&!no))return;   /* teks sudah cukup besar, atau tidak ada gambar yang bisa dikecilkan */
-  }
+  var fs=Math.round(Math.min(window.innerWidth/20,window.innerHeight/10));
+  var cs=getComputedStyle(m),room=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  q.style.fontSize=fs+'px';
+  while(fs>18&&q.scrollHeight>room){fs-=2;q.style.fontSize=fs+'px';}
 }
 function pdTm(){
   var d=PD.d,tot=pdDt(PD.i),e=ujEl('pd-tm'),b=ujEl('pd-pb');if(!e)return;
@@ -1876,6 +1829,9 @@ function pdToggle(){
   var o=ujEl('pd');if(o)o.classList.toggle('jeda',!PD.run);
   pdTm();
 }
+function pdTheme(){
+  PD.th=PD.th==='dk'?'lt':'dk';var o=ujEl('pd');if(o){o.classList.remove('dk','lt');o.classList.add(PD.th);}
+}
 function pdFull(diam){
   var o=ujEl('pd');if(!o)return;
   try{
@@ -1895,14 +1851,14 @@ function pdKey(e){
   else if(k==='ArrowRight'||k==='PageDown'){e.preventDefault();pdGo(1);}
   else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();pdGo(-1);}
   else if(k==='f'||k==='F'){pdFull();}
+  else if(k==='t'||k==='T'){pdTheme();}
   pdShowCtl();
 }
 function pdKeluar(langsung){
   if(!langsung&&PD.run&&!confirm('Keluar dari layar ujian? Soal akan berhenti dan harus dimulai dari awal.'))return;
   clearInterval(PD.tm);clearTimeout(PD.ht);
   document.removeEventListener('keydown',pdKey);document.removeEventListener('mousemove',pdShowCtl);document.removeEventListener('touchstart',pdShowCtl);
-  window.removeEventListener('resize',pdFitSoon);document.removeEventListener('fullscreenchange',pdFitSoon);
-  try{if(PD.ro)PD.ro.disconnect();}catch(e){}window.onbeforeunload=null;
+  window.removeEventListener('resize',pdFit);window.onbeforeunload=null;
   try{if(PD.wl)PD.wl.release();}catch(e){}
   try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
   var o=ujEl('pd');if(o)o.remove();
