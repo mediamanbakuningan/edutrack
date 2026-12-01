@@ -1004,6 +1004,9 @@ html.pwa-can .pwa-btn{display:inline-flex}
 @media(prefers-reduced-motion:reduce){.lbar-f{transition:none}}
 /* ===== Garis biru berputar mengelilingi kotak login saat proses masuk ===== */
 .login{position:relative}
+.login:has(>.lring){border-color:rgba(30,86,224,.16);box-shadow:0 0 0 2px rgba(30,86,224,.16),0 0 0 6px color-mix(in srgb,var(--pr,#1e56e0) 12%,transparent),0 30px 60px -24px rgba(22,58,156,.45)}
+.ujld{position:relative;box-sizing:border-box;width:min(320px,80vw);height:96px;margin:0 auto 12px;border-radius:18px;background:#fff;border:2px solid rgba(30,86,224,.16);box-shadow:0 0 0 4px color-mix(in srgb,var(--pr,#1e56e0) 12%,transparent)}
+.ujw .ujld{margin-top:20vh}
 .lring{position:absolute;inset:-2px;border-radius:inherit;padding:3px;overflow:hidden;pointer-events:none;z-index:3;
   background:rgba(30,86,224,.16);
   -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;
@@ -1114,7 +1117,7 @@ function installApp(){
   /* Halaman ujian/ruang ujian: langsung "Memuat…" tanpa kutipan */
   var sp=new URLSearchParams(location.search),ru=sp.has('ruang')||sp.has('r'),
       uj=ru||sp.has('ujian')||sp.has('pantau')||sp.has('lihat')||location.pathname.split('/').filter(Boolean).length===4;
-  if(uj){var sq=document.getElementById('sq');if(sq)sq.outerHTML='<div class="ujc ujm" role="status" aria-live="polite" style="min-width:min(320px,80vw)">'+(ru?'Memuat ruang ujian…':'Memuat ujian…')+'</div>';return;}
+  if(uj){var sq=document.getElementById('sq');if(sq)sq.outerHTML='<div class="ujld" role="status" aria-label="Memuat"><div class="lring" aria-hidden="true"></div></div>';return;}
   if(t)t.textContent=q[0];if(c)c.textContent=q[1];
 })();
 </script>
@@ -1455,7 +1458,7 @@ function rmBoot(){
   var q=new URLSearchParams(location.search),k=(q.get('r')||q.get('ruang')||'').trim().toLowerCase();
   RM={kode:k,info:null,role:'s',nisn:'',tk:'',jid:'',manual:0,d:null,t:0,redraw:0};
   UJ={kode:'',info:null,tk:'',soal:[],jw:{},kl:0,aktif:false,done:false,sending:false,timeUp:false,lastLeave:0,dlg:false,p0:0,dur:0,nama:'',kelas:'',tmr:0};
-  ujShow('<div class="ujw"><div class="ujc ujm">Memuat ruang ujian…</div></div>');
+  ujShow('<div class="ujw"><div class="ujld" role="status" aria-label="Memuat"><div class="lring" aria-hidden="true"></div></div></div>');
   if(!/^[a-z0-9]{3,20}$/.test(k)){ujShow(ujErrHTML('Tautan ruang ujian tidak valid'));return;}
   ujApi('ruangInfo',{kode:k}).then(function(d){RM.info=d;rmGate('');}).catch(function(e){ujShow(ujErrHTML(e.message));});
 }
@@ -1578,7 +1581,7 @@ function ujBoot(){
   document.body.classList.add('uj-mode');
   var k=(ujPath()||new URLSearchParams(location.search).get('ujian')||'').toLowerCase();
   UJ={kode:k,info:null,tk:'',soal:[],jw:{},kl:0,aktif:false,done:false,sending:false,timeUp:false,lastLeave:0,dlg:false,p0:0,dur:0,nama:'',kelas:'',tmr:0};
-  ujShow('<div class="ujw"><div class="ujc ujm">Memuat ujian…</div></div>');
+  ujShow('<div class="ujw"><div class="ujld" role="status" aria-label="Memuat"><div class="lring" aria-hidden="true"></div></div></div>');
   if(!/^[a-z0-9]{6,20}$/.test(k)&&!/^[a-z0-9-]+(\/[a-z0-9-]+){3}$/.test(k)){ujShow(ujErrHTML('Tautan ujian tidak valid'));return;}
   ujApi('ujianInfo',{kode:k}).then(function(d){UJ.info=d;ujGate('');}).catch(function(e){ujShow(ujErrHTML(e.message));});
 }
@@ -1891,7 +1894,7 @@ function navItems(){
   return tabsFor(u.r).map(t=>Object.assign({on:S.tab===t.k},t));
 }
 const inisial=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(w=>(w[0]||'').toUpperCase()).join('')||'?';
-let CFG={nama:'EduTrack',tag:'Sistem Administrasi Madrasah',sek:'',logo:'',q:[],wr:''},NT=[],NTA=[],CGD=null;
+let CFG={nama:'EduTrack',tag:'Sistem Administrasi Madrasah',sek:'',logo:'',q:[],wr:'',wm:'0',ru:'1'},NT=[],NTA=[],CGD=null;
 function brandHtml(n){
   n=String(n||'');
   const m=/^(.*[a-z])([A-Z][a-z]*)$/.exec(n);
@@ -1901,6 +1904,7 @@ function brandHtml(n){
   return esc(n);
 }
 const logoPv=logo=>`<span class="lg" aria-hidden="true">${logo?`<img src="${esc(logo)}" alt="">`:'<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="url(#etg)"/><rect x="9" y="22" width="5.5" height="9" rx="2.2" fill="#fff" opacity=".6"/><rect x="17.2" y="16" width="5.5" height="15" rx="2.2" fill="#fff" opacity=".8"/><rect x="25.5" y="9" width="5.5" height="22" rx="2.2" fill="#fff"/></svg>'}</span>`;
+const cfgMod=(k,def)=>{const v=CFG[k];return(v===undefined||v===null||v==='')?def:(v===true||v===1||v==='1'||v==='true');};
 function cfgShade(h,f){
   const n=parseInt(h.slice(1),16),k=x=>Math.max(0,Math.min(255,Math.round(x*f)));
   return '#'+[n>>16,(n>>8)&255,n&255].map(x=>k(x).toString(16).padStart(2,'0')).join('');
@@ -1936,7 +1940,7 @@ function ntOpen(){
   if(NT.length){try{localStorage.setItem(ntSeenKey(),NT.reduce((m,x)=>x.t>m?x.t:m,''));}catch(_){}ntBell();}
 }
 function cfgInit(){
-  if(!CGD)CGD={nama:CFG.nama,tag:CFG.tag,sek:CFG.sek,logo:CFG.logo,wr:CFG.wr||'',q:(CFG.q||[]).map(x=>({t:x.t,l:x.l||''}))};
+  if(!CGD)CGD={nama:CFG.nama,tag:CFG.tag,sek:CFG.sek,logo:CFG.logo,wr:CFG.wr||'',wm:cfgMod('wm',false)?'1':'0',ru:cfgMod('ru',true)?'1':'0',q:(CFG.q||[]).map(x=>({t:x.t,l:x.l||''}))};
   return CGD;
 }
 function cfgIn(k,v){cfgInit()[k]=v;cfgPv();}
@@ -1977,7 +1981,7 @@ function cfgLogo(inp){
 function cfgSave(){
   const d=cfgInit();
   if(!String(d.nama||'').trim())return toast('Nama aplikasi wajib diisi','er');
-  rpc('saveCfg',{cfg:{nama:String(d.nama).trim(),tag:d.tag,sek:d.sek,logo:d.logo,wr:d.wr,q:d.q.filter(x=>String(x.t||'').trim())}})
+  rpc('saveCfg',{cfg:{nama:String(d.nama).trim(),tag:d.tag,sek:d.sek,logo:d.logo,wr:d.wr,wm:d.wm,ru:d.ru,q:d.q.filter(x=>String(x.t||'').trim())}})
     .then(()=>{toast('Pengaturan tersimpan','ok');CGD=null;render(true);}).catch(e=>toast(e.message,'er'));
 }
 function ntEdit(id){
@@ -2006,6 +2010,9 @@ function aCfg(){
   `<div class="card mt"><h3>Logo &amp; warna</h3><div class="row" style="gap:14px;align-items:center;margin-top:10px"><div class="cfg-logo" id="cfg-lg"></div><div class="row"><label class="btn ghost sm" style="cursor:pointer">Pilih logo<input type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="cfgLogo(this)"></label><button class="btn ghost sm" id="cfg-lgd" onclick="cfgLogoDel()">Pakai logo bawaan</button></div></div>`+
     ``+
     `<div class="row" style="margin-top:14px;align-items:center;gap:10px"><label for="cf-w" style="margin:0">Warna utama (mode terang)</label><input id="cf-w" type="color" value="${esc(d.wr||'#1e56e0')}" oninput="cfgIn('wr',this.value)" style="width:48px;height:34px;border:0;background:none;padding:0"><button class="btn ghost sm" onclick="cfgWrDel()">Kembalikan bawaan</button></div></div>`+
+  `<div class="card mt"><h3>Modul halaman login</h3><p class="mu">Atur tab yang tampil di halaman masuk. Modul yang dinonaktifkan hanya disembunyikan, data dan kodenya tidak dihapus.</p>`+
+    `<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:12px"><input type="checkbox" ${d.wm==='1'?'checked':''} onchange="cfgIn('wm',this.checked?'1':'0')"> Modul Wali Murid</label>`+
+    `<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:10px"><input type="checkbox" ${d.ru==='1'?'checked':''} onchange="cfgIn('ru',this.checked?'1':'0')"> Modul Ruang Ujian</label></div>`+
   aNtCard();
 }
 function aNtCard(){
@@ -2468,12 +2475,14 @@ function savePdf(o){
 }
 
 function vLogin(){
+  const mW=cfgMod('wm',false),mU=cfgMod('ru',true);
+  if((S.lm==='wali'&&!mW)||(S.lm==='ujian'&&!mU))S.lm='staf';
   const w=S.lm==='wali',uj=S.lm==='ujian';
   return`<div class="login card">${logoSvg("lg-xl")}<h1>${esc(CFG.nama)}</h1>${CFG.tag?`<p class="mu">${esc(CFG.tag)}</p>`:''}${CFG.sek?`<p class="mu">${esc(CFG.sek)}</p>`:''}`+
-    `<div class="lmt" role="tablist" aria-label="Jenis akun">`+
-    `<button type="button" class="lmt-b ${!w?'on':''}" role="tab" aria-selected="${!w?'true':'false'}" onclick="lmSet('staf')">Guru &amp; Staf</button>`+
-    `<button type="button" class="lmt-b ${w?'on':''}" role="tab" aria-selected="${w?'true':'false'}" onclick="lmSet('wali')">Wali Murid</button>`+
-    `<button type="button" class="lmt-b ${uj?'on':''}" role="tab" aria-selected="${uj?'true':'false'}" onclick="lmSet('ujian')">Ruang Ujian</button></div>`+
+    ((mW||mU)?`<div class="lmt" role="tablist" aria-label="Jenis akun">`+
+    `<button type="button" class="lmt-b ${!w&&!uj?'on':''}" role="tab" aria-selected="${!w&&!uj?'true':'false'}" onclick="lmSet('staf')">Guru &amp; Staf</button>`+
+    (mW?`<button type="button" class="lmt-b ${w?'on':''}" role="tab" aria-selected="${w?'true':'false'}" onclick="lmSet('wali')">Wali Murid</button>`:'')+
+    (mU?`<button type="button" class="lmt-b ${uj?'on':''}" role="tab" aria-selected="${uj?'true':'false'}" onclick="lmSet('ujian')">Ruang Ujian</button>`:'')+`</div>`:'')+
     (uj
       ?ruLoginHTML()
       :w
@@ -5252,6 +5261,8 @@ function ruTgl(v){
   return d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 }
 function ruHariIni(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+/* Anjuran yang ditambahkan ke setiap pesan WhatsApp otomatis */
+const RU_INSTALL="Belum pernah install? Klik *Install Aplikasi* di halaman login.\n\n";
 function ruWa(t){window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener');}
 /* ===== Ruang Ujian (admin): satu tautan per ruang untuk siswa & pengawas, jadwal banyak soal ===== */
 let RUL=null,RULB=false;
@@ -5356,20 +5367,21 @@ function rrWaJadwal(rid,jid){
   const r=rrR(rid),j=(RUL.jadwal||[]).find(x=>x.id===jid);if(!r||!j)return;
   const x=(SPKL||[]).find(k=>k.id===j.pk),pkt=x?(x.mt||x.mp||x.nm)+(x.kl?' · Kelas '+rrJKl(j,x).join(', '):''):'-';
   const nmr=r.nm+(r.tp?' ('+r.tp+')':'');
-  const t='*PENGAWAS '+r.nm.toUpperCase()+'*\n\nAssalamu\'alaikum wr. wb.\nBerikut informasi pengawasan ujian online:\n\n'
-    +'Ruang: '+nmr+'\nTanggal: '+ruTgl(j.tgl)+'\nPaket soal: '+pkt+'\n\n'
-    +'Link: '+rmDomain()+'\nPIN pengawas: *'+r.pin+'*\nPIN soal: *'+(j.pn||'-')+'*\n\n'
-    +'Cara masuk pengawas:\n- Buka link, pilih tab *Ruang Ujian*, pilih *'+r.nm+'*, lalu pilih *Pengawas* dan isi PIN pengawas.\n\n'
-    +'Cara masuk siswa ke ruang ujian:\n1. Buka link, pilih tab *Ruang Ujian*, lalu pilih *'+r.nm+'*.\n2. Pilih *Siswa*, tulis NISN, lalu klik *Masuk Ujian*.\n3. Pilih paket soal yang akan dikerjakan.\n4. Masukkan *PIN soal* dari pengawas, lalu klik *Mulai Ujian*.\n- PIN soal diberikan kepada siswa saat ujian dimulai (sesuai jam pelajaran).\n- Jangan menutup atau me-refresh halaman saat ujian berlangsung.\n\n'
-    +'Catatan: PIN ini khusus pengawas, mohon tidak dibagikan sebelum ujian dimulai.\n\nJazakumullah khairan.';
+  const t="*PENGAWAS "+r.nm.toUpperCase()+"*\n\nAssalamu'alaikum wr. wb.\nJadwal pengawasan ujian online:\n\n"
+    +"Ruang: "+nmr+"\nTanggal: "+ruTgl(j.tgl)+"\nPaket soal: "+pkt+"\n\n"
+    +"Link: "+rmDomain()+"\nPIN pengawas: *"+r.pin+"*\nPIN soal: *"+(j.pn||'-')+"*\n\n"
+    +"Masuk pengawas: buka link → tab *Ruang Ujian* → pilih *"+r.nm+"* → *Pengawas* → isi PIN pengawas.\n"
+    +"Masuk siswa: tab *Ruang Ujian* → pilih *"+r.nm+"* → *Siswa* → isi NISN → pilih paket → isi PIN soal → *Mulai Ujian*.\n"
+    +"PIN soal diberikan saat ujian dimulai. Jangan tutup atau refresh halaman saat ujian.\n\n"
+    +RU_INSTALL+"PIN ini khusus pengawas, jangan dibagikan sebelum ujian dimulai.\n\nJazakumullah khairan.";
   ruWa(t);
 }
 function rrWa(id,j){
   const r=rrR(id);if(!r)return;
   const url=rmDomain();
   const t=j==='s'
-    ?"*"+r.nm.toUpperCase()+"*\n\nAssalamu'alaikum wr. wb.\nBerikut link ruang ujian online:\n"+url+"\n\nCara masuk:\n- Buka link, pilih tab *Ruang Ujian*, pilih *"+r.nm+"*, lalu pilih *Siswa* dan isi NISN.\n- Soal yang tampil mengikuti jadwal ujian kelas masing-masing.\n- Jangan menutup atau me-refresh halaman saat ujian.\n\nJazakumullah khairan."
-    :"*"+r.nm.toUpperCase()+" (PENGAWAS)*\n\nAssalamu'alaikum wr. wb.\nBerikut link monitoring ruang ujian:\n"+url+"\n\nCara masuk:\n- Buka link, pilih tab *Ruang Ujian*, pilih *"+r.nm+"*, lalu pilih *Pengawas*.\n- Masukkan PIN: *"+r.pin+"*\n- Pantau siswa per sesi sesuai jadwal hari ini.\n\nCatatan: link dan PIN ini khusus pengawas, mohon tidak dibagikan kepada siswa.\n\nJazakumullah khairan.";
+    ?"*"+r.nm.toUpperCase()+"*\n\nAssalamu'alaikum wr. wb.\nLink ujian online: "+url+"\n\nCara masuk: buka link → tab *Ruang Ujian* → pilih *"+r.nm+"* → *Siswa* → isi NISN.\nSoal tampil sesuai jadwal kelas. Jangan tutup atau refresh halaman saat ujian.\n\n"+RU_INSTALL+"Jazakumullah khairan."
+    :"*"+r.nm.toUpperCase()+" (PENGAWAS)*\n\nAssalamu'alaikum wr. wb.\nLink monitoring ujian: "+url+"\n\nCara masuk: buka link → tab *Ruang Ujian* → pilih *"+r.nm+"* → *Pengawas* → PIN: *"+r.pin+"*\nPantau siswa per sesi sesuai jadwal hari ini.\n\n"+RU_INSTALL+"Link dan PIN ini khusus pengawas, jangan dibagikan ke siswa.\n\nJazakumullah khairan.";
   ruWa(t);
 }
 function rrPaketOpsi(){return(SPKL||[]).filter(x=>x.fu&&x.fm==='IN').sort((a,b)=>String(a.mt||a.mp||a.nm).localeCompare(String(b.mt||b.mp||b.nm),'id')||String(a.kl).localeCompare(String(b.kl),'id',{numeric:true}));}
@@ -8641,11 +8653,11 @@ function wjCell(c){
 function wJdToday(d){
   const D=wJdData(d),cfg=d.jdc||JDCFG,today=new Date().getDay()||7,row=D.cells[today]||{};
   const list=Object.keys(row).map(Number).sort((a,b)=>a-b).map(j=>{
-    const c=row[j];
-    return`<div class="mu" style="font-size:.88rem;margin-top:6px">Jam ke-${j} <span style="opacity:.8">(${jdWk(cfg,j,j)})</span> \u00B7 <b>${esc(c.m)}</b>${c.g?' ('+esc(c.g)+')':''}</div>`;
+    const c=wjCell(row[j]);
+    return`<div class="jr ${c.cls}" style="${c.st}"><div class="jl">Jam ke-${j}<div class="jdc-g">${jdWk(cfg,j,j)}</div></div><div>${c.html||'<span class="mu">\u2014</span>'}</div></div>`;
   }).join('');
   return`<div class="card mt"><div class="bt" style="flex-wrap:wrap"><h3>Jadwal hari ini \u00B7 ${esc(JD_HARI[today]||'')}</h3><button type="button" class="btn ghost" onclick="go('wjdw')">Jadwal lengkap</button></div>`+
-    (D.n?(list||`<p class="mu mt">Tidak ada jadwal pelajaran hari ini.</p>`):`<p class="mu mt">Belum ada jadwal pelajaran untuk kelas ini.</p>`)+`</div>`;
+    (D.n?(list?`<div class="jdm">${list}</div>`:`<p class="mu mt">Tidak ada jadwal pelajaran hari ini.</p>`):`<p class="mu mt">Belum ada jadwal pelajaran untuk kelas ini.</p>`)+`</div>`;
 }
 function wJadwal(){
   const d=WD||{sw:{},jdg:[]},sw=d.sw||{},D=wJdData(d),cfg=d.jdc||JDCFG,today=new Date().getDay()||7;
