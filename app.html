@@ -607,6 +607,18 @@ html{scroll-behavior:smooth}
 .lmt{display:flex;gap:6px;background:var(--t1);border-radius:14px;padding:5px;margin:14px 0 4px}
 .lmt-b{flex:1;border:0;background:transparent;border-radius:10px;padding:9px 10px;font:inherit;font-size:.86rem;font-weight:600;color:var(--mu);cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
 .lmt-b{padding:9px 6px;font-size:.8rem}
+@property --ruang{syntax:'<angle>';inherits:false;initial-value:0deg}
+.ru-list{display:grid;gap:10px;margin-top:14px}
+.ru-box{margin-top:14px;padding:16px;border:1px solid var(--bd);border-radius:12px;text-align:center;color:var(--mu);font-size:.9rem;position:relative}
+.ru-room{position:relative;width:100%;padding:14px 16px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font:inherit;font-weight:600;font-size:.95rem;cursor:pointer;text-align:center}
+.ru-room:hover:not(:disabled){border-color:var(--pr);color:var(--pr)}
+.ru-room:disabled:not(.ru-load){opacity:.5;cursor:default}
+.ru-load::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:2.5px;pointer-events:none;
+  background:conic-gradient(from var(--ruang),transparent 0 62%,#1e56e0 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:ruSpin 1s linear infinite}
+@keyframes ruSpin{to{--ruang:360deg}}
+@media (prefers-reduced-motion:reduce){.ru-load::after{animation-duration:3s}}
 .lmt-b.on{background:var(--card);color:var(--pr);box-shadow:0 4px 12px -6px rgba(30,86,224,.4)}
 .lmt-b:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
 
@@ -2414,30 +2426,29 @@ function vLogin(){
     `<button type="button" class="lmt-b ${w?'on':''}" role="tab" aria-selected="${w?'true':'false'}" onclick="lmSet('wali')">Wali Murid</button>`+
     `<button type="button" class="lmt-b ${uj?'on':''}" role="tab" aria-selected="${uj?'true':'false'}" onclick="lmSet('ujian')">Ruang Ujian</button></div>`+
     (uj
-      ?ruLoginHTML()+`<form onsubmit="ruGo(event)" style="margin-top:10px"><label for="rk">${RLG&&RLG.length?'Atau ketik kode ruang':'Kode ruang ujian'}</label><input id="rk" class="in" required maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Contoh: ruang1"><button class="btn pri w" style="margin-top:16px">Masuk Ruang Ujian</button></form>`
+      ?ruLoginHTML()
       :w
       ?`<form onsubmit="login(event)"><label for="ni">NISN anak</label><input id="ni" class="in" required inputmode="numeric" autocomplete="off" placeholder="Contoh: 0091234567"><button id="lb" class="btn pri w" style="margin-top:16px">Masuk sebagai Wali Murid</button></form>`
       :`<form onsubmit="login(event)"><label for="u">Username</label><input id="u" class="in" required autocomplete="username" placeholder=""><label for="p">Kata sandi</label><div class="pw"><input id="p" type="password" class="in" required autocomplete="current-password"><button type="button" id="pwb" class="pwt" onclick="togPw()" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi">${ico('eye')}</button></div><button id="lb" class="btn pri w" style="margin-top:16px">Masuk</button></form>`)+
     `<button type="button" class="pwa-btn alt" onclick="installApp()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Install Aplikasi</button>`+
     `<p class="mu" style="margin-top:14px">@2026 All Rights Reserved | albustomipauzi</p></div>`;
 }
-let RLG=null,RLGB=false;
+let RLG=null,RLGB=false,RLE=false;
 function ruLoad(){
-  if(RLGB)return;RLGB=true;
-  ujApi('ruangDaftar',{}).then(d=>{RLGB=false;RLG=Array.isArray(d)?d:[];if(!S.user&&S.lm==='ujian')render();}).catch(()=>{RLGB=false;RLG=[];if(!S.user&&S.lm==='ujian')render();});
+  if(RLGB)return;RLGB=true;RLE=false;
+  const sel=()=>!S.user&&S.lm==='ujian';
+  ujApi('ruangDaftar',{}).then(d=>{RLGB=false;RLG=Array.isArray(d)?d:[];if(sel())render();}).catch(()=>{RLGB=false;RLE=true;RLG=[];if(sel())render();});
 }
 function ruLoginHTML(){
-  if(RLG===null){ruLoad();return'<p class="mu" style="margin:14px 0 4px">Memuat daftar ruang…</p>';}
-  if(!RLG.length)return'';
-  return'<div style="display:grid;gap:8px;margin-top:14px">'+RLG.map(r=>`<button type="button" class="btn pri w" onclick="ruPilih('${esc(r.kode)}')">${esc(r.nm)}</button>`).join('')+'</div>';
+  if(RLG===null){ruLoad();return'<div class="ru-box ru-load" role="status" aria-live="polite">Memuat ruang ujian…</div>';}
+  if(RLE)return'<div class="ru-box">Daftar ruang gagal dimuat.<button type="button" class="btn ghost w" style="margin-top:10px" onclick="RLG=null;render()">Coba lagi</button></div>';
+  if(!RLG.length)return'<div class="ru-box">Belum ada ruang ujian yang aktif.</div>';
+  return'<div class="ru-list">'+RLG.map(r=>`<button type="button" class="ru-room" onclick="ruPilih('${esc(r.kode)}',this)">${esc(r.nm)}</button>`).join('')+'</div>';
 }
-function ruPilih(k){location.href=location.origin+'/?r='+encodeURIComponent(k);}
-function ruGo(e){
-  e.preventDefault();
-  let v=($('rk').value||'').trim().toLowerCase();
-  const m=/[?&](?:r|ruang)=([a-z0-9]+)/.exec(v);if(m)v=m[1];
-  if(!/^[a-z0-9]{3,20}$/.test(v))return toast('Kode ruang tidak valid','er');
-  location.href=location.origin+'/?r='+v;
+function ruPilih(k,el){
+  document.querySelectorAll('.ru-room').forEach(b=>{b.disabled=true;});
+  if(el)el.classList.add('ru-load');
+  location.href=location.origin+'/?r='+encodeURIComponent(k);
 }
 function lmSet(m){if(S.lm===m)return;S.lm=m;if(m==='ujian')RLG=null;render();}
 function glClose(el){if(!el)return;clearTimeout(el._t);el.classList.remove('show');setTimeout(()=>el.remove(),450);}
@@ -5174,6 +5185,7 @@ function vUjian(){
   S.up='';
   const head=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Ujian Online</h2></div>`;
   if(S.ujt==='set')return tabs+head+`</div>`+ujSetHTML();
+  if(S.ujt==='ruang'&&isPAAdm())return tabs+`<div style="margin-top:12px">`+rrHTML()+`</div>`;
   if(S.ujt==='ruang')return tabs+head+spkFilterHTML()+`</div>`+ujRuangHTML();
   if(S.ujt==='hasil')return tabs+head+spkFilterHTML()+`</div>`+ujHasilListHTML();
   return tabs+head+spkFilterHTML()+`</div>`+spkHTML();
@@ -5301,8 +5313,10 @@ function rrHTML(){
   const pk={};(SPKL||[]).forEach(x=>{pk[x.id]=x;});
   const hari=ruHariIni();
   const head=`<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:4px 0 12px"><div style="min-width:0"><h3 style="margin:0">Ruang ujian</h3></div><button type="button" class="btn pri ic" title="Tambah ruang" aria-label="Tambah ruang" onclick="rrRuangForm('')">${ico('plus')}</button></div>`;
-  if(!RUL.ruang.length)return head+'<p class="mu">Belum ada ruang. Klik &quot;Tambah ruang&quot;, lalu atur jadwal ujiannya.</p>';
-  return head+'<div class="rr-g">'+RUL.ruang.map(r=>rrCard(r,pk,hari)).join('')+'</div>';
+  if(!RUL.ruang.length)return head+'<p class="mu">Belum ada ruang. Klik tombol + untuk menambah ruang, lalu atur jadwal ujiannya.</p>';
+  const ak=RUL.ruang.filter(r=>r.aktif),off=RUL.ruang.filter(r=>!r.aktif);
+  return head+(ak.length?'<div class="rr-g">'+ak.map(r=>rrCard(r,pk,hari)).join('')+'</div>':'<p class="mu">Tidak ada ruang aktif.</p>')
+    +(off.length?`<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700;padding:6px 0">Ruang nonaktif (${off.length})</summary><div class="rr-g" style="margin-top:8px">${off.map(r=>rrCard(r,pk,hari)).join('')}</div></details>`:'');
 }
 function rrCard(r,pk,hari){
   const id=esc(r.id),url=rmUrl(r.kode),ush=rmShort(r.kode);
@@ -5314,13 +5328,12 @@ function rrCard(r,pk,hari){
   const b=(t,f,c,i)=>`<button type="button" class="btn ${c||'ghost'} sm ic" title="${t}" aria-label="${t}" onclick="${f}">${ico(i)}</button>`;
   return`<div class="card rr-c${r.aktif?'':' off'}">
 <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0;overflow-wrap:anywhere">${esc(r.nm)}</h3><span class="badge ${r.aktif?'b-ok':'b-er'}">${r.aktif?'AKTIF':'NONAKTIF'}</span></div>
-<div style="margin-top:10px"><label for="rr-u-${id}" style="font-weight:600">Link ruang (siswa &amp; pengawas)</label><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:4px"><input id="rr-u-${id}" class="in" style="flex:1;min-width:200px" readonly value="${esc(ush)}" onfocus="this.select()"><button type="button" class="btn pri sm ic" title="Salin link" aria-label="Salin link" onclick="ruCopy('rr-u-${id}')">${ico('copy')}</button><a class="btn ghost sm ic" title="Buka link" aria-label="Buka link" href="${esc(url)}" target="_blank" rel="noopener">${ico('ext')}</a></div></div>
-<div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px"><span style="font-weight:600">PIN pengawas</span><span class="rr-pin">${esc(r.pin)}</span>${b('Salin PIN',`rrSalin('${esc(r.pin)}','PIN disalin')`,'','copy')}${b('Ganti PIN',`rrPinReset('${id}')`,'','idreset')}</div>
-<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${b('Kirim ke siswa',`rrWa('${id}','s')`,'','users')}${b('Kirim ke pengawas',`rrWa('${id}','p')`,'','kes')}</div>
+<div class="mu" style="margin-top:6px">Kode ruang: <b>${esc(r.kode)}</b></div>
+<div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px"><span style="font-weight:600">PIN pengawas</span><span class="rr-pin">${esc(r.pin)}</span>${b('Ganti PIN',`rrPinReset('${id}')`,'','idreset')}</div>
 <div class="rr-h">Jadwal ujian</div>
 ${nx.length?nx.map(it).join(''):'<p class="mu" style="margin:6px 0">Belum ada jadwal yang akan datang.</p>'}
 ${ps.length?`<details style="margin-top:6px"><summary style="cursor:pointer;font-size:.85rem" class="mu">Jadwal lampau (${ps.length})</summary>${ps.map(it).join('')}</details>`:''}
-<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px;border-top:1px solid var(--bd);padding-top:12px">${b('Tambah jadwal',`rrJadwalForm('${id}','')`,'pri','izin')}${b('Ubah nama',`rrRuangForm('${id}')`,'','edit')}${b(r.aktif?'Nonaktifkan':'Aktifkan',`rrAktif('${id}')`,'','power')}${b('Hapus ruang',`rrRuangDel('${id}')`,'','trash')}</div>
+<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px;border-top:1px solid var(--bd);padding-top:12px">${b('Tambah jadwal',`rrJadwalForm('${id}','')`,'pri','izin')}${b('Ubah ruang',`rrRuangForm('${id}')`,'','edit')}${b(r.aktif?'Nonaktifkan':'Aktifkan',`rrAktif('${id}')`,'','power')}${b('Hapus ruang',`rrRuangDel('${id}')`,'','trash')}</div>
 </div>`;
 }
 function rrKonfirm(judul,pesan,label,fn){modal(judul,`<p class="mu" style="margin-top:0">${pesan}</p>`,[CANCEL,{t:label,c:'pri',f:()=>{closeM();fn();}}]);}
