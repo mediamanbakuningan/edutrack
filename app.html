@@ -1111,6 +1111,10 @@ function installApp(){
     ["Disiplin adalah cara paling sederhana untuk mencintai pekerjaan sendiri.",""],
     ["Guru yang terus belajar akan selalu punya sesuatu yang segar untuk diberikan.",""]
   ],q=Q[Math.floor(Math.random()*Q.length)],t=document.getElementById('sq-t'),c=document.getElementById('sq-s');
+  /* Halaman ujian/ruang ujian: langsung "Memuat…" tanpa kutipan */
+  var sp=new URLSearchParams(location.search),ru=sp.has('ruang')||sp.has('r'),
+      uj=ru||sp.has('ujian')||sp.has('pantau')||sp.has('lihat')||location.pathname.split('/').filter(Boolean).length===4;
+  if(uj){var sq=document.getElementById('sq');if(sq)sq.outerHTML='<div class="ujc ujm" role="status" aria-live="polite" style="min-width:min(320px,80vw)">'+(ru?'Memuat ruang ujian…':'Memuat ujian…')+'</div>';return;}
   if(t)t.textContent=q[0];if(c)c.textContent=q[1];
 })();
 </script>
@@ -1499,7 +1503,7 @@ function rmMulai(){
 }
 function rmEnter(d){
   clearInterval(RM.t);
-  UJ={kode:d.kode,info:d.info,tk:d.tk,soal:d.soal||[],jw:{},kl:0,aktif:true,done:false,sending:false,timeUp:false,lastLeave:0,dlg:false,p0:performance.now(),dur:d.dur||0,nama:d.nm,kelas:d.kl,tmr:0};
+  UJ={kode:d.kode,info:d.info,tk:d.tk,soal:d.soal||[],jw:{},kl:0,aktif:true,done:false,sending:false,timeUp:false,lastLeave:0,dlg:false,p0:performance.now(),dur:d.dur||0,nama:d.nm,kelas:d.kl,tmr:0,gb:d.gb||'',jd:d.jd||'',sm:d.sm||''};
   ujRender();ujAktif();
 }
 function rmPilih(d){
@@ -1626,6 +1630,9 @@ function ujSoalHTML(q,i){
 }
 function ujRender(){
   var h='<div class="ujb"><div class="ujwho"><b>'+ujEsc(UJ.nama)+'</b><div class="sm">Kelas '+ujEsc(UJ.kelas)+'</div></div><div class="ujr"><span id="uj-kl" class="ujpill kl" hidden></span>'+(UJ.dur?'<span id="uj-tm" class="ujpill">--:--</span>':'')+'<span id="uj-pr" class="ujpill"></span></div><div class="ujbar"><i id="uj-pb"></i></div></div><div class="ujw">';
+  /* Kop di halaman pengisian soal (gambar kop paket + judul/sub-judul ujian) */
+  var kI=UJ.info||{},kG=UJ.gb||kI.gb||'',kJ=UJ.jd||kI.jd||'',kS=UJ.sm||kI.sm||'';
+  if(kG||kJ||kS)h+='<div class="ujc ujkopc">'+(kG?'<img class="ujkop" src="'+kG+'" alt="">':'')+(kJ?'<div class="ujjud a">'+ujEsc(kJ)+'</div>':'')+(kS?'<div class="ujjud b">'+ujEsc(kS)+'</div>':'')+'</div>';
   UJ.soal.forEach(function(q,i){h+=ujSoalHTML(q,i);});
   h+='<div class="ujc"><button class="ujgo" type="button" onclick="ujKirim(false)">Kirim Jawaban</button></div></div>'+
     '<div id="uj-wr" class="ujov" hidden><div class="ujbox"><h2>⚠ PERINGATAN</h2><p id="uj-wt"></p><p><b>Menutup atau me-refresh halaman akan MENGHAPUS semua jawaban</b> dan Anda harus mengulang dari awal. Aktivitas ini dilaporkan kepada guru.</p><button class="ujgo" type="button" onclick="ujEl(\'uj-wr\').hidden=true">Kembali ke ujian</button></div></div>'+
@@ -1648,8 +1655,9 @@ function ujUr(i,v){var q=UJ.soal[i];if(String(v).trim())UJ.jw[q.id]=v;else delet
 function ujJawab(){return Object.keys(UJ.jw).length;}
 function ujProg(){var e=ujEl('uj-pr'),n=UJ.soal.length,j=ujJawab();if(e)e.textContent=j+'/'+n+' terjawab';var b=ujEl('uj-pb');if(b)b.style.width=(n?Math.round(j/n*100):0)+'%';}
 function ujBatas(){var n=UJ.info?+UJ.info.bk:0;return n>0?n:0;}
-function ujKlTampil(){var e=ujEl('uj-kl');if(e&&UJ.kl>0){e.hidden=false;e.textContent='Keluar halaman: '+UJ.kl+'×'+(ujBatas()?' / maks '+ujBatas():'');}}
+function ujKlTampil(){var e=ujEl('uj-kl');if(e&&UJ.kl>0){e.hidden=false;e.textContent=ujHP()?'Keluar '+UJ.kl+(ujBatas()?'/'+ujBatas():'×'):'Keluar halaman: '+UJ.kl+'×'+(ujBatas()?' / maks '+ujBatas():'');}}
 function ujBU(e){if(UJ.aktif&&!UJ.done){e.preventDefault();e.returnValue='Jawaban Anda akan hilang jika meninggalkan halaman ini.';return e.returnValue;}}
+function ujHP(){try{return window.matchMedia('(max-width:640px)').matches;}catch(e){return false;}}
 function ujLeave(){
   if(!UJ.aktif||UJ.done||UJ.dlg)return;
   var n=Date.now();if(n-UJ.lastLeave<1500)return;UJ.lastLeave=n;
