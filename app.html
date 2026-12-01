@@ -5426,9 +5426,17 @@ function suImp(pid,fid){
     const up=(SUL||[]).find(t=>t.id===pid);
     SIM={pid:pid,fid:fid,uploadId:pid,paketId:'',nama:(up&&up.t)||String(x.i.n||'').replace(/\.(docx|pdf)$/i,''),nm:x.i.n,meta:x.res.meta,kop:(x.res.kop||[]).join('\n'),kopImg:!!x.res.kopImg,kopGbr:x.res.kopGbr||null,kopAda:false,kopGbrDel:false,soal:x.res.soal.map(simNorm)};
     simAutoSkor(SIM.soal);
-    simSave(true);
+    simNamaForm(x.res.soal.length);
     if(x.pdf)toast('Soal dibaca dari PDF. Periksa teks, opsi, dan kunci di pratinjau (gambar & rumus tidak ikut terbaca).');
   }).catch(e=>toast(e.message||'Gagal membaca berkas','er'));
+}
+/* Popup impor: hanya nama paket soal. Identitas ujian, kunci, dan skor diatur nanti di Ujian Online > Edit ujian. */
+function simNamaForm(n){
+  modal('Impor ke ujian',
+    `<p class="mu" style="margin-top:0">${esc(SIM.nm)} · ${n} soal terbaca. Isi nama paket soal, lalu klik Impor. Identitas ujian, kunci jawaban, dan skor diatur kemudian di tab Ujian Online (Edit ujian).</p>`+
+    `<label for="sim-nm">Nama paket soal *</label><input id="sim-nm" class="in" dir="auto" maxlength="150" value="${esc(SIM.nama||'')}" oninput="SIM.nama=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();simSave(true);}">`,
+    [{t:'Batal',c:'ghost',f:()=>{SIM=null;closeM();}},{t:'Impor',c:'pri',f:()=>simSave(true)}]);
+  setTimeout(()=>{const e=$('sim-nm');if(e){e.focus();e.select();}},50);
 }
 function simWarns(q){
   const hasG=(q.gq||[]).length>0,w=q.w0.filter(x=>!(hasG&&/^Ada gambar\/objek di soal/.test(x))),opt=q.jenis==='PG'||q.jenis==='PGK';
@@ -5563,7 +5571,7 @@ function simSave(lg){
   if(!SIM||SIMBUSY)return;
   lg=lg===true;/* true = impor langsung tanpa pratinjau */
   const nama=String(SIM.nama||'').trim();
-  if(!nama){if(lg)return simShow();return toast('Nama paket soal wajib diisi','er');}
+  if(!nama)return toast('Nama paket soal wajib diisi','er');
   const bad=SIM.soal.filter(q=>simWarns(q).some(w=>!/gambar|tabel|Mirip|Kunci di berkas/.test(w))).length;
   if(bad&&!lg)return toast(bad+' soal belum lengkap (teks, opsi, atau kunci). Lihat tulisan merah pada kartu soal.','er');
   SIMBUSY=true;
@@ -5573,7 +5581,7 @@ function simSave(lg){
     toast('Paket soal tersimpan ('+((r.info&&r.info.n)||0)+' soal)','ok');
     SPKK='';spkLoad();
     S.up='';render();
-  }).catch(e=>{SIMBUSY=false;toast(e.message,'er');if(lg&&SIM){if(/sudah diimpor/i.test(e.message)){SIM=null;SPKL=null;SPKK='';suImpLoad();}else simShow();}});
+  }).catch(e=>{SIMBUSY=false;toast(e.message,'er');if(lg&&SIM&&/sudah diimpor/i.test(e.message)){SIM=null;SPKL=null;SPKK='';closeM();suImpLoad();}});
 }
 /* Penanda "sudah diimpor": unggahan Word -> id paket soal. Disimpan per akun di peramban dan divalidasi dengan daftar paket (paket dihapus = tanda hilang). */
 const IMPK=()=>'er-imp-'+((S.user&&S.user.id)||'');
