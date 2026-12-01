@@ -194,6 +194,14 @@ ul{margin:4px 0 4px 18px}li{margin:2px 0}
 }
 }
 
+.hs-sw{display:flex;align-items:center;gap:12px;margin:8px 0 10px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;cursor:pointer;position:relative}
+.hs-sw input{position:absolute;opacity:0;width:1px;height:1px}
+.hs-sw-t{flex:none;position:relative;width:44px;height:26px;border-radius:26px;background:#cbd5e1;transition:background .2s}
+.hs-sw-t::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.hs-sw input:checked+.hs-sw-t{background:var(--pr,#1e56e0)}
+.hs-sw input:checked+.hs-sw-t::after{transform:translateX(18px)}
+.hs-sw input:focus-visible+.hs-sw-t{outline:2px solid var(--pr,#1e56e0);outline-offset:2px}
+.hs-sw-l{min-width:0}.hs-sw-l b{display:block;font-size:.92rem}.hs-sw-l small{display:block;margin-top:2px;font-size:.78rem}
 .hsg{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .hsc{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);min-width:0}
 .hsc-h{display:flex;align-items:flex-start;gap:10px}
@@ -1196,6 +1204,15 @@ body.uj-mode>*:not(#uj){display:none!important}
 .ujgh{box-shadow:none}
 /* bilah atas: nama, timer, progres */
 .ujb{position:sticky;gap:8px 12px;padding:9px 14px;padding-top:calc(9px + env(safe-area-inset-top,0px));padding-bottom:12px}
+.ujout{display:flex;justify-content:flex-end;max-width:780px;margin:0 auto;padding:8px 14px 0;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+.ujout.w{max-width:1040px}
+.ujout-b{flex:none;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #e2e8f0;border-radius:12px;background:#fff;color:#475569;cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.08);padding:0}
+.ujout-b svg{width:20px;height:20px}
+.ujout-b:hover{color:#dc2626;border-color:#fca5a5}
+.ujout-b:focus-visible{outline:2px solid #1e56e0;outline-offset:2px}
+.ujb .ujout-b{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff;box-shadow:none}
+.ujb .ujout-b:hover{background:rgba(255,255,255,.28);color:#fff;border-color:rgba(255,255,255,.6)}
+.ujb .ujout-b svg{width:18px;height:18px}
 .ujwho{min-width:0;flex:1}
 .ujwho b{display:block;font-size:.95rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ujb .sm{margin-top:1px}
@@ -1340,7 +1357,24 @@ function ujApi(a,p){
     .then(function(d){if(!d||!d.ok){var e=new Error((d&&d.error)||'Terjadi kesalahan');e.srv=1;throw e;}return d.data;});
 }
 function ujEl(i){return document.getElementById(i);}
-function ujShow(html){var r=ujEl('uj');if(!r){r=document.createElement('div');r.id='uj';document.body.appendChild(r);}r.innerHTML=html;r.scrollTop=0;}
+var UJ_OUT_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>';
+function ujShow(html){var r=ujEl('uj');if(!r){r=document.createElement('div');r.id='uj';document.body.appendChild(r);}r.innerHTML=html;
+  /* Ikon logout: kembali ke halaman login aplikasi (halaman soal punya tombolnya sendiri di bilah atas) */
+  if(!r.querySelector('.ujb')){var o=document.createElement('div');o.className='ujout'+(r.querySelector('.pm')?' w':'');o.innerHTML='<button type="button" class="ujout-b" onclick="ujOut()" aria-label="Keluar ke halaman login" title="Keluar ke halaman login">'+UJ_OUT_IC+'</button>';r.insertBefore(o,r.firstChild);}
+  r.scrollTop=0;}
+function ujOut(){
+  if(typeof UJ==='object'&&UJ){
+    if(UJ.sending)return;
+    if(UJ.aktif&&!UJ.done){
+      UJ.dlg=true;var ya=confirm('Keluar dari ujian dan kembali ke halaman login? Jawaban yang belum dikirim akan HILANG.');
+      setTimeout(function(){UJ.dlg=false;},400);if(!ya)return;
+    }
+    UJ.aktif=false;clearInterval(UJ.tmr);
+  }
+  try{clearInterval(RM.t);}catch(e){}try{clearInterval(PM.t);}catch(e){}
+  try{window.removeEventListener('beforeunload',ujBU);}catch(e){}
+  location.href=location.origin+'/';
+}
 function ujErrHTML(m){return '<div class="ujw"><div class="ujc"><div class="ujal er">'+ujEsc(m)+'</div><p class="ujm" style="margin-top:12px">Periksa kembali tautan ujian dari guru Anda.</p></div></div>';}
 /* ===== Halaman monitoring pengawas (publik, tanpa login): ?pantau=<kunci> ===== */
 var PM={pk:'',d:null,t:0,q:'',kl:'',st:'',kk:'',err:''};
@@ -1453,11 +1487,12 @@ function lhDraw(d){
 var RM={kode:'',info:null,role:'s',nisn:'',tk:'',jid:'',manual:0,d:null,t:0,redraw:0};
 var RM_ST={AKTIF:'Berlangsung',AKAN:'Belum mulai',SELESAI:'Selesai',TUTUP:'Ditutup'};
 function rmTgl(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';}
-function rmBoot(){
+function rmBoot(pre){
   document.body.classList.add('uj-mode');
   var q=new URLSearchParams(location.search),k=(q.get('r')||q.get('ruang')||'').trim().toLowerCase();
   RM={kode:k,info:null,role:'s',nisn:'',tk:'',jid:'',manual:0,d:null,t:0,redraw:0};
   UJ={kode:'',info:null,tk:'',soal:[],jw:{},kl:0,aktif:false,done:false,sending:false,timeUp:false,lastLeave:0,dlg:false,p0:0,dur:0,nama:'',kelas:'',tmr:0};
+  if(pre&&pre.nm!==undefined&&/^[a-z0-9]{3,20}$/.test(k)){RM.info=pre;rmGate('');return;}
   ujShow('<div class="ujw"><div class="ujld" role="status" aria-label="Memuat"><div class="lring" aria-hidden="true"></div></div></div>');
   if(!/^[a-z0-9]{3,20}$/.test(k)){ujShow(ujErrHTML('Tautan ruang ujian tidak valid'));return;}
   ujApi('ruangInfo',{kode:k}).then(function(d){RM.info=d;rmGate('');}).catch(function(e){ujShow(ujErrHTML(e.message));});
@@ -1632,7 +1667,7 @@ function ujSoalHTML(q,i){
   return h+'</div>';
 }
 function ujRender(){
-  var h='<div class="ujb"><div class="ujwho"><b>'+ujEsc(UJ.nama)+'</b><div class="sm">Kelas '+ujEsc(UJ.kelas)+'</div></div><div class="ujr"><span id="uj-kl" class="ujpill kl" hidden></span>'+(UJ.dur?'<span id="uj-tm" class="ujpill">--:--</span>':'')+'<span id="uj-pr" class="ujpill"></span></div><div class="ujbar"><i id="uj-pb"></i></div></div><div class="ujw">';
+  var h='<div class="ujb"><div class="ujwho"><b>'+ujEsc(UJ.nama)+'</b><div class="sm">Kelas '+ujEsc(UJ.kelas)+'</div></div><div class="ujr"><span id="uj-kl" class="ujpill kl" hidden></span>'+(UJ.dur?'<span id="uj-tm" class="ujpill">--:--</span>':'')+'<span id="uj-pr" class="ujpill"></span><button type="button" class="ujout-b" onclick="ujOut()" aria-label="Keluar ke halaman login" title="Keluar ke halaman login">'+UJ_OUT_IC+'</button></div><div class="ujbar"><i id="uj-pb"></i></div></div><div class="ujw">';
   /* Kop di halaman pengisian soal (gambar kop paket + judul/sub-judul ujian) */
   var kI=UJ.info||{},kG=UJ.gb||kI.gb||'',kJ=UJ.jd||kI.jd||'',kS=UJ.sm||kI.sm||'';
   if(kG||kJ||kS)h+='<div class="ujc ujkopc">'+(kG?'<img class="ujkop" src="'+kG+'" alt="">':'')+(kJ?'<div class="ujjud a">'+ujEsc(kJ)+'</div>':'')+(kS?'<div class="ujjud b">'+ujEsc(kS)+'</div>':'')+'</div>';
@@ -2504,10 +2539,21 @@ function ruLoginHTML(){
   return'<div class="ru-list">'+RLG.map(r=>`<button type="button" class="ru-room" onclick="ruPilih('${esc(r.kode)}',this)">${esc(r.nm)}${r.tp?`<small>${esc(r.tp)}</small>`:''}</button>`).join('')+'</div>';
 }
 function ruPilih(k,el){
+  if(RUBUSY)return;RUBUSY=true;
+  /* Garis loading berputar mengelilingi kotak nama ruang yang diklik, tetap di halaman ini sampai data ruang siap */
   document.querySelectorAll('.ru-room').forEach(b=>{b.disabled=true;});
   if(el)el.classList.add('ru-load');
-  location.href=location.origin+'/?r='+encodeURIComponent(k);
+  const kk=String(k||'').trim().toLowerCase();
+  const gagal=m=>{RUBUSY=false;document.querySelectorAll('.ru-room').forEach(b=>{b.disabled=false;b.classList.remove('ru-load');});try{toast(m||'Gagal memuat ruang ujian','er');}catch(e){}};
+  if(!/^[a-z0-9]{3,20}$/.test(kk))return gagal('Tautan ruang ujian tidak valid');
+  ujApi('ruangInfo',{kode:kk}).then(d=>{
+    RUBUSY=false;
+    try{history.pushState({ru:1},'','/?r='+encodeURIComponent(kk));}catch(e){}
+    rmBoot(d);
+  }).catch(e=>gagal(e&&e.message));
 }
+let RUBUSY=false;
+window.addEventListener('popstate',()=>{if(document.body.classList.contains('uj-mode'))location.reload();});
 function lmSet(m){if(S.lm===m)return;S.lm=m;if(m==='ujian')RLG=null;render();}
 function glClose(el){if(!el)return;clearTimeout(el._t);el.classList.remove('show');setTimeout(()=>el.remove(),450);}
 function glOpen(inner,cls,ms){
@@ -5251,7 +5297,7 @@ function vUjian(){
 /* Tiga tab: Ujian Online - Hasil & Nilai - Pengaturan */
 function ujTabsHTML(){
   const t=S.ujt||'',b=(k,l)=>`<button type="button" class="ujtab${t===k?' on':''}" onclick="ujTab('${k}')"${t===k?' aria-current="page"':''}>${l}</button>`;
-  return`<div class="ujtabs">${b('','Paket Soal')}${isPAAdm()?b('ruang','Ruang Ujian'):''}${b('hasil','Hasil &amp; Nilai')}${S.user.r==='GURU'?'':b('set','Pengaturan')}</div>`;
+  return`<div class="ujtabs">${b('','Paket Soal')}${isPAAdm()?b('ruang','Ruang &amp; Jadwal'):''}${b('hasil','Hasil &amp; Nilai')}${S.user.r==='GURU'?'':b('set','Pengaturan')}</div>`;
 }
 function ujTab(k){S.ujt=k;HSL=null;S.up='';render(true);}
 /* ===== Share link ujian (grup siswa) / link pengawas (grup pengawas) langsung ke WhatsApp ===== */
@@ -5767,15 +5813,39 @@ function hsNilaiTxt(b){
 }
 function hsUr(sid,qid,v){
   (HSL.ur[sid]=HSL.ur[sid]||{})[qid]=v;
+  if(HSL.auto&&HSL.auto[sid])delete HSL.auto[sid][qid]; /* diubah manual: tidak ikut dikosongkan saat toggle dimatikan */
   const b=(HSL.h.baris||[]).find(x=>x.sid===sid),e=$('hn-'+sid);
   if(b&&e)e.innerHTML=hsNilaiTxt(b);
 }
 function hsSet(f,v){HSL[f]=v;const t=$('hs-t');if(t)t.innerHTML=hsTblHTML();}
+/* Toggle: isi skor uraian yang masih kosong dengan skor maksimal (semua siswa). Dimatikan: hanya isian otomatis yang dikosongkan lagi. */
+function hsIsiApply(){
+  if(!HSL||!HSL.h)return;
+  const H=HSL.h;HSL.auto=HSL.auto||{};
+  if(HSL.isi){
+    (H.baris||[]).forEach(b=>{
+      H.ur.forEach(x=>{
+        const m=HSL.ur[b.sid]=HSL.ur[b.sid]||{};
+        if(hsNum(m[x.id])===null){m[x.id]=x.p;(HSL.auto[b.sid]=HSL.auto[b.sid]||{})[x.id]=1;}
+      });
+    });
+  }else{
+    Object.keys(HSL.auto).forEach(sid=>{
+      Object.keys(HSL.auto[sid]).forEach(qid=>{if(HSL.ur[sid])delete HSL.ur[sid][qid];});
+    });
+    HSL.auto={};
+  }
+}
+function hsIsi(on){
+  if(!HSL)return;
+  HSL.isi=!!on;hsIsiApply();
+  const t=$('hs-t');if(t)t.innerHTML=hsTblHTML();
+}
 function spkHasilShow(){render(true);}
 function spkHasilTutup(){HSL=null;S.up='';render();}
 function spkHasilMuat(){
   const keep=HSL;if(!keep)return;
-  rpc('soalFormHasil',{paketId:keep.id}).then(r=>{keep.h=r.info||keep.h;keep.kls=[...new Set((keep.h.baris||[]).map(b=>b.kelas))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));spkHasilShow();}).catch(e=>toast(e.message,'er'));
+  rpc('soalFormHasil',{paketId:keep.id}).then(r=>{keep.h=r.info||keep.h;keep.kls=[...new Set((keep.h.baris||[]).map(b=>b.kelas))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));if(keep.isi)hsIsiApply();spkHasilShow();}).catch(e=>toast(e.message,'er'));
 }
 function hsPageHTML(){
   if(HSL.loading){
@@ -5791,6 +5861,7 @@ function hsPageHTML(){
   const sel=(id,lab,opts,fn)=>`<select id="${id}" class="in" style="width:auto" aria-label="${lab}" onchange="${fn}"><option value="">${lab}</option>${opts}</select>`;
   return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Hasil Ujian: ${esc(H.nm)}</h2></div><div class="row"><button type="button" class="btn ghost ib" onclick="spkHasilTutup()" title="Kembali" aria-label="Kembali">${ico('back')}</button><button type="button" class="btn ghost" onclick="spkHasilMuat()">Muat ulang jawaban</button><button type="button" class="btn pri" onclick="spkHasilSimpan()">Simpan ke Nilai</button></div></div>`+
     `<div class="card"><div style="margin-bottom:8px">${info}</div>${tak}${tn}`+
+    (H.ur.length?`<label class="hs-sw"><input type="checkbox" role="switch" ${HSL.isi?'checked':''} onchange="hsIsi(this.checked)"><span class="hs-sw-t" aria-hidden="true"></span><span class="hs-sw-l"><b>Isi skor kosong dengan skor maksimal</b><small class="mu">Semua uraian yang skornya masih kosong diisi skor maksimal. Skor yang sudah Anda isi tidak diubah.</small></span></label>`:'')+
     `<div class="row" style="margin:8px 0;flex-wrap:wrap">`+
       sel('hs-m','Mapel tujuan',mps.map(m=>`<option value="${esc(m.id)}" ${m.id===HSL.mp?'selected':''}>${esc(m.n)}</option>`).join(''),"hsSet('mp',this.value)")+
       sel('hs-k','Kelas',HSL.kls.map(k=>`<option value="${esc(k)}" ${k===HSL.kl?'selected':''}>${esc(k)}</option>`).join(''),"hsSet('kl',this.value)")+
