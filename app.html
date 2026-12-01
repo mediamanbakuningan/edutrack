@@ -1316,7 +1316,8 @@ body.uj-mode>*:not(#uj):not(#pd){display:none!important}
 .pd-main{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;padding:2.2vh 2.4vw;background:#fff;border:1px solid var(--pb);border-radius:16px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
 .pd-q{width:100%;flex:none;margin:auto 0;line-height:1.35;font-weight:600}
 .pd-qt{white-space:pre-wrap;overflow-wrap:anywhere}
-.pd-q img{display:block;max-width:100%;max-height:var(--ih,30vh);object-fit:contain;margin:.4em auto;background:#fff;border-radius:8px}
+.pd-q img{display:block;max-width:100%;max-height:var(--qi,min(7em,34vh));object-fit:contain;margin:.4em auto;background:#fff;border-radius:8px}
+.pd-op img{max-height:var(--oi,min(4em,16vh));margin:.3em 0 0}
 .pd-hint{margin-top:.6em;font-size:.6em;font-weight:600;color:var(--pr)}
 .pd-ops{display:grid;grid-template-columns:1fr 1fr;gap:.35em 1.6em;margin-top:.8em;font-size:.88em}
 .pd-ops.one{grid-template-columns:1fr}
@@ -1753,7 +1754,9 @@ function pdSiap(d){
   document.addEventListener('keydown',pdKey);
   document.addEventListener('mousemove',pdShowCtl);
   document.addEventListener('touchstart',pdShowCtl,{passive:true});
-  window.addEventListener('resize',pdFit);
+  window.addEventListener('resize',pdFitSoon);
+  document.addEventListener('fullscreenchange',pdFitSoon);
+  try{if(window.ResizeObserver){PD.ro=new ResizeObserver(pdFitSoon);PD.ro.observe(ujEl('pd-main'));}}catch(e){}
   window.onbeforeunload=function(){return 'Ujian di layar sedang berjalan.';};
   var nm=(d.jd||d.mt||d.mp||''),sub=[];
   ujEl('pd-ttl').textContent=nm;
@@ -1796,7 +1799,7 @@ function pdSoal(){
   (q.gq||[]).forEach(function(g){h+='<img src="'+g+'" alt="Gambar soal">';});
   if(q.t==='PG'||q.t==='PGK'){
     h+=(q.t==='PGK'?'<div class="pd-hint">Pilih semua jawaban yang benar.</div>':'')+'<div class="pd-ops'+(pdOpsPendek(q)?'':' one')+'">'+
-      (q.op||[]).map(function(o,j){return '<div class="pd-op"><b>'+String.fromCharCode(65+j)+'</b><span dir="auto">'+ujEsc(o.t)+(o.g?'<img src="'+o.g+'" alt="">':'')+'</span></div>';}).join('')+'</div>';
+      (q.op||[]).map(function(o,j){return '<div class="pd-op"><b>'+String.fromCharCode(65+j)+'</b><span dir="auto">'+ujEsc(o.t)+(o.g?'<img class="pd-oi" src="'+o.g+'" alt="">':'')+'</span></div>';}).join('')+'</div>';
   }else if(q.t==='BS'){
     h+='<div class="pd-ops"><div class="pd-op"><b>B</b><span>Benar</span></div><div class="pd-op"><b>S</b><span>Salah</span></div></div>';
   }else{
@@ -1806,24 +1809,38 @@ function pdSoal(){
   ujEl('pd-main').innerHTML=h;
   ujEl('pd-no').textContent='Soal '+(PD.i+1)+' / '+n;
   pdFit();pdTm();
-  Array.prototype.forEach.call(ujEl('pd-main').querySelectorAll('img'),function(im){if(!im.complete)im.addEventListener('load',pdFit);});
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(pdFit);
+  Array.prototype.forEach.call(ujEl('pd-main').querySelectorAll('img'),function(im){im.addEventListener('load',pdFitSoon);if(im.decode)im.decode().then(pdFitSoon).catch(function(){});});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(pdFitSoon);
+  setTimeout(pdFitSoon,150);setTimeout(pdFitSoon,600);
+}
+var pdFitT=0;
+function pdFitSoon(){
+  /* Hitung ulang ukuran teks setelah tata letak benar-benar selesai (layar penuh, gambar, font) */
+  cancelAnimationFrame(pdFitT);pdFitT=requestAnimationFrame(pdFit);
 }
 function pdFit(){
-  /* Cari ukuran huruf terbesar yang membuat seluruh soal (teks, gambar, pilihan) muat di layar tanpa terpotong */
+  /* Cari ukuran huruf terbesar yang membuat seluruh soal (teks, gambar, pilihan) muat di card tanpa digulir.
+     Gambar mendapat jatah tinggi sebagian dari card; bila teks jadi terlalu kecil, jatah gambar dikurangi. */
   var q=ujEl('pd-q'),m=ujEl('pd-main');if(!q||!m)return;
   var cs=getComputedStyle(m),
     room=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),
     rw=m.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),
-    top=Math.max(14,Math.round(Math.min(window.innerWidth/20,window.innerHeight/10))),lo=8,hi=top;
-  function ok(fs){
+    top=Math.max(14,Math.round(Math.min(window.innerWidth/20,window.innerHeight/10)));
+  var nq=q.querySelectorAll('img:not(.pd-oi)').length,no=q.querySelectorAll('.pd-oi').length,
+    one=!!q.querySelector('.pd-ops.one'),orow=no?(one?no:Math.ceil(no/2)):0;
+  function ok(fs,s){
     q.style.fontSize=fs+'px';
-    q.style.setProperty('--ih','max(12vh,'+(30*fs/top).toFixed(1)+'vh)');
+    if(nq)q.style.setProperty('--qi',Math.max(40,Math.floor(room*.4*s/nq))+'px');
+    if(no)q.style.setProperty('--oi',Math.max(30,Math.floor(room*.28*s/orow))+'px');
     return q.scrollHeight<=room+1&&q.scrollWidth<=rw+1;
   }
-  if(ok(top))return;
-  while(hi-lo>1){var mid=(hi+lo)>>1;if(ok(mid))lo=mid;else hi=mid;}
-  ok(lo);
+  for(var s=1,t=0;t<7;t++,s*=.75){
+    if(ok(top,s))return;
+    var lo=8,hi=top;
+    while(hi-lo>1){var mid=(hi+lo)>>1;if(ok(mid,s))lo=mid;else hi=mid;}
+    ok(lo,s);
+    if(lo>=18||(!nq&&!no))return;   /* teks sudah cukup besar, atau tidak ada gambar yang bisa dikecilkan */
+  }
 }
 function pdTm(){
   var d=PD.d,tot=pdDt(PD.i),e=ujEl('pd-tm'),b=ujEl('pd-pb');if(!e)return;
@@ -1884,7 +1901,8 @@ function pdKeluar(langsung){
   if(!langsung&&PD.run&&!confirm('Keluar dari layar ujian? Soal akan berhenti dan harus dimulai dari awal.'))return;
   clearInterval(PD.tm);clearTimeout(PD.ht);
   document.removeEventListener('keydown',pdKey);document.removeEventListener('mousemove',pdShowCtl);document.removeEventListener('touchstart',pdShowCtl);
-  window.removeEventListener('resize',pdFit);window.onbeforeunload=null;
+  window.removeEventListener('resize',pdFitSoon);document.removeEventListener('fullscreenchange',pdFitSoon);
+  try{if(PD.ro)PD.ro.disconnect();}catch(e){}window.onbeforeunload=null;
   try{if(PD.wl)PD.wl.release();}catch(e){}
   try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
   var o=ujEl('pd');if(o)o.remove();
