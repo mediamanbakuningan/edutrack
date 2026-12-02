@@ -1429,10 +1429,7 @@ function ujApi(a,p){
 }
 function ujEl(i){return document.getElementById(i);}
 var UJ_OUT_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>';
-function ujRuang(){return typeof RM==='object'&&!!RM&&!!RM.kode;}   /* halaman ruang ujian (?ruang= / ?r=): tanpa tombol keluar */
 function ujShow(html){var r=ujEl('uj');if(!r){r=document.createElement('div');r.id='uj';document.body.appendChild(r);}r.innerHTML=html;
-  /* Ikon logout: kembali ke halaman login aplikasi (halaman soal punya tombolnya sendiri di bilah atas) */
-  if(!ujRuang()&&!r.querySelector('.ujb')){var o=document.createElement('div');o.className='ujout'+(r.querySelector('.pm')?' w':'');o.innerHTML='<button type="button" class="ujout-b" onclick="ujOut()" aria-label="Keluar ke halaman login" title="Keluar ke halaman login">'+UJ_OUT_IC+'</button>';r.insertBefore(o,r.firstChild);}
   r.scrollTop=0;}
 function ujOut(){
   if(typeof UJ==='object'&&UJ){
@@ -1987,7 +1984,7 @@ function ujSoalHTML(q,i){
   return h+'</div>';
 }
 function ujRender(){
-  var h='<div class="ujb"><div class="ujwho"><b>'+ujEsc(UJ.nama)+'</b><div class="sm">Kelas '+ujEsc(UJ.kelas)+'</div></div><div class="ujr"><span id="uj-kl" class="ujpill kl" hidden></span>'+(UJ.dur?'<span id="uj-tm" class="ujpill">--:--</span>':'')+'<span id="uj-pr" class="ujpill"></span>'+(ujRuang()?'':'<button type="button" class="ujout-b" onclick="ujOut()" aria-label="Keluar ke halaman login" title="Keluar ke halaman login">'+UJ_OUT_IC+'</button>')+'</div><div class="ujbar"><i id="uj-pb"></i></div></div><div class="ujw">';
+  var h='<div class="ujb"><div class="ujwho"><b>'+ujEsc(UJ.nama)+'</b><div class="sm">Kelas '+ujEsc(UJ.kelas)+'</div></div><div class="ujr"><span id="uj-kl" class="ujpill kl" hidden></span>'+(UJ.dur?'<span id="uj-tm" class="ujpill">--:--</span>':'')+'<span id="uj-pr" class="ujpill"></span>'+'</div><div class="ujbar"><i id="uj-pb"></i></div></div><div class="ujw">';
   /* Kop di halaman pengisian soal (gambar kop paket + judul/sub-judul ujian) */
   var kI=UJ.info||{},kG=UJ.gb||kI.gb||'',kJ=UJ.jd||kI.jd||'',kS=UJ.sm||kI.sm||'';
   if(kG||kJ||kS)h+='<div class="ujc ujkopc">'+(kG?'<img class="ujkop" src="'+kG+'" alt="">':'')+(kJ?'<div class="ujjud a">'+ujEsc(kJ)+'</div>':'')+(kS?'<div class="ujjud b">'+ujEsc(kS)+'</div>':'')+'</div>';
