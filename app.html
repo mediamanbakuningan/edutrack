@@ -3266,7 +3266,7 @@ function klSync(p){const a=document.querySelectorAll('.'+p+'-kc'),c=$(p+'-kall')
 const timeShow=u=>esc(String(u||'').replace('T',' ').slice(0,16));
 const isPAAdm=()=>S.user.r==='ADMIN'||S.user.r==='KURIKULUM';
 const screator=g=>S.user.r==='GURU'?'':(g===S.user.id?'Anda':gname(g));
-function msReset(){thReset();THIB=false;THLB=false;THRB=false;PRK=null;PRKB=false;SRK=null;SRKB=false;S.rkq='';S.rks='';PAL=null;SQL=null;PKL=null;PALB=false;SQLB=false;PKLB=false;PAF=[];PA_KEEP=[];PAF_BUSY=0;AMP=null;AMPB=false;AMPC=[];PJL=null;PJLB=false;PAJN=[];PJED='';SUL=null;SULB=false;SJL=null;SJLB=false;SUD='';SUF=[];SU_KEEP=[];SUF_BUSY=0;SJJED='';S.paq='';S.pae='';S.dt='lap';SQS=null;SQSB=false;RLP=null;RLPB=false;S.rlp='';S.pm='';S.pk='';S.pj='';S.pg='';S.sg='';S.fkp='';S.fks='';S.fmp='';S.fms='';S.fgp='';S.fgs='';S.fus='';S.xg='';S.fxm='';S.fku='';GCAT={pa:null,so:null};GCATB={pa:false,so:false};S.sm='';S.sk='';S.suq='';S.suj='';absReset();S.am='';S.ami='';S.ak='';S.at='isi';S.amd='';S.arm='';S.ae='';S.aet='isi';S.aed='';S.aerm='';S.akc='';S.akb='';JDML=null;JDG={};JDMLB=false;S.nt='';IZ=[];IZN=null;IZL=null;IZLB=false;S.iztab='';BKSL=null;BKSLB=false;SPGL=null;SPGLB=false;SPA=[];SPP=[];SPN=null;SALS=null;SALSB=false;SPLS=null;SPLSB=false;SILS=null;SILSB=false;S.sat='';S.spt='';S.srkat='';KSL=[];KSN=null;KSPL=null;KSPLB=false;KPLS=null;KPLSB=false;KJLS=null;KJLSB=false;KJWK='';KEGLS=null;KEGLSB=false;S.kltab='';S.kpf='';S.kpq='';S.kegj='';AKP=null;AKPB=false;AKPM='';AKSP=null;AKSPB=false;AKSPM='';AKSPK='';AN={};ANB='';ANE='';}
+function msReset(){thReset();THIB=false;THLB=false;THRB=false;PRK=null;PRKB=false;SRK=null;SRKB=false;S.rkq='';S.rks='';PAL=null;SQL=null;PKL=null;PALB=false;SQLB=false;PKLB=false;PAF=[];PA_KEEP=[];PAF_BUSY=0;AMP=null;AMPB=false;AMPC=[];PJL=null;PJLB=false;PAJN=[];PJED='';SUL=null;SULB=false;SJL=null;SJLB=false;SUD='';SUF=[];SU_KEEP=[];SUF_BUSY=0;SJJED='';S.paq='';S.pae='';S.dt='lap';SQS=null;SQSB=false;RLP=null;RLPB=false;S.rlp='';S.pm='';S.pk='';S.pj='';S.pg='';S.sg='';S.fkp='';S.fks='';S.fjp='';S.fjs='';S.fmp='';S.fms='';S.fgp='';S.fgs='';S.fus='';S.xg='';S.fxm='';S.fku='';GCAT={pa:null,so:null};GCATB={pa:false,so:false};S.sm='';S.sk='';S.suq='';S.suj='';absReset();S.am='';S.ami='';S.ak='';S.at='isi';S.amd='';S.arm='';S.ae='';S.aet='isi';S.aed='';S.aerm='';S.akc='';S.akb='';JDML=null;JDG={};JDMLB=false;S.nt='';IZ=[];IZN=null;IZL=null;IZLB=false;S.iztab='';BKSL=null;BKSLB=false;SPGL=null;SPGLB=false;SPA=[];SPP=[];SPN=null;SALS=null;SALSB=false;SPLS=null;SPLSB=false;SILS=null;SILSB=false;S.sat='';S.spt='';S.srkat='';KSL=[];KSN=null;KSPL=null;KSPLB=false;KPLS=null;KPLSB=false;KJLS=null;KJLSB=false;KJWK='';KEGLS=null;KEGLSB=false;S.kltab='';S.kpf='';S.kpq='';S.kegj='';AKP=null;AKPB=false;AKPM='';AKSP=null;AKSPB=false;AKSPM='';AKSPK='';AN={};ANB='';ANE='';}
 
 function ampLoad(){
   if(AMP||AMPB)return;
@@ -3300,9 +3300,24 @@ function cascRows(view){
     if(!ids.length)out.push({k,m:a.m,g:'',gn:''});
     else ids.forEach(id=>out.push({k,m:a.m,g:id,gn:gname(id)}));
   }));
-  return out;
+  const jf=ampuJf(view);
+  return jf?out.filter(r=>jjKelas(r.k)===jf):out;
 }
 const cascKeys=view=>({k:ampuKey(view),m:ampuMKey(view),g:ampuGKey(view)});
+/* Jenjang (Perangkat ajar & Bank soal): Wustho = kelas 1-3, Ulya = kelas 4-6 (sama dengan filter Jenjang di menu Ujian) */
+const ampuJKey=view=>view==='soal'?'fjs':'fjp';
+const ampuJf=view=>String(S[ampuJKey(view)]||'');
+const jjKelas=k=>{const m=String(k==null?'':k).match(/\d+/),n=m?+m[0]:0;return n>=1&&n<=3?'W':n>=4&&n<=6?'U':'';};
+function ampuJenjangSel(view){
+  const cur=ampuJf(view),o=(v,l)=>`<option value="${v}"${cur===v?' selected':''}>${l}</option>`;
+  return`<select class="in" style="width:auto;max-width:240px" aria-label="Filter jenjang" onchange="ampuJenjang('${view}',this.value)">${o('','Jenjang: Semua')}${o('W','Jenjang: Wustho')}${o('U','Jenjang: Ulya')}</select>`;
+}
+function ampuJenjang(view,v){
+  S[ampuJKey(view)]=(v==='W'||v==='U')?v:'';
+  S[ampuKey(view)]='';
+  cascFix(view,'');
+  render(true);
+}
 const cascOk=(r,K,skip)=>['k','m','g'].every(d=>d===skip||!S[K[d]]||r[d]===S[K[d]]);
 /* Bersihkan pilihan yang tidak cocok; "prio" = dropdown yang baru dipilih (dipertahankan) */
 function cascFix(view,prio){
@@ -3337,7 +3352,7 @@ function cascSel(lbl,all,opts,cur,d,view){
 function ampuFilters(view){
   if(view!=='ujian'&&(!AMP||!AMP.length))return'';
   const o=cascOpts(view),K=cascKeys(view);
-  return cascSel('Pilih kelas','Pilih kelas',o.k.map(x=>[x,'Kelas '+x]),S[K.k]||'','k',view)
+  return (view==='ujian'?cascSel('Pilih kelas','Pilih kelas',o.k.map(x=>[x,'Kelas '+x]),S[K.k]||'','k',view):ampuJenjangSel(view))
     +cascSel('Pilih mapel','Pilih mapel',o.m.map(x=>[x,x]),S[K.m]||'','m',view)
     +(S.user.r==='GURU'?'':cascSel('Pilih guru','Pilih guru',o.g,S[K.g]||'','g',view));
 }
@@ -3390,9 +3405,9 @@ function ampuCardsInner(view){
   if(!AMPC.length)return`<div class="note">Belum ada kelas siswa. Tambahkan data kelas & siswa terlebih dahulu di menu Pengaturan → Daftar siswa.</div>`;
   const isSoal=view==='soal';
   cascFix(view,'');
-  const fk2=ampuKf(view),fm2=String(S[ampuMKey(view)]||''),fg2=S.user.r==='GURU'?'':String(S[ampuGKey(view)]||''),crow=fg2?cascRows(view):null;
+  const jj2=ampuJf(view),fk2=ampuKf(view),fm2=String(S[ampuMKey(view)]||''),fg2=S.user.r==='GURU'?'':String(S[ampuGKey(view)]||''),crow=fg2?cascRows(view):null;
   if(fk2&&!AMPC.some(c=>c.k===fk2))return`<div class="note">Tidak ada mata pelajaran untuk kelas ${esc(fk2)}.</div>`;
-  const cardsHtml=AMPC.map((c,i)=>(fk2&&c.k!==fk2)||(fm2&&c.m!==fm2)||(crow&&!crow.some(r=>r.m===c.m&&r.k===c.k&&r.g===fg2))?'':(()=>{
+  const cardsHtml=AMPC.map((c,i)=>(jj2&&jjKelas(c.k)!==jj2)||(fk2&&c.k!==fk2)||(fm2&&c.m!==fm2)||(crow&&!crow.some(r=>r.m===c.m&&r.k===c.k&&r.g===fg2))?'':(()=>{
     let sub='Kelas '+esc(c.k),bdg='';
     let cls='';if(isSoal){const t=sqsGet(c.m,c.k);cls=t.u>0?' st-ok':' st-no';}
     return`<div class="mcard tap${cls}" role="button" tabindex="0" onclick="ampuGo('${view}',${i})"><div class="mc-h"><div><b>${esc(c.m)}</b><div class="mc-sub">${sub}</div></div>${bdg}<div class="mc-more">Buka</div></div></div>`;})()).join('');
