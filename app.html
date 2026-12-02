@@ -1338,6 +1338,24 @@ body.uj-mode>*:not(#uj):not(#pd){display:none!important}
 .rm-chip{flex:0 0 auto;text-align:left;border:1.5px solid #e2e8f0;background:#fff;border-radius:12px;padding:8px 12px;cursor:pointer;font:inherit;font-size:.8rem;color:#475569;max-width:260px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .rm-chip b{color:#0f172a;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rm-chip.on{border-color:#00674F;box-shadow:0 0 0 3px rgba(0,103,79,.12)}
+/* Perpindahan paket soal: umpan balik klik, loading, dan notifikasi */
+.rm-chip{position:relative;-webkit-tap-highlight-color:transparent;transition:border-color .15s,box-shadow .15s,background .15s,opacity .15s,transform .1s}
+.rm-chip:active{transform:scale(.96)}
+.rm-chip.on{background:#f0fdf9}
+.rm-chip.ld{cursor:progress;padding-right:34px}
+.rm-chip.ld::after{content:"";position:absolute;top:9px;right:10px;width:14px;height:14px;border-radius:50%;border:2px solid #a7d8cb;border-top-color:#00674F;animation:rmsp .7s linear infinite}
+.rm-chips.bz .rm-chip:not(.on){opacity:.55}
+@keyframes rmsp{to{transform:rotate(360deg)}}
+.rm-prog{height:3px;border-radius:99px;background:#d1fae5;overflow:hidden;margin:0 0 8px;position:relative}
+.rm-prog::before{content:"";position:absolute;top:0;bottom:0;left:-40%;width:40%;background:#00674F;border-radius:99px;animation:rmpg 1.1s ease-in-out infinite}
+@keyframes rmpg{to{left:100%}}
+.pm-head,.pm-stats,.pm-box{transition:opacity .2s}
+.rm-ld{opacity:.45;pointer-events:none}
+.rm-in{animation:rmin .35s ease-out}
+@keyframes rmin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rm-snack{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:100000;width:max-content;max-width:min(92vw,420px);padding:12px 16px;border-radius:12px;background:#0f172a;color:#fff;font-size:.86rem;font-weight:600;line-height:1.35;box-shadow:0 12px 28px -8px rgba(15,23,42,.45);transition:opacity .2s,transform .25s}
+.rm-snack.show{opacity:1;transform:translate(-50%,0)}
+.rm-snack.ok{background:#047857}.rm-snack.er{background:#b91c1c}
 .pm-live{display:flex;align-items:center;gap:7px;margin-top:12px;font-size:.76rem;color:#64748b;line-height:1.35}
 .pm-dot{flex:none;width:8px;height:8px;border-radius:50%;background:#22c55e;animation:pmp 2s infinite}
 .pm-dot.er{background:#dc2626;animation:none}
@@ -1542,13 +1560,13 @@ function lhDraw(d){
 }
 /* ===== Ruang Ujian: SATU tautan ?ruang=KODE untuk siswa & pengawas, banyak soal & banyak jadwal =====
    Siswa isi NISN: server memilih ujian yang sedang berlangsung di ruang ini untuk kelas siswa. Pengawas isi PIN ruang. */
-var RM={kode:'',info:null,role:'s',nisn:'',tk:'',jid:'',manual:0,d:null,t:0,redraw:0};
+var RM={kode:'',info:null,role:'s',nisn:'',tk:'',jid:'',manual:0,d:null,t:0,redraw:0,seq:0,pend:'',man0:0,sn:0};
 var RM_ST={AKTIF:'Berlangsung',AKAN:'Belum mulai',SELESAI:'Selesai',TUTUP:'Ditutup'};
 function rmTgl(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';}
 function rmBoot(pre){
   document.body.classList.add('uj-mode');
   var q=new URLSearchParams(location.search),k=(q.get('r')||q.get('ruang')||'').trim().toLowerCase();
-  RM={kode:k,info:null,role:'s',nisn:'',tk:'',jid:'',manual:0,d:null,t:0,redraw:0};
+  RM={kode:k,info:null,role:'s',nisn:'',tk:'',jid:'',manual:0,d:null,t:0,redraw:0,seq:0,pend:'',man0:0,sn:0};
   UJ={kode:'',info:null,tk:'',soal:[],jw:{},kl:0,aktif:false,done:false,sending:false,timeUp:false,lastLeave:0,dlg:false,p0:0,dur:0,nama:'',kelas:'',tmr:0};
   if(pre&&pre.nm!==undefined&&/^[a-z0-9]{3,20}$/.test(k)){RM.info=pre;rmStart();return;}
   ujShow('<div class="ujw"><div class="ujld" role="status" aria-label="Memuat"><div class="lring" aria-hidden="true"></div></div></div>');
@@ -1639,31 +1657,103 @@ function rmPin(){
     rmPmApply(d);
   }).catch(function(e){b.disabled=false;b.textContent='Masuk sebagai Pengawas';ujErr(e.message);});
 }
+function rmSesiLbl(jid){
+  var L=(RM.d&&RM.d.sesi)||[],x=null;
+  for(var k=0;k<L.length;k++){if(L[k].jid===jid){x=L[k];break;}}
+  return x?(x.mt||x.mp)+' · Kelas '+rmKl(x.kl):'paket soal';
+}
+function rmMonLbl(m){return m?((m.mt||m.mp||m.nm||'paket soal')+(m.kl?' · Kelas '+rmKl(m.kl):'')):'paket soal';}
+/* Notifikasi kecil di dalam halaman pengawas (toast() bawaan tersembunyi di mode ujian) */
+function rmSnack(m,t,keep){
+  var r=ujEl('uj')||document.body,e=ujEl('rm-snack');
+  if(!e||e.parentNode!==r){if(e&&e.parentNode)e.parentNode.removeChild(e);e=document.createElement('div');e.id='rm-snack';e.setAttribute('role','status');e.setAttribute('aria-live','polite');r.appendChild(e);}
+  e.className='rm-snack '+(t||'');e.textContent=(t==='ok'?'\u2713 ':'')+m;
+  void e.offsetWidth;e.classList.add('show');
+  clearTimeout(RM.sn);
+  if(!keep)RM.sn=setTimeout(function(){e.classList.remove('show');},3800);
+}
+function rmBusy(on){
+  ['pm-hd','pm-stats','pm-body'].forEach(function(i){var e=ujEl(i);if(e)e.classList.toggle('rm-ld',!!on);});
+  var c=ujEl('pm-cnt');if(c&&on)c.textContent='Memuat '+rmSesiLbl(RM.pend)+'\u2026';
+}
+function rmFlash(){
+  ['pm-hd','pm-stats','pm-cnt','pm-body'].forEach(function(i){var e=ujEl(i);if(!e)return;e.classList.remove('rm-in');void e.offsetWidth;e.classList.add('rm-in');});
+}
+function rmGateLagi(m){clearInterval(RM.t);RM.tk='';RM.role='p';RM.pend='';rmGate(m);}
 function rmPmLoad(){
-  ujApi('ruangPantau',{kode:RM.kode,tk:RM.tk,jid:RM.manual?RM.jid:''}).then(rmPmApply).catch(function(e){
-    if(/Masukkan PIN/i.test(e.message)){clearInterval(RM.t);RM.tk='';RM.role='p';rmGate(e.message);return;}
+  if(RM.pend)return; /* jangan menimpa perpindahan paket yang sedang dimuat */
+  var s=RM.seq;
+  ujApi('ruangPantau',{kode:RM.kode,tk:RM.tk,jid:RM.manual?RM.jid:''}).then(function(d){
+    if(s!==RM.seq||RM.pend)return; /* jawaban lama (sebelum klik) dibuang */
+    rmPmApply(d);
+  }).catch(function(e){
+    if(s!==RM.seq||RM.pend)return;
+    if(/Masukkan PIN/i.test(e.message)){rmGateLagi(e.message);return;}
     PM.err=e.message;if(PM.d&&ujEl('pm-body'))pmHead();
   });
 }
-function rmPmApply(d){
-  var ganti=(d.cur||'')!==RM.jid;
+function rmPmApply(d,klik){
+  var prev=RM.jid,ganti=(d.cur||'')!==RM.jid;
   RM.d=d;RM.tk=d.tk;RM.jid=d.cur||'';
   if(!d.mon){
     PM.d=null;
     ujShow('<div class="pm"><div class="pm-head"><div class="pm-eyebrow">Monitoring ruang</div><h2 class="pm-title">'+ujEsc(d.nm)+'</h2><div class="pm-meta"><span class="pm-tag">'+ujEsc(rmTgl(d.tgl))+'</span></div></div><div class="pm-empty">Belum ada jadwal ujian di ruang ini hari ini.</div></div>');
     return;
   }
-  if(ganti){RM.redraw=1;PM.kl='';PM.st='';PM.q='';}
+  var ada=!!ujEl('pm-body');
+  if(ganti){PM.kl='';PM.st='';PM.q='';}
   PM.d=d.mon;PM.err='';PM.rm=1;
-  var full=!!RM.redraw||!ujEl('pm-body');RM.redraw=0;
-  pmDraw(full);
+  if(ganti&&ada){ /* ganti paket tanpa menggambar ulang seluruh halaman */
+    var q=ujEl('pm-q');if(q)q.value='';
+    var st=ujEl('pm-st');if(st)st.value='';
+    PM.kk='';
+  }
+  RM.redraw=0;
+  pmDraw(!ada);
+  if(ganti&&ada)rmFlash();
+  var lbl=rmMonLbl(d.mon);
+  if(klik){
+    if(d.cur===klik)rmSnack('Berpindah ke paket: '+lbl,'ok');
+    else rmSnack('Paket yang dipilih tidak tersedia. Menampilkan: '+lbl,'er');
+  }else if(ganti&&prev&&ada){
+    rmSnack('Jadwal berpindah otomatis ke paket: '+lbl,'ok');
+  }
 }
-function rmPilihSesi(jid){RM.manual=1;RM.jid=jid;RM.redraw=1;PM.kl='';PM.st='';PM.q='';rmPmLoad();}
+function rmPilihSesi(jid){
+  if(!jid||jid===RM.pend)return;
+  try{if(navigator.vibrate)navigator.vibrate(12);}catch(e){}
+  if(!RM.pend&&jid===RM.jid){ /* sudah di paket ini: cukup beri tahu */
+    RM.manual=1;rmBar();
+    rmSnack('Sudah menampilkan paket ini: '+rmSesiLbl(jid),'');
+    return;
+  }
+  if(!RM.pend)RM.man0=RM.manual;
+  RM.manual=1;RM.pend=jid;RM.seq=(RM.seq||0)+1;
+  var s=RM.seq,lbl=rmSesiLbl(jid);
+  rmBusy(true);rmBar();
+  rmSnack('Memuat paket: '+lbl+'\u2026','',true);
+  var slow=setTimeout(function(){if(RM.pend===jid&&s===RM.seq)rmSnack('Masih memuat, koneksi sedang lambat\u2026','',true);},6000);
+  ujApi('ruangPantau',{kode:RM.kode,tk:RM.tk,jid:jid}).then(function(d){
+    clearTimeout(slow);
+    if(s!==RM.seq)return; /* sudah ada klik yang lebih baru */
+    RM.pend='';rmBusy(false);
+    rmPmApply(d,jid);
+    var on=document.querySelector('.rm-chip.on');
+    if(on&&on.scrollIntoView){try{on.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});}catch(e){}}
+  }).catch(function(e){
+    clearTimeout(slow);
+    if(s!==RM.seq)return;
+    if(/Masukkan PIN/i.test(e.message)){rmGateLagi(e.message);return;}
+    RM.pend='';RM.manual=RM.man0;rmBusy(false);rmBar();
+    rmSnack('Gagal berpindah ke '+lbl+': '+e.message,'er');
+  });
+}
 function rmBar(){
   var e=ujEl('rm-bar'),d=RM.d;if(!e||!d)return;
-  var sc=e.querySelector('.rm-chips'),x=sc?sc.scrollLeft:0;
-  e.innerHTML='<div class="rm-cap">'+ujEsc(d.nm)+' · '+ujEsc(rmTgl(d.tgl))+(RM.manual?'':' · mengikuti jadwal')+'</div><div class="rm-chips">'+(d.sesi||[]).map(function(s){
-    return '<button type="button" class="rm-chip'+(s.jid===RM.jid?' on':'')+'" onclick="rmPilihSesi(\''+ujEsc(s.jid)+'\')"><b>'+ujEsc(s.mt||s.mp)+' · '+ujEsc(rmKl(s.kl))+'</b>'+(s.pn?'<span>PIN soal: <b>'+ujEsc(s.pn)+'</b></span>':'')+'<span class="rm-bd '+s.st+'">'+RM_ST[s.st]+'</span></button>';
+  var sc=e.querySelector('.rm-chips'),x=sc?sc.scrollLeft:0,tgt=RM.pend||RM.jid;
+  var cap=RM.pend?'Memuat paket: '+rmSesiLbl(RM.pend)+'\u2026':d.nm+' \u00b7 '+rmTgl(d.tgl)+(RM.manual?'':' \u00b7 mengikuti jadwal');
+  e.innerHTML=(RM.pend?'<div class="rm-prog" aria-hidden="true"></div>':'')+'<div class="rm-cap">'+ujEsc(cap)+'</div><div class="rm-chips'+(RM.pend?' bz':'')+'">'+(d.sesi||[]).map(function(s){
+    return '<button type="button" class="rm-chip'+(s.jid===tgt?' on':'')+(s.jid===RM.pend?' ld':'')+'" aria-pressed="'+(s.jid===tgt)+'"'+(s.jid===RM.pend?' aria-busy="true"':'')+' onclick="rmPilihSesi(\''+ujEsc(s.jid)+'\')"><b>'+ujEsc(s.mt||s.mp)+' \u00b7 '+ujEsc(rmKl(s.kl))+'</b>'+(s.pn?'<span>PIN soal: <b>'+ujEsc(s.pn)+'</b></span>':'')+'<span class="rm-bd '+s.st+'">'+RM_ST[s.st]+'</span></button>';
   }).join('')+'</div>';
   var sc2=e.querySelector('.rm-chips');if(sc2)sc2.scrollLeft=x;
 }
