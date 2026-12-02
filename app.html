@@ -3408,12 +3408,22 @@ function ampuCardsInner(view){
   AMP.forEach(a=>(a.ks||[]).forEach(k=>AMPC.push({m:a.m,k})));
   if(!AMPC.length)return`<div class="note">Belum ada kelas siswa. Tambahkan data kelas & siswa terlebih dahulu di menu Pengaturan → Daftar siswa.</div>`;
   const isSoal=view==='soal';
+  if(isSoal){gcatLoad('soal');sqImpLoad();}
   cascFix(view,'');
   const jj2=ampuJf(view),fk2=ampuKf(view),fm2=String(S[ampuMKey(view)]||''),fg2=S.user.r==='GURU'?'':String(S[ampuGKey(view)]||''),crow=fg2?cascRows(view):null;
   if(fk2&&!AMPC.some(c=>c.k===fk2))return`<div class="note">Tidak ada mata pelajaran untuk kelas ${esc(fk2)}.</div>`;
   const cardsHtml=AMPC.map((c,i)=>(jj2&&jjKelas(c.k)!==jj2)||(fk2&&c.k!==fk2)||(fm2&&c.m!==fm2)||(crow&&!crow.some(r=>r.m===c.m&&r.k===c.k&&r.g===fg2))?'':(()=>{
     let sub='Kelas '+esc(c.k),bdg='';
-    let cls='';if(isSoal){const t=sqsGet(c.m,c.k);cls=t.u>0?' st-ok':' st-no';}
+    let cls='';
+    if(isSoal){
+      const t=sqImp(c.m,c.k,fg2);
+      if(t&&t.tot>0){
+        const sdh=t.imp>=t.tot;
+        cls=sdh?' st-ok':' st-no';
+        bdg=sdh?`<span class="badge b-ok" title="Semua soal sudah diimpor ke Ujian Online">✓ Sudah diimpor</span>`:`<span class="badge b-wa" title="${t.tot-t.imp} dari ${t.tot} soal belum diimpor ke Ujian Online">Belum diimpor</span>`;
+        sub+=sdh?' · '+t.tot+' soal':' · '+(t.tot-t.imp)+' dari '+t.tot+' soal belum diimpor';
+      }
+    }
     return`<div class="mcard tap${cls}" role="button" tabindex="0" onclick="ampuGo('${view}',${i})"><div class="mc-h"><div><b>${esc(c.m)}</b><div class="mc-sub">${sub}</div></div>${bdg}<div class="mc-more">Buka</div></div></div>`;})()).join('');
   if(!cardsHtml)return`<div class="note">Tidak ada data yang cocok dengan filter.</div>`;
   return`<div class="mcl">${cardsHtml}</div>`;
@@ -3683,7 +3693,7 @@ function suCard(x){
   const files=(x.f||[]).map(f=>`<div class="att-i">${ico('clip')}<span class="att-n" title="${esc(f.n)}">${esc(f.n)}</span><span class="mu nw">${fmtSize(f.s)}</span><button type="button" class="btn ghost sm" onclick="suDl('${esc(x.id)}','${esc(f.id)}')">Unduh</button>${(own||isPAAdm())&&/\.(docx|pdf)$/i.test(f.n||'')?(suImported(x.id)?'':`<button type="button" class="btn ghost sm" onclick="suImp('${esc(x.id)}','${esc(f.id)}')">Impor ke ujian</button>`):''}</div>`).join('');
   const impd=suImported(x.id),canImp=(own||isPAAdm())&&(x.f||[]).some(f=>/\.(docx|pdf)$/i.test(f.n||''));
   const scls=impd?' st-ok':canImp?' st-no':'',stt=impd?'Sudah diimpor ke Ujian Online':canImp?'Belum diimpor ke Ujian Online':'';
-  return`<div class="mcard${scls}"${stt?` title="${stt}"`:''}><div class="mc-h"><div><b>${esc(x.t)}</b>${x.jn?` <span class="badge b-ok">${esc(x.jn)}</span>`:''}${impd?' <span class="badge b-ok" title="Sudah diimpor ke Ujian Online">✓ Sudah diimpor</span>':canImp?' <span class="badge b-wa" title="Belum diimpor ke Ujian Online">Belum diimpor</span>':''}${x.k?`<div class="mc-sub">${esc(x.k)}</div>`:''}<div class="mc-sub">${S.user.r!=='GURU'?'Pembuat: '+esc(screator(x.g))+' · ':''}${esc(x.mp||S.sm)} · Kelas ${esc(x.kl||S.sk)}</div></div></div>`+
+  return`<div class="mcard${scls}"${stt?` title="${stt}"`:''}><div class="mc-h"><div><b>${esc(x.t)}</b>${x.jn?` <span class="badge b-ok">${esc(x.jn)}</span>`:''}${x.k?`<div class="mc-sub">${esc(x.k)}</div>`:''}<div class="mc-sub">${S.user.r!=='GURU'?'Pembuat: '+esc(screator(x.g))+' · ':''}${esc(x.mp||S.sm)} · Kelas ${esc(x.kl||S.sk)}</div></div></div>`+
     `<div style="margin-top:8px">${files||'<p class="mu">Tidak ada berkas.</p>'}</div>`+
     `<div class="mc-f"><span class="mu">${timeShow(x.u)}</span><span class="acts">${del?ib('',`suM('${esc(x.id)}')`,'edit','Ubah unggahan soal'):''}${del?ib('del',`suDel('${esc(x.id)}')`,'trash','Hapus unggahan soal'):''}</span></div></div>`;
 }
@@ -5770,6 +5780,17 @@ function suImported(up){
   const pid=impMap()[up];
   if(!pid)return false;
   return L===null||L.some(t=>t.id===pid);
+}
+/* Status impor per kartu mapel-kelas di tab Bank soal (hanya unggahan berkas Word/PDF yang bisa diimpor). null = data belum siap */
+function sqImpLoad(){
+  if(SPKL!==null||SPKB)return;
+  SPKB=true;
+  rpc('soalPaketList',{m:'',k:''}).then(r=>{SPKL=(r.info&&r.info.pk)||[];SPKK='all';SPKB=false;render(true);}).catch(()=>{SPKB=false;SPKL=[];render(true);});
+}
+function sqImp(m,k,g){
+  if(GCAT.so===null||SPKL===null)return null;
+  const L=GCAT.so.filter(x=>ampuNorm(x.mp)===ampuNorm(m)&&klSel(x.kl).some(q=>ampuNorm(q)===ampuNorm(k))&&(!g||x.g===g)&&(x.f||[]).some(f=>/\.(docx|pdf)$/i.test(f.n||'')));
+  return{tot:L.length,imp:L.filter(x=>suImported(x.id)).length};
 }
 function suImpLoad(){
   if(SPKL!==null||SPKB)return;
