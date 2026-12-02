@@ -13,6 +13,15 @@
       { "key": "X-Content-Type-Options", "value": "nosniff" },
       { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
     ]},
+    { "source": "/", "headers": [
+      { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+    ]},
+    { "source": "/index.html", "headers": [
+      { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+    ]},
+    { "source": "/:semester/:jenis/:mapel/:kelas", "headers": [
+      { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+    ]},
     { "source": "/sw.js", "headers": [
       { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
     ]},
