@@ -5912,7 +5912,7 @@ function rrCard(r,pk,hari){
   const js=RUL.jadwal.filter(j=>j.r===r.id);
   const it=j=>{
     const x=pk[j.pk],nm=x?(x.mt||x.mp||x.nm):(SPKL===null?'…':'(paket dihapus)');
-    return`<div class="rr-j${j.tgl===hari?' today':''}"><div class="rr-jt"><b>${esc(nm)}</b><span>${x&&x.kl?'Kelas '+esc(rrJKl(j,x).join(', '))+' · ':''}PIN soal: <b class="rr-pinj">${esc(j.pn||'-')}</b></span></div><div class="row" style="gap:6px;flex:none"><button type="button" class="btn ghost sm ic" title="Bagikan PIN ke pengawas lewat WhatsApp" aria-label="Bagikan PIN ke pengawas lewat WhatsApp" onclick="rrWaJadwal('${id}','${esc(j.id)}')">${ico('share')}</button><button type="button" class="btn ghost sm ic" title="Ganti PIN soal" aria-label="Ganti PIN soal" onclick="rrJadwalPin('${esc(j.id)}')">${ico('idreset')}</button><button type="button" class="btn ghost sm ic" title="Ubah jadwal" aria-label="Ubah jadwal" onclick="rrJadwalForm('${id}','${esc(j.id)}')">${ico('edit')}</button><button type="button" class="btn ghost sm ic" title="Hapus jadwal" aria-label="Hapus jadwal" onclick="rrJadwalDel('${esc(j.id)}')">${ico('trash')}</button></div></div>`;
+    return`<div class="rr-j${j.tgl===hari?' today':''}"><div class="rr-jt"><b>${esc(nm)}</b><span>${x&&x.kl?'Kelas '+esc(rrJKl(j,x).join(', '))+' · ':''}PIN soal: <b class="rr-pinj">${esc(j.pn||'-')}</b></span></div><div class="row" style="gap:6px;flex:none"><button type="button" class="btn ghost sm" title="Bagikan jadwal dan PIN ke pengawas lewat WhatsApp" aria-label="Share ke pengawas lewat WhatsApp" onclick="rrWaJadwal('${id}','${esc(j.id)}')">${ico('share')} Share</button><button type="button" class="btn ghost sm ic" title="Ubah jadwal" aria-label="Ubah jadwal" onclick="rrJadwalForm('${id}','${esc(j.id)}')">${ico('edit')}</button></div></div>`;
   };
   const b=(t,f,c,i)=>`<button type="button" class="btn ${c||'ghost'} sm ic" title="${t}" aria-label="${t}" onclick="${f}">${ico(i)}</button>`;
   const key=(t)=>esc(r.id+'|'+t);
@@ -5984,14 +5984,10 @@ function rrWaJadwal(rid,jid){
   const r=rrR(rid),j=(RUL.jadwal||[]).find(x=>x.id===jid);if(!r||!j)return;
   const x=(SPKL||[]).find(k=>k.id===j.pk),pkt=x?(x.mt||x.mp||x.nm)+(x.kl?' · Kelas '+rrJKl(j,x).join(', '):''):'-';
   if(r.pid)return ruWa(rrWaPid(r,j,pkt));
-  const nmr=r.nm+(r.tp?' ('+r.tp+')':'');
-  const t="*PENGAWAS "+r.nm.toUpperCase()+"*\n\nAssalamu'alaikum wr. wb.\nJadwal pengawasan ujian online:\n\n"
-    +"Ruang: "+nmr+"\nTanggal: "+ruTgl(j.tgl)+"\nPaket soal: "+pkt+"\n\n"
-    +"Link: "+rmDomain()+"\nPIN pengawas: *"+r.pin+"*\nPIN soal: *"+(j.pn||'-')+"*\n\n"
-    +"Masuk pengawas: buka link → tab *Ruang Ujian* → pilih *"+r.nm+"* → *Pengawas* → isi PIN pengawas.\n"
-    +"Masuk siswa: tab *Ruang Ujian* → pilih *"+r.nm+"* → *Siswa* → isi NISN → pilih paket → isi PIN soal → *Mulai Ujian*.\n"
-    +"PIN soal diberikan saat ujian dimulai. Jangan tutup atau refresh halaman saat ujian.\n\n"
-    +RU_INSTALL+"PIN ini khusus pengawas, jangan dibagikan sebelum ujian dimulai.\n\nJazakumullah khairan.";
+  const t="*PENGAWAS "+r.nm.toUpperCase()+"*\n\n"
+    +"Ruang: "+r.nm+"\n"+(r.tp?"Tempat : "+r.tp+"\n":"")
+    +"Tanggal: "+ruTgl(j.tgl)+"\nPaket soal: "+pkt+"\n\n"
+    +"Link Aplikasi Ujian: "+rmDomain()+"\nPIN pengawas: *"+r.pin+"*\nPIN soal: *"+(j.pn||'-')+"*";
   ruWa(t);
 }
 function rrWa(id,j){
@@ -6031,7 +6027,7 @@ function rrJadwalForm(rid,jid){
   let body;
   if(j){
     const cur=ops.find(x=>x.id===j.pk)||ops[0];
-    body=`<label for="rr-pe" style="font-weight:600">Paket soal</label><select id="rr-pe" class="in" style="width:100%;margin-top:4px" onchange="rrKelasEdit('${esc(j.id)}',this.value)">${ops.map(x=>`<option value="${esc(x.id)}"${x.id===j.pk?' selected':''}>${esc((x.mt||x.mp||x.nm)+(x.kl?' · Kelas '+x.kl:'')+' · '+x.nm)}</option>`).join('')}</select><div id="rr-ke" style="margin-top:10px">${rrKlBox(cur,j.id,cur.id===j.pk?rrJKl(j,cur):null)}</div>${waktu}`;
+    body=`<label for="rr-pe" style="font-weight:600">Paket soal</label><select id="rr-pe" class="in" style="width:100%;margin-top:4px" onchange="rrKelasEdit('${esc(j.id)}',this.value)">${ops.map(x=>`<option value="${esc(x.id)}"${x.id===j.pk?' selected':''}>${esc((x.mt||x.mp||x.nm)+(x.kl?' · Kelas '+x.kl:'')+' · '+x.nm)}</option>`).join('')}</select><div id="rr-ke" style="margin-top:10px">${rrKlBox(cur,j.id,cur.id===j.pk?rrJKl(j,cur):null)}</div>${waktu}<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--bd)"><button type="button" class="btn ghost sm" onclick="closeM();rrJadwalPin('${esc(j.id)}')">${ico('idreset')} Ganti PIN soal</button><button type="button" class="btn dng sm" onclick="closeM();rrJadwalDel('${esc(j.id)}')">${ico('trash')} Hapus jadwal</button></div>`;
   }else{
     body=`<div style="font-weight:600">Paket soal <span class="mu" style="font-weight:400">(boleh pilih beberapa untuk jam yang sama)</span></div><input id="rr-q" class="in" type="search" style="width:100%;margin-top:6px" placeholder="Cari mapel, kelas, atau nama paket…" oninput="rrCari(this.value)"><div style="max-height:34vh;overflow:auto;margin-top:6px">${ops.map(x=>`<div class="rr-pkw" data-t="${esc((x.mt+' '+x.mp+' '+x.kl+' '+x.nm).toLowerCase())}"><label class="rr-pk"><input type="checkbox" class="rr-pkc" value="${esc(x.id)}" style="margin-top:3px" onchange="rrPkTog(this)"><span style="min-width:0">${lbl(x)}</span></label><div class="rr-kls" data-p="${esc(x.id)}" style="display:none;padding:0 0 10px 28px">${rrKlBox(x,'',null)}</div></div>`).join('')}</div>${waktu}`;
   }
