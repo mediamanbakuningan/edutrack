@@ -5087,7 +5087,7 @@ function sqText(p){
   })(p);
   return{t:s,img,ids};
 }
-function sqParseXml(docXml,numXml,DP,hdr){
+function sqParseXml(docXml,numXml,DP,hdr,raw){
   DP=DP||new DOMParser();
   const doc=DP.parseFromString(docXml,'text/xml'),fmtOf={};
   if(numXml){
@@ -5118,19 +5118,20 @@ function sqParseXml(docXml,numXml,DP,hdr){
         else{
           const xs=cells.map(x=>sqKids(x).filter(y=>y.localName==='p').map(sqText)),
             tx=xs.map(a=>a.map(z=>z.t).join(' ').trim()).filter(Boolean);
-          blocks.push({t:tx.join('\t'),img:xs.some(a=>a.some(z=>z.img)),ids:xs.reduce((a,c)=>a.concat(c.reduce((b,z)=>b.concat(z.ids||[]),[])),[]),nf:null,row:true,lead:!xs[0].map(z=>z.t).join('').trim()});
+          blocks.push({t:tx.join('\t'),img:xs.some(a=>a.some(z=>z.img)),ids:xs.reduce((a,c)=>a.concat(c.reduce((b,z)=>b.concat(z.ids||[]),[])),[]),nf:null,row:true,lead:!xs[0].map(z=>z.t).join('').trim(),cx:xs.map(a=>a.map(z=>z.t).join(' ').trim())});
         }
       });
       else if(c.localName==='sdt'||c.localName==='sdtContent')walk(c);
     });
   }
   walk(body);
+  if(raw)return blocks;
   return sqBuild(blocks,hdr);
 }
 function sqBuild(blocks,hdr){
   /* ---- susun jadi soal ---- */
   const HEAD=/^(soal\s+)?(pilihan\s*ganda(\s*kom\w*)?|benar\s*[-\u2013\u2014\/]?\s*salah|uraian(\s+singkat)?|essay|esai)\b/i;
-  const jenisOf=h=>/kom/i.test(h)?'PGK':/pilihan/i.test(h)?'PG':/benar|salah/i.test(h)?'BS':'URAIAN';
+  const jenisOf=h=>{const m=String(h).match(HEAD),g=m?m[2]:String(h);return /^pilihan/i.test(g)?(/kom/i.test(g)?'PGK':'PG'):/^benar/i.test(g)?'BS':'URAIAN';};
   const heading=t=>{
     t=t.trim();if(!t||t.length>(key?160:60)||/\?$/.test(t))return null;
     const s=t.replace(/^([IVX]+|[A-D])\s*[.)]\s*/,'').trim();
@@ -5140,6 +5141,10 @@ function sqBuild(blocks,hdr){
   const kopL=(hdr||[]).slice();
   let sec=null,key=false,cur=null,count=0,ksec=null,kcur=null;
   const KEYS={};
+  const hasQ=(j,n)=>res.soal.some(q=>q.jenis===j&&q.no===n);
+  const CK_OPT=/^\s*[\u2611\u2612\u2713\u2714\u2705]/;
+  /* Kunci PG Kompleks: huruf (A, C, E) atau nomor pernyataan ("Pernyataan ke-1, 3, dan 5 (alasan)") -> huruf opsi */
+  const pgkKey=(k,q)=>sqKeyLetters(k,q.opsi.length);
   const ex=[];
   blocks.forEach(b=>{
     if(b.t.indexOf('\n')<0){ex.push(b);return;}
@@ -5152,7 +5157,17 @@ function sqBuild(blocks,hdr){
     const t=b.t.replace(/[ \t]+$/,''),tt=t.trim();
     if(!tt&&!b.img)return;
     if(!sec&&!key&&!tt&&b.img){res.kopImg=true;res.kopIds.push.apply(res.kopIds,b.ids||[]);return;}
-    if(/^kunci\s+jawaban/i.test(tt)){key=true;sec=null;cur=null;return;}
+    if(/^(?:(?:[IVX]+|[A-D])\s*[.)]\s*)?kunci\s+(?:jawaban|jwb)/i.test(tt)&&tt.length<=200&&!/\?$/.test(tt)){
+      const s=tt.replace(/^(?:(?:[IVX]+|[A-D])\s*[.)]\s*)?kunci\s+(?:jawaban|jwb)\s*(?:dan\s+(?:rubrik|pedoman)\s*(?:penskoran\s*)?)?[:\-\u2013\u2014]?\s*/i,'').trim();
+      const kj=HEAD.test(s)?jenisOf(s):null;
+      if(!key)ksec=null;
+      key=true;sec=null;cur=null;kcur=null;
+      if(kj)ksec=kj;
+      else if(/^\d+\s*[.):\-]?\s*[A-Ea-e](?![A-Za-z])/.test(s)){/* kunci PG ditulis satu baris: "Kunci Jawaban: 1. B 2. C ..." */
+        const K=KEYS.PG||(KEYS.PG={}),re=/(\d+)\s*[.):\-]?\s*([A-Ea-e])(?![A-Za-z])/g;let mm;while((mm=re.exec(s)))K[+mm[1]]=mm[2].toUpperCase();ksec='PG';
+      }
+      return;
+    }
     const h=heading(tt);
     if(h){sec=h;ksec=h;kcur=null;cur=null;return;}
     if(!key){
@@ -5169,14 +5184,18 @@ function sqBuild(blocks,hdr){
       let m;
       if(isOpt&&cur&&b.row&&b.lead){
         const lt=String.fromCharCode(65+cur.opsi.length);
-        cur.opsi.push({h:lt,t:tt.replace(/^([A-Ea-e]\s*[.)]|[\u2610\u25a1\u2611\u2612\u2713\u2022\u25cb\u25cf])\s*/,'').trim(),img:b.img,ids:(b.ids||[]).slice()});
+        cur.opsi.push({h:lt,t:tt.replace(/^([A-Ea-e]\s*[.)]|[\u2610\u25a1\u2611\u2612\u2713\u2714\u2705\u2022\u25cb\u25cf])\s*/,'').trim(),img:b.img,ids:(b.ids||[]).slice(),ok:CK_OPT.test(tt)});
         return;
       }
       if(nf==='decimal'||(!nf&&(m=tt.match(/^(\d+)\s*(?:\.(?!\d)|\t)\s*(.*)$/s)))){
+        if(!nf&&cur&&cur.jenis===sec&&cur.no===+m[1]&&!m[2].trim())return;/* baris tabel berisi nomor soal yang sama tanpa isi */
         let txt=tt;
         if(!nf){count=+m[1];txt=m[2];}else count++;
         cur={no:count,jenis:sec,teks:txt.trim(),opsi:[],kunci:null,rubrik:'',img:b.img,ids:(b.ids||[]).slice(),warn:[]};
-        if(sec==='BS')cur.teks=cur.teks.replace(/\s*\(\s*B\s*\/\s*S\s*\)\s*$/,'');
+        if(sec==='BS'){
+          cur.teks=cur.teks.replace(/(?:\t\s*[\u2611\u2612\u2713\u2714\u2705\u221a\u00d7xX])+\s*$/,'').replace(/\s*\(\s*B\s*\/\s*S\s*\)\s*$/,'');
+          if(b.cx&&b.cx.length>=4){const ch=/[\u2611\u2612\u2713\u2714\u2705\u221a\u00d7xX]/,bn=b.cx[b.cx.length-2],sl=b.cx[b.cx.length-1];if(ch.test(bn)&&!ch.test(sl))cur.ck='B';else if(ch.test(sl)&&!ch.test(bn))cur.ck='S';}
+        }
         res.soal.push(cur);return;
       }
       if(isOpt&&cur&&(((nf==='lowerLetter'||nf==='upperLetter'))||(!nf&&(m=tt.match(/^([A-Ea-e])\s*(?:[.)]|\t)\s*(.*)$/s))))){
@@ -5194,12 +5213,17 @@ function sqBuild(blocks,hdr){
     const K=KEYS[ksec]||(KEYS[ksec]={});
     if(ksec==='PG'){
       const tk=tt.split('\t');let hit=0;
-      for(let i=0;i<tk.length-1;i++)if(/^\d+$/.test(tk[i])&&/^[A-E]$/i.test(tk[i+1])){K[+tk[i]]=tk[i+1].toUpperCase();hit++;}
+      for(let i=0;i<tk.length-1;i++)if(/^\d+\.?$/.test(tk[i])&&/^[A-E]$/i.test(tk[i+1])){K[parseInt(tk[i],10)]=tk[i+1].toUpperCase();hit++;}
       if(!hit){const re=/(\d+)\s*[.):\-]?\s*([A-Ea-e])(?![A-Za-z])/g;let mm;while((mm=re.exec(tt)))K[+mm[1]]=mm[2].toUpperCase();}
       return;
     }
-    const m=tt.match(/^(\d+)\s*(?:\.(?!\d)|\))\s*(.*)$/s);
-    if(m){kcur=+m[1];K[kcur]=m[2].trim();}
+    if(ksec==='BS'){/* tabel kunci: No | Kunci | Penjelasan, atau berpasangan No | B/S | No | B/S */
+      const tk=tt.split('\t');let hit=0;
+      for(let i=0;i<tk.length-1;i++)if(/^\d+\.?$/.test(tk[i].trim())&&/^(benar|salah|b|s)$/i.test(tk[i+1].trim())){K[parseInt(tk[i],10)]=tk[i+1].trim();hit++;}
+      if(hit)return;
+    }
+    const m=tt.match(/^(\d+)\s*(?:\.(?!\d)|\)|\t|:|\s[-\u2013\u2014]\s)\s*(.*)$/s);
+    if(m&&(ksec!=='URAIAN'||hasQ('URAIAN',+m[1])||!kcur)){kcur=+m[1];K[kcur]=m[2].trim();}
     else if(kcur&&ksec==='URAIAN')K[kcur]=(K[kcur]+'\n'+tt).trim();
   });
   kopL.forEach(l=>{l=String(l).replace(/\s+/g,' ').trim();if(l&&l.length<=200&&res.kop.length<15&&res.kop[res.kop.length-1]!==l)res.kop.push(l);});
@@ -5208,18 +5232,24 @@ function sqBuild(blocks,hdr){
   res.soal.forEach(q=>{
     const k=(KEYS[q.jenis]||{})[q.no];
     if(k!=null){
-      if(q.jenis==='PG'){if(q.opsi.some(o=>o.h===String(k).toUpperCase()))q.kunci=[String(k).toUpperCase()];else q.warn.push('Kunci di berkas ('+k+') tidak cocok dengan opsi yang ada');}
+      if(q.jenis==='PG'){const mk=String(k).trim().match(/^([A-Ea-e])(?![A-Za-z])/),kk=mk?mk[1].toUpperCase():'';if(kk&&q.opsi.some(o=>o.h===kk))q.kunci=[kk];else q.warn.push('Kunci di berkas ('+String(k).slice(0,30)+') tidak cocok dengan opsi yang ada');}
       else if(q.jenis==='PGK'){
-        if(/^[A-E](\s*[,;&]\s*[A-E])*$/i.test(k))q.kunci=k.toUpperCase().match(/[A-E]/g);
+        const pk=pgkKey(k,q);
+        if(pk)q.kunci=pk;
         else{
           const ks=k.split(/;|\n/).map(norm).filter(Boolean),hit=[];
           q.opsi.forEach(o=>{const n=norm(o.t);if(n&&ks.some(x=>x===n||(x.length>6&&(n.indexOf(x)===0||x.indexOf(n)===0))))hit.push(o.h);});
           if(hit.length)q.kunci=hit;
+          else q.warn.push('Kunci di berkas ('+String(k).slice(0,30)+') tidak terbaca; pilih kunci secara manual');
         }
       }else if(q.jenis==='BS'){
         const m=String(k).match(/^(benar|salah|b|s)\b/i);
         if(m)q.kunci=[/^b/i.test(m[1])?'B':'S'];
       }else q.rubrik=k;
+    }
+    if(!q.kunci){
+      if(q.jenis==='BS'&&q.ck)q.kunci=[q.ck];
+      else if(q.jenis==='PG'||q.jenis==='PGK'){const okk=q.opsi.filter(o=>o.ok).map(o=>o.h);if(okk.length&&(q.jenis==='PGK'||okk.length===1))q.kunci=okk;}
     }
     /* ---- peringatan untuk pratinjau ---- */
     if(!q.teks&&!q.img)q.warn.push('Teks soal kosong');
@@ -5234,6 +5264,101 @@ function sqBuild(blocks,hdr){
   res.soal.forEach(q=>{const n=norm(q.teks);if(n.length>12){if(seen[n])q.warn.push('Mirip dengan soal no. '+seen[n]);else seen[n]=q.no;}});
   
   return res;
+}
+
+/* ===== Impor KUNCI dari berkas khusus kunci (Word/PDF) ke soal yang sudah ada ===== */
+/* Kunci pilihan ganda kompleks: huruf (A, C, E) atau nomor pernyataan ("Pernyataan ke-2, 3, dan 4 (alasan)") -> daftar huruf opsi, atau null */
+function sqKeyLetters(k,n){
+  const head=String(k).split(/[(\[\n]/)[0],
+    tk=head.replace(/\bke\s*-?\s*(?=\d)/gi,'').replace(/\b(pernyataan|nomor|no|jawaban|jawabannya|opsi|pilihan|kunci|yang|benar|adalah|yaitu|ialah)\b/gi,' ').replace(/[:=]/g,' ').split(/[\s,;&\/]+/).map(s=>s.replace(/[.)]+$/,'')).filter(s=>s&&!/^(dan|serta|and|atau)$/i.test(s));
+  if(!tk.length)return null;
+  const out=[];
+  if(tk.every(s=>/^[A-Ea-e]$/.test(s)))tk.forEach(s=>out.push(s.toUpperCase()));
+  else if(tk.every(s=>/^\d+(?:[-\u2013]\d+)?$/.test(s)))tk.forEach(s=>{const r=s.split(/[-\u2013]/).map(Number),a=r[0],z=r.length>1?r[1]:r[0];for(let i=a;i<=z&&i<=26;i++)if(i>=1&&i<=n)out.push(String.fromCharCode(64+i));});
+  else return null;
+  const u=out.filter((x,i)=>out.indexOf(x)===i).sort();
+  return u.length&&u.every(x=>x.charCodeAt(0)-64<=n)?u:null;
+}
+async function soalDocxLines(buf){
+  if(typeof JSZip==='undefined')throw new Error('Pustaka ZIP belum termuat');
+  const z=await JSZip.loadAsync(buf),d=z.file('word/document.xml');
+  if(!d)throw new Error('Bukan berkas Word (.docx) yang valid');
+  const n=z.file('word/numbering.xml'),bl=sqParseXml(await d.async('string'),n?await n.async('string'):'',new DOMParser(),[],true),out=[];
+  let c=0;
+  bl.forEach(b=>{
+    const t=String(b.t||'');
+    if(b.nf==='decimal'&&t.trim()&&!/^\s*\d+\s*[.)]/.test(t)){c++;out.push(c+'. '+t);return;}/* daftar bernomor otomatis Word */
+    if(t.trim()&&!b.nf&&/^\s*([IVX]+\s*[.)]|kunci)/i.test(t))c=0;
+    t.split('\n').forEach(l=>out.push(l));
+  });
+  return out;
+}
+/* Cocokkan kunci di baris teks dengan soal yang ada (menurut nomor urut & tipe soal). Mengembalikan {ok, miss:[no], total} */
+function sqKeyApply(lines,qs){
+  const N=qs.length,jn=no=>qs[no-1]&&qs[no-1].jenis,us=[];
+  qs.forEach((q,i)=>{if(q.jenis==='URAIAN')us.push(i+1);});
+  const firstU=us.length?us[0]:0,E={},add=(n,t)=>{(E[n]||(E[n]=[])).push({t:t});};
+  const L=lines.map(l=>String(l).replace(/\f/g,'')),st0=L.findIndex(l=>/kunci\s+jawaban/i.test(l)),src=L.slice(st0<0?0:st0);
+  const HEADR=/^(?:(?:[IVX]+|[A-D])\s*[.)]\s*)?(?:kunci\s+jawaban\s*(?:dan\s+(?:rubrik|pedoman)\s*(?:penskoran\s*)?)?)?(?:soal\s+)?(?:pilihan\s*ganda|benar\s*[-\u2013\u2014\/]?\s*salah|uraian|essay|esai)\b/i;
+  let kcur=null,lastU=0;
+  const okU=n=>!E[n]&&(n===firstU||n===lastU+1);
+  src.forEach(raw=>{
+    const tt=raw.replace(/[ \t]+$/,'').trim();
+    if(!tt)return;
+    if(tt.length<=200&&HEADR.test(tt)&&!/^\d/.test(tt)){kcur=null;return;}
+    if(/^no\.?(\s|\t|$)/i.test(tt)){kcur=null;return;}
+    /* baris tabel berpasangan: No | Kunci | No | Kunci */
+    const tk=tt.split('\t');
+    if(tk.length>=4){let hit=0;for(let i=0;i<tk.length-1;i++)if(/^\d{1,3}\.?$/.test(tk[i].trim())&&/^([A-Ea-e]|benar|salah|b|s)$/i.test(tk[i+1].trim())){const n=parseInt(tk[i],10);if(n>=1&&n<=N&&jn(n)!=='URAIAN'){add(n,tk[i+1].trim());hit++;}}if(hit){kcur=null;return;}}
+    /* beberapa kunci PG sebaris: "1. B  2. C  3. D" */
+    const re=/(\d{1,3})\s*[.):]\s*([A-Ea-e])(?![A-Za-z])/g,ms=[];let mm;while((mm=re.exec(tt)))ms.push(mm);
+    if(ms.length>=2&&tt.length<=160&&ms.every(x=>+x[1]>=1&&+x[1]<=N&&jn(+x[1])==='PG')){ms.forEach(x=>add(+x[1],x[2]));kcur=null;return;}
+    let m=tt.match(/^(\d{1,3})\s*(?:\.(?!\d)|\)|:|\t)\s*(.*)$/s),n=m?+m[1]:0,rest=m?m[2]:'';
+    if(!m){const w=tt.match(/^(\d{1,3})\s+(\S.*)$/s);if(w&&jn(+w[1])==='URAIAN'&&okU(+w[1])){m=w;n=+w[1];rest=w[2];}}
+    if(m&&n>=1&&n<=N&&(jn(n)!=='URAIAN'||okU(n))&&(rest.trim()||jn(n)==='URAIAN')){
+      if(jn(n)==='URAIAN'){lastU=n;kcur=n;rest=rest.replace(/\t+\s*\d{1,2}$/,'');}else kcur=null;
+      add(n,rest);return;
+    }
+    if(kcur&&!/^\d+$/.test(tt)){const e=E[kcur][E[kcur].length-1];e.t=(e.t+'\n'+tt.replace(/\t+\s*\d{1,2}$/,'')).trim();}
+  });
+  const miss=[];let ok=0;
+  qs.forEach((q,i)=>{
+    const no=i+1,c=E[no];let done=false;
+    (c||[]).some(e=>{
+      const t=e.t.replace(/[ \t]*\t[ \t]*/g,' ').trim();
+      if(q.jenis==='PG'){
+        const mk=t.match(/^([A-Ea-e])(?![A-Za-z])/),lt=mk?[mk[1].toUpperCase()]:sqKeyLetters(t,q.opsi.length);
+        if(lt&&lt.length===1&&lt[0].charCodeAt(0)-64<=q.opsi.length){q.opsi.forEach((o,j)=>{o.k=simL(j)===lt[0];});done=true;}
+      }else if(q.jenis==='PGK'){
+        const lt=sqKeyLetters(t,q.opsi.length);
+        if(lt){q.opsi.forEach((o,j)=>{o.k=lt.indexOf(simL(j))>=0;});done=true;}
+      }else if(q.jenis==='BS'){
+        const b=t.match(/^(benar|salah|b|s)(?![A-Za-z])/i);
+        if(b){q.bs=/^b/i.test(b[1])?'B':'S';done=true;}
+      }else if(t){q.rubrik=t;done=true;}
+      return done;
+    });
+    if(done){ok++;q.w0=(q.w0||[]).filter(w=>!/^Kunci di berkas/.test(w));}else miss.push(no);
+  });
+  return{ok:ok,miss:miss,total:N};
+}
+function simKunciHTML(){
+  return'<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><button type="button" class="btn ghost sm" onclick="$(\'sim-kf\').click()">Impor kunci dari berkas</button><input id="sim-kf" type="file" hidden accept=".docx,.pdf" onchange="simKunciFile(this)"><span class="mc-sub">Punya berkas kunci jawaban terpisah (Word atau PDF)? Unggah di sini, kunci dicocokkan dengan soal menurut nomor.</span></div>';
+}
+async function simKunciFile(inp){
+  const f=inp.files&&inp.files[0];inp.value='';
+  if(!f||!SIM)return;
+  if(!/\.(docx|pdf)$/i.test(f.name))return toast('Berkas kunci harus Word (.docx) atau PDF','er');
+  if(f.size>10*1024*1024)return toast('Berkas terlalu besar (maks. 10 MB)','er');
+  toast('Membaca kunci jawaban…');
+  try{
+    const buf=await f.arrayBuffer(),lines=/\.pdf$/i.test(f.name)?await soalParsePdf(buf,true):await soalDocxLines(buf);
+    if(!SIM)return;
+    const r=sqKeyApply(lines,SIM.soal);
+    simList();
+    if(!r.ok)return toast('Tidak ada kunci yang cocok dengan soal. Pastikan berkas memuat nomor soal dan jawabannya (mis. "1. B", "16. Pernyataan ke-2 dan 3", "21. Salah").','er');
+    toast(r.ok+' dari '+r.total+' kunci terbaca'+(r.miss.length?'. Belum ada kunci untuk no. '+r.miss.slice(0,15).join(', ')+(r.miss.length>15?', …':'')+'. Lengkapi manual.':'. Periksa kembali sebelum menyimpan.'),r.miss.length?'er':'ok');
+  }catch(e){toast(e.message||'Gagal membaca berkas kunci','er');}
 }
 /* Perkecil gambar (maks. lebar 700 px, JPEG) agar ringan dikirim & muat di halaman ujian */
 function sqImgScale(b64,mime,maxW,lim){
@@ -5335,7 +5460,7 @@ async function soalParseDocx(buf){
 }
 
 /* ===== Pembaca soal PDF (berisi teks) → blok baris yang sama dengan hasil baca Word ===== */
-async function soalParsePdf(buf){
+async function soalParsePdf(buf,rawLines){
   await loadPdfJs();
   const pdf=await window.pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise,pages=[];
   let chars=0;
@@ -5378,6 +5503,7 @@ async function soalParsePdf(buf){
       lines.push(t);
     });
   });
+  if(rawLines===true)return lines;
   const blocks=[];let inKey=false;
   const push=t=>blocks.push({t:t,img:false,ids:[],nf:null,soft:true});
   lines.forEach(t=>{
@@ -5524,7 +5650,7 @@ function simShow(){
   const m=SIM.meta||{};
   modal('Pratinjau impor soal',
     `<p class="mu" style="margin-top:0">${esc(SIM.nm)}${m.mapel?' · '+esc(m.mapel):''}${m.kelas?' · Kelas '+esc(m.kelas):''}. Periksa tipe soal, opsi, gambar, dan kunci jawaban, lalu klik Simpan &amp; buka Ujian Online. Gambar di soal dan opsi ikut terimpor; pakai ikon klip atau tombol gambar untuk menambah atau mengganti.</p>`+
-    `<label for="sim-nm">Nama paket soal *</label><input id="sim-nm" class="in" dir="auto" maxlength="150" value="${esc(SIM.nama||'')}" oninput="SIM.nama=this.value" style="margin-bottom:10px"><div id="sim-kg" style="margin-bottom:10px">${simKgHTML()}</div>${simPxHTML()}<div id="sim-sum" style="margin-top:10px"></div>`+
+    `<label for="sim-nm">Nama paket soal *</label><input id="sim-nm" class="in" dir="auto" maxlength="150" value="${esc(SIM.nama||'')}" oninput="SIM.nama=this.value" style="margin-bottom:10px"><div id="sim-kg" style="margin-bottom:10px">${simKgHTML()}</div>${simKunciHTML()}${simPxHTML()}<div id="sim-sum" style="margin-top:10px"></div>`+
     `<div id="sim-list" style="max-height:58vh;overflow:auto">${SIM.soal.map((q,i)=>simCard(i)).join('')}</div>`+
     `<button type="button" class="btn ghost sm" style="margin-top:8px" onclick="simAddQ()">+ Tambah soal</button>`,
     [{t:'Tutup',c:'ghost',f:()=>{SIM=null;closeM();}},{t:'Unduh JSON',c:'ghost',f:simJson},{t:'Simpan & buka Ujian Online',c:'pri',f:simSave}]);
@@ -6431,7 +6557,7 @@ function simPageHTML(){
     `</div>`+simPxHTML();
   h+=dt('id','Identitas ujian',fu?'tautan, status, materi, peserta':'materi, peserta',idn);
   h+=dt('soal','Soal ujian','tipe, opsi, kunci jawaban, dan skor',
-    ban+`<div id="sim-sum"></div><div id="sim-list" style="margin-top:8px">${SIM.soal.map((q,i)=>simCard(i)).join('')}</div><div class="row" style="margin-top:8px"><button type="button" class="btn ghost" onclick="simAddQ()">+ Tambah soal</button></div>`);
+    ban+simKunciHTML()+`<div id="sim-sum"></div><div id="sim-list" style="margin-top:8px">${SIM.soal.map((q,i)=>simCard(i)).join('')}</div><div class="row" style="margin-top:8px"><button type="button" class="btn ghost" onclick="simAddQ()">+ Tambah soal</button></div>`);
   h+=`<div class="row" style="margin-top:12px">${btn('Simpan perubahan','ujEdSave()',fu?'pri':'')}${buat}</div>`;
   return h;
 }
