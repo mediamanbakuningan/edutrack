@@ -5130,16 +5130,19 @@ function sqParseXml(docXml,numXml,DP,hdr,raw){
 }
 function sqBuild(blocks,hdr){
   /* ---- susun jadi soal ---- */
-  const HEAD=/^(soal\s+)?(pilihan\s*ganda(\s*kom\w*)?|benar\s*[-\u2013\u2014\/]?\s*salah|uraian(\s+singkat)?|essay|esai)\b/i;
-  const jenisOf=h=>{const m=String(h).match(HEAD),g=m?m[2]:String(h);return /^pilihan/i.test(g)?(/kom/i.test(g)?'PGK':'PG'):/^benar/i.test(g)?'BS':'URAIAN';};
+  const HEAD=/^(soal\s+)?(pilihan\s*ganda(\s*kom\w*)?|benar\s*[-\u2013\u2014\/]?\s*salah|uraian(\s+singkat)?|essay|esai|complex\s+multiple[\s-]*choice|multiple[\s-]*choice(\s+complex)?|true\s*[-\u2013\u2014\/]?\s*(?:or\s+)?false)\b/i;
+  /* Judul bagian harus berdiri sendiri: setelah kata kunci hanya boleh kosong, tanda baca/kurung/angka, atau kata judul (mis. Questions, Model Answers). Mencegah opsi seperti "D. Essay X uses ..." dikira judul. */
+  const TAIL=/^\s*(?:$|[(:\-\u2013\u2014.,\[\/]|\d|(?:questions?|section|part|model\s+answers?|answers?|nomor|no\b|soal|bagian|kunci|skor|jawaban)\b)/i;
+  const jenisOf=h=>{const m=String(h).match(HEAD),g=m?m[2]:String(h);return /^(pilihan|multiple|complex)/i.test(g)?(/kom|complex/i.test(g)?'PGK':'PG'):/^(benar|true)/i.test(g)?'BS':'URAIAN';};
+  const hk=s=>{const m=String(s).match(HEAD);return m&&TAIL.test(String(s).slice(m[0].length))?jenisOf(s):null;};
   const heading=t=>{
     t=t.trim();if(!t||t.length>(key?160:60)||/\?$/.test(t))return null;
     const s=t.replace(/^([IVX]+|[A-D])\s*[.)]\s*/,'').trim();
-    return HEAD.test(s)?jenisOf(s):null;
+    return hk(s);
   };
   const meta={},res={meta:meta,soal:[],petunjuk:{},warn:[],kop:[],kopImg:false,kopIds:[]};
   const kopL=(hdr||[]).slice();
-  let sec=null,key=false,cur=null,count=0,ksec=null,kcur=null;
+  let sec=null,key=false,cur=null,count=0,ksec=null,kcur=null,pendN=null;
   const KEYS={};
   const hasQ=(j,n)=>res.soal.some(q=>q.jenis===j&&q.no===n);
   const CK_OPT=/^\s*[\u2611\u2612\u2713\u2714\u2705]/;
@@ -5149,7 +5152,7 @@ function sqBuild(blocks,hdr){
   blocks.forEach(b=>{
     if(b.t.indexOf('\n')<0){ex.push(b);return;}
     const ls=b.t.split('\n');
-    if(ls.some(l=>l.trim().length<=160&&/^\s*(([IVX]+|[A-D])\s*[.)]\s*)?(soal\s+)?(pilihan\s*ganda|benar\s*[-\u2013\u2014\/]?\s*salah|uraian|kunci\s+jawaban)/i.test(l)))
+    if(ls.some(l=>{const s=l.trim().replace(/^([IVX]+|[A-D])\s*[.)]\s*/,'');return s.length<=160&&(hk(s)||/^(kunci\s+jawaban|answer\s+key)/i.test(s));}))
       ls.forEach((l,i)=>ex.push({t:l,img:b.img&&i===0,ids:i===0?b.ids:[],nf:i===0?b.nf:null,row:b.row,lead:b.lead}));
     else ex.push(b);
   });
@@ -5157,9 +5160,9 @@ function sqBuild(blocks,hdr){
     const t=b.t.replace(/[ \t]+$/,''),tt=t.trim();
     if(!tt&&!b.img)return;
     if(!sec&&!key&&!tt&&b.img){res.kopImg=true;res.kopIds.push.apply(res.kopIds,b.ids||[]);return;}
-    if(/^(?:(?:[IVX]+|[A-D])\s*[.)]\s*)?kunci\s+(?:jawaban|jwb)/i.test(tt)&&tt.length<=200&&!/\?$/.test(tt)){
-      const s=tt.replace(/^(?:(?:[IVX]+|[A-D])\s*[.)]\s*)?kunci\s+(?:jawaban|jwb)\s*(?:dan\s+(?:rubrik|pedoman)\s*(?:penskoran\s*)?)?[:\-\u2013\u2014]?\s*/i,'').trim();
-      const kj=HEAD.test(s)?jenisOf(s):null;
+    if(/^(?:(?:[IVX]+|[A-D])\s*[.)]\s*)?(?:kunci\s+(?:jawaban|jwb)|answer\s+key|key\s+answers?)/i.test(tt)&&tt.length<=200&&!/\?$/.test(tt)){
+      const s=tt.replace(/^(?:(?:[IVX]+|[A-D])\s*[.)]\s*)?(?:kunci\s+(?:jawaban|jwb)|answer\s+key|key\s+answers?)\s*(?:(?:dan|&|and)\s+(?:rubrik|pedoman|scoring|penskoran)\s*(?:penskoran\s*|rubric\s*|guide\s*)?)?[:\-\u2013\u2014]?\s*/i,'').trim();
+      const kj=hk(s);
       if(!key)ksec=null;
       key=true;sec=null;cur=null;kcur=null;
       if(kj)ksec=kj;
@@ -5194,13 +5197,22 @@ function sqBuild(blocks,hdr){
         cur={no:count,jenis:sec,teks:txt.trim(),opsi:[],kunci:null,rubrik:'',img:b.img,ids:(b.ids||[]).slice(),warn:[]};
         if(sec==='BS'){
           cur.teks=cur.teks.replace(/(?:\t\s*[\u2611\u2612\u2713\u2714\u2705\u221a\u00d7xX])+\s*$/,'').replace(/\s*\(\s*B\s*\/\s*S\s*\)\s*$/,'');
-          if(b.cx&&b.cx.length>=4){const ch=/[\u2611\u2612\u2713\u2714\u2705\u221a\u00d7xX]/,bn=b.cx[b.cx.length-2],sl=b.cx[b.cx.length-1];if(ch.test(bn)&&!ch.test(sl))cur.ck='B';else if(ch.test(sl)&&!ch.test(bn))cur.ck='S';}
+          if(b.cx&&b.cx.length>=3){const ch=/[\u2611\u2612\u2713\u2714\u2705\u221a\u00d7xX]/,bn=b.cx[b.cx.length-2],sl=b.cx[b.cx.length-1];if(ch.test(bn)&&!ch.test(sl))cur.ck='B';else if(ch.test(sl)&&!ch.test(bn))cur.ck='S';}
         }
         res.soal.push(cur);return;
       }
       if(isOpt&&cur&&(((nf==='lowerLetter'||nf==='upperLetter'))||(!nf&&(m=tt.match(/^([A-Ea-e])\s*(?:[.)]|\t)\s*(.*)$/s))))){
         const lt=String.fromCharCode(65+cur.opsi.length);
         cur.opsi.push({h:lt,t:(m?m[2]:tt).trim(),img:b.img,ids:(b.ids||[]).slice()});
+        return;
+      }
+      if(sec==='BS'&&cur&&b.row&&b.cx&&b.cx.length>=3){/* tabel pernyataan: PERNYATAAN | BENAR | SALAH (centang di kolom = kunci) */
+        const c0=String(b.cx[0]||'').trim();
+        if(/^(statements?|pernyataan|pernyataan\s*\/\s*statement)$/i.test(c0))return;/* baris judul kolom */
+        const ch=/[\u2611\u2612\u2713\u2714\u2705\u221a\u00d7xX]/,bn=b.cx[b.cx.length-2],sl=b.cx[b.cx.length-1];
+        if(ch.test(bn)&&!ch.test(sl))cur.ck='B';else if(ch.test(sl)&&!ch.test(bn))cur.ck='S';
+        if(c0)cur.teks=(cur.teks+'\n'+c0).trim();
+        if(b.img){cur.img=true;cur.ids=(cur.ids||[]).concat(b.ids||[]);}
         return;
       }
       if(!cur){res.petunjuk[sec]=((res.petunjuk[sec]||'')+' '+tt).trim();return;}
@@ -5211,6 +5223,12 @@ function sqBuild(blocks,hdr){
     /* ---- bagian kunci jawaban ---- */
     if(!ksec)return;
     const K=KEYS[ksec]||(KEYS[ksec]={});
+    {/* tabel kunci mendatar: satu baris nomor (1 2 3 ...) lalu satu baris jawaban (B C A ...) */
+      const t0=tt.split('\t').map(x=>x.trim());
+      if(t0.length>=2&&t0.every(x=>/^\d{1,3}\.?$/.test(x))){pendN=t0.map(x=>parseInt(x,10));return;}
+      if(pendN&&t0.length===pendN.length&&t0.every(x=>/^([A-Ea-e]|benar|salah|true|false|b|s|t|f)$/i.test(x))){pendN.forEach((n,i)=>{K[n]=t0[i];});pendN=null;kcur=null;return;}
+      pendN=null;
+    }
     if(ksec==='PG'){
       const tk=tt.split('\t');let hit=0;
       for(let i=0;i<tk.length-1;i++)if(/^\d+\.?$/.test(tk[i])&&/^[A-E]$/i.test(tk[i+1])){K[parseInt(tk[i],10)]=tk[i+1].toUpperCase();hit++;}
@@ -5219,7 +5237,7 @@ function sqBuild(blocks,hdr){
     }
     if(ksec==='BS'){/* tabel kunci: No | Kunci | Penjelasan, atau berpasangan No | B/S | No | B/S */
       const tk=tt.split('\t');let hit=0;
-      for(let i=0;i<tk.length-1;i++)if(/^\d+\.?$/.test(tk[i].trim())&&/^(benar|salah|b|s)$/i.test(tk[i+1].trim())){K[parseInt(tk[i],10)]=tk[i+1].trim();hit++;}
+      for(let i=0;i<tk.length-1;i++)if(/^\d+\.?$/.test(tk[i].trim())&&/^(benar|salah|true|false|b|s|t|f)$/i.test(tk[i+1].trim())){K[parseInt(tk[i],10)]=tk[i+1].trim();hit++;}
       if(hit)return;
     }
     const m=tt.match(/^(\d+)\s*(?:\.(?!\d)|\)|\t|:|\s[-\u2013\u2014]\s)\s*(.*)$/s);
@@ -5243,8 +5261,8 @@ function sqBuild(blocks,hdr){
           else q.warn.push('Kunci di berkas ('+String(k).slice(0,30)+') tidak terbaca; pilih kunci secara manual');
         }
       }else if(q.jenis==='BS'){
-        const m=String(k).match(/^(benar|salah|b|s)\b/i);
-        if(m)q.kunci=[/^b/i.test(m[1])?'B':'S'];
+        const m=String(k).match(/^(benar|salah|true|false|b|s|t|f)(?![A-Za-z])/i);
+        if(m)q.kunci=[/^(b|t)/i.test(m[1])?'B':'S'];
       }else q.rubrik=k;
     }
     if(!q.kunci){
@@ -5298,9 +5316,9 @@ function sqKeyApply(lines,qs){
   const N=qs.length,jn=no=>qs[no-1]&&qs[no-1].jenis,us=[];
   qs.forEach((q,i)=>{if(q.jenis==='URAIAN')us.push(i+1);});
   const firstU=us.length?us[0]:0,E={},add=(n,t)=>{(E[n]||(E[n]=[])).push({t:t});};
-  const L=lines.map(l=>String(l).replace(/\f/g,'')),st0=L.findIndex(l=>/kunci\s+jawaban/i.test(l)),src=L.slice(st0<0?0:st0);
-  const HEADR=/^(?:(?:[IVX]+|[A-D])\s*[.)]\s*)?(?:kunci\s+jawaban\s*(?:dan\s+(?:rubrik|pedoman)\s*(?:penskoran\s*)?)?)?(?:soal\s+)?(?:pilihan\s*ganda|benar\s*[-\u2013\u2014\/]?\s*salah|uraian|essay|esai)\b/i;
-  let kcur=null,lastU=0;
+  const L=lines.map(l=>String(l).replace(/\f/g,'')),st0=L.findIndex(l=>/kunci\s+jawaban|answer\s+key/i.test(l)),src=L.slice(st0<0?0:st0);
+  const HEADR=/^(?:(?:[IVX]+|[A-D])\s*[.)]\s*)?(?:kunci\s+jawaban\s*(?:dan\s+(?:rubrik|pedoman)\s*(?:penskoran\s*)?)?)?(?:soal\s+)?(?:pilihan\s*ganda|benar\s*[-\u2013\u2014\/]?\s*salah|uraian|essay|esai|complex\s+multiple|multiple[\s-]*choice|true\s*[-\u2013\u2014\/]?\s*(?:or\s+)?false)\b/i;
+  let kcur=null,lastU=0,pendN=null;
   const okU=n=>!E[n]&&(n===firstU||n===lastU+1);
   src.forEach(raw=>{
     const tt=raw.replace(/[ \t]+$/,'').trim();
@@ -5309,7 +5327,10 @@ function sqKeyApply(lines,qs){
     if(/^no\.?(\s|\t|$)/i.test(tt)){kcur=null;return;}
     /* baris tabel berpasangan: No | Kunci | No | Kunci */
     const tk=tt.split('\t');
-    if(tk.length>=4){let hit=0;for(let i=0;i<tk.length-1;i++)if(/^\d{1,3}\.?$/.test(tk[i].trim())&&/^([A-Ea-e]|benar|salah|b|s)$/i.test(tk[i+1].trim())){const n=parseInt(tk[i],10);if(n>=1&&n<=N&&jn(n)!=='URAIAN'){add(n,tk[i+1].trim());hit++;}}if(hit){kcur=null;return;}}
+    if(tk.length>=2&&tk.every(x=>/^\d{1,3}\.?$/.test(x.trim()))){pendN=tk.map(x=>parseInt(x,10));return;}
+    if(pendN&&tk.length===pendN.length&&tk.every(x=>/^([A-Ea-e]|benar|salah|true|false|b|s|t|f)$/i.test(x.trim()))){pendN.forEach((n,i)=>{if(n>=1&&n<=N&&jn(n)!=='URAIAN')add(n,tk[i].trim());});pendN=null;kcur=null;return;}
+    pendN=null;
+    if(tk.length>=4){let hit=0;for(let i=0;i<tk.length-1;i++)if(/^\d{1,3}\.?$/.test(tk[i].trim())&&/^([A-Ea-e]|benar|salah|true|false|b|s|t|f)$/i.test(tk[i+1].trim())){const n=parseInt(tk[i],10);if(n>=1&&n<=N&&jn(n)!=='URAIAN'){add(n,tk[i+1].trim());hit++;}}if(hit){kcur=null;return;}}
     /* beberapa kunci PG sebaris: "1. B  2. C  3. D" */
     const re=/(\d{1,3})\s*[.):]\s*([A-Ea-e])(?![A-Za-z])/g,ms=[];let mm;while((mm=re.exec(tt)))ms.push(mm);
     if(ms.length>=2&&tt.length<=160&&ms.every(x=>+x[1]>=1&&+x[1]<=N&&jn(+x[1])==='PG')){ms.forEach(x=>add(+x[1],x[2]));kcur=null;return;}
@@ -5333,8 +5354,8 @@ function sqKeyApply(lines,qs){
         const lt=sqKeyLetters(t,q.opsi.length);
         if(lt){q.opsi.forEach((o,j)=>{o.k=lt.indexOf(simL(j))>=0;});done=true;}
       }else if(q.jenis==='BS'){
-        const b=t.match(/^(benar|salah|b|s)(?![A-Za-z])/i);
-        if(b){q.bs=/^b/i.test(b[1])?'B':'S';done=true;}
+        const b=t.match(/^(benar|salah|true|false|b|s|t|f)(?![A-Za-z])/i);
+        if(b){q.bs=/^(b|t)/i.test(b[1])?'B':'S';done=true;}
       }else if(t){q.rubrik=t;done=true;}
       return done;
     });
@@ -5507,7 +5528,7 @@ async function soalParsePdf(buf,rawLines){
   const blocks=[];let inKey=false;
   const push=t=>blocks.push({t:t,img:false,ids:[],nf:null,soft:true});
   lines.forEach(t=>{
-    if(/^kunci\s+jawaban/i.test(t))inKey=true;
+    if(/^(kunci\s+jawaban|answer\s+key)/i.test(t))inKey=true;
     if(inKey){push(t);return;}
     /* opsi sebaris: "A. 5    B. 6    C. 7" → satu opsi per baris */
     let parts=[t];
