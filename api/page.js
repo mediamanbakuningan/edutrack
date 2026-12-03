@@ -1,65 +1,78 @@
-// Menyajikan app.html dengan meta Open Graph (pratinjau link WhatsApp, dll.) sesuai Pengaturan aplikasi.
-const { getCfg, appHtml, apiUrl } = require('./_cfg');
+// Pengambilan Pengaturan aplikasi (nama, keterangan, logo) dari Google Apps Script.
+// File berawalan "_" tidak dijadikan endpoint oleh Vercel.
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+// waitUntil (bila tersedia) membiarkan penyegaran data berjalan di latar setelah respons dikirim
+let waitUntil = null;
+try { waitUntil = require('@vercel/functions').waitUntil; } catch (e) { waitUntil = null; }
 
-const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const cut = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s);
+const DEF = { nama: 'EduTrack', tag: 'Laporan Kinerja & absensi guru', sek: '', logo: '' };
+const TTL_OK = 5 * 60 * 1000;    // data berhasil: dipakai ulang 5 menit per instance
+const TTL_FAIL = 30 * 1000;      // gagal: coba lagi setelah 30 detik
+const WAIT_COLD = 2500;          // instance baru tanpa data: tunggu Apps Script paling lama 2,5 dtk (dulu 6 dtk), lalu pakai bawaan
+let cache = { t: 0, ttl: 0, cfg: null };
+let inflight = null;
+let html = null;
 
-module.exports = async (req, res) => {
-  const c = await getCfg();
-  const cfg = c.cfg;
-  const proto = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0];
-  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0];
-  const origin = `${proto}://${host}`;
+function appHtml() {
+  if (!html) html = fs.readFileSync(path.join(process.cwd(), 'app.html'), 'utf8');
+  return html;
+}
 
-  const title = cfg.nama;
-  const desc = cut(cfg.tag || cfg.sek || cfg.nama, 160);
-  const site = cfg.sek || cfg.nama;
-  const docTitle = cfg.nama + (cfg.tag ? ' : ' + cfg.tag : '');
-  const hasLogo = /^data:image\/(png|jpeg);base64,/.test(cfg.logo);
-  const ver = hasLogo ? (cfg.ver || '0') : '';
-  const img = hasLogo ? `${origin}/api/logo?v=${ver}` : `${origin}/icon-512.png`;
+// URL Web App dibaca dari window.__API_URL di app.html (atau env GAS_URL bila diisi)
+function apiUrl() {
+  if (process.env.GAS_URL) return process.env.GAS_URL;
+  const h = appHtml();
+  const m = /__API_URL\s*=\s*['"]([^'"]+)['"]/.exec(h) || /const\s+API_URL\s*=\s*['"]([^'"]+)['"]/.exec(h);
+  return m ? m[1] : '';
+}
 
-  // Mode diagnosa: buka /?debug=1 untuk melihat apa yang dibaca fungsi dari Apps Script
-  if (String(req.url || '').includes('debug=1')) {
-    res.statusCode = 200;
-    res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.setHeader('Cache-Control', 'no-store');
-    return res.end(JSON.stringify({
-      dataDariAppsScript: !!c.ok, error: c.err || null,
-      apiUrlTerisi: /^https:\/\/script\.google\.com\//.test(apiUrl()),
-      nama: cfg.nama, tag: cfg.tag, sek: cfg.sek,
-      adaLogo: hasLogo, ukuranLogoKarakter: (cfg.logo || '').length,
-      ogImage: img
-    }, null, 2));
+async function fetchCfg() {
+  const url = apiUrl();
+  if (!/^https:\/\/script\.google\.com\//.test(url)) throw new Error('API_URL belum diisi');
+  const ctl = new AbortController();
+  const tm = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const res = await fetch(url, {
+      method: 'POST', redirect: 'follow', signal: ctl.signal,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'publik', token: null, p: {} })
+    });
+    const j = await res.json();
+    if (!j || !j.ok || !j.data) throw new Error('Respons tidak valid');
+    const d = j.data, logo = String(d.logo || '');
+    return {
+      nama: String(d.nama || DEF.nama), tag: d.tag !== undefined ? String(d.tag) : DEF.tag,
+      sek: String(d.sek || ''), logo: logo,
+      ver: /^data:image\/(png|jpeg);base64,/.test(logo) ? crypto.createHash('md5').update(logo + '|p300').digest('hex').slice(0, 8) : ''
+    };
+  } finally { clearTimeout(tm); }
+}
+
+// Satu penyegaran pada satu waktu (permintaan bersamaan berbagi hasil yang sama)
+function refresh() {
+  if (!inflight) {
+    inflight = fetchCfg().then(
+      (cfg) => { cache = { t: Date.now(), ttl: TTL_OK, ok: true, cfg: cfg }; },
+      (e) => { cache = { t: Date.now(), ttl: TTL_FAIL, ok: false, err: String((e && e.message) || e), cfg: (cache.cfg && cache.ok) ? cache.cfg : DEF }; }
+    ).then(() => { inflight = null; });
   }
+  return inflight;
+}
 
-  // Pratinjau ringkas: hanya logo kecil + nama aplikasi (tanpa deskripsi)
-  const meta = [
-    `<meta property="og:type" content="website">`,
-    `<meta property="og:site_name" content="${esc(site)}">`,
-    `<meta property="og:title" content="${esc(title)}">`,
-    `<meta property="og:url" content="${esc(origin + '/')}">`,
-    `<meta property="og:image" content="${esc(img)}">`,
-    `<meta property="og:image:type" content="image/png">`,
-    `<meta property="og:image:width" content="${hasLogo ? 300 : 512}">`,
-    `<meta property="og:image:height" content="${hasLogo ? 300 : 512}">`,
-    `<meta property="og:image:alt" content="${esc('Logo ' + cfg.nama)}">`,
-    `<meta property="og:locale" content="id_ID">`,
-    `<meta name="twitter:card" content="summary">`,
-    `<meta name="twitter:title" content="${esc(title)}">`,
-    `<meta name="twitter:image" content="${esc(img)}">`
-  ].join('\n');
+// TIDAK lagi memblokir halaman menunggu Apps Script:
+//  - data masih segar        -> langsung dipakai
+//  - data kedaluwarsa        -> pakai data lama SEKARANG, segarkan di latar belakang
+//  - instance baru (kosong)  -> tunggu singkat (WAIT_COLD); bila belum ada jawaban pakai nilai bawaan
+async function getCfg() {
+  const now = Date.now();
+  if (cache.cfg && now - cache.t < cache.ttl) return cache;
+  const p = refresh();
+  if (waitUntil) { try { waitUntil(p); } catch (e) { /* abaikan */ } }
+  if (cache.cfg) return cache;
+  await Promise.race([p, new Promise((r) => setTimeout(r, WAIT_COLD))]);
+  return cache.cfg ? cache : { t: 0, ttl: 0, ok: false, err: 'Apps Script belum menjawab (' + WAIT_COLD + ' ms)', cfg: DEF };
+}
 
-  let out = appHtml();
-  out = out.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(docTitle)}</title>\n${meta}`);
-
-  res.statusCode = 200;
-  res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  // Data berhasil: CDN menyimpan 10 menit, lalu menyajikan versi lama (stale) sambil menyegarkan di latar sampai 7 hari,
-  // sehingga pengguna hampir tidak pernah menunggu function. Gagal: cache singkat agar cepat pulih.
-  res.setHeader('Vary', 'Accept-Encoding');
-  res.setHeader('Cache-Control', c.ok
-    ? 'public, max-age=0, s-maxage=600, stale-while-revalidate=604800'
-    : 'public, max-age=0, s-maxage=30, stale-while-revalidate=300');
-  res.end(out);
-};
+module.exports = { getCfg, appHtml, apiUrl, DEF };
