@@ -352,6 +352,15 @@ ul{margin:4px 0 4px 18px}li{margin:2px 0}
 .mc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;min-width:0}
 .mc-h>div{min-width:0}
 .mc-h b{overflow-wrap:anywhere}
+.qa-h{margin:18px 0 8px;font-size:.78rem;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+.qa-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.qa-t{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border:1px solid var(--bd);border-radius:16px;background:var(--card);color:var(--tx);font:600 .88rem/1.25 inherit;text-align:left;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.qa-t:hover{transform:translateY(-2px);border-color:var(--pr);box-shadow:0 6px 14px -6px rgba(0,0,0,.18)}
+.qa-t:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.qa-t .ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--pr) 14%,transparent);color:var(--pr)}
+.qa-t.big{background:color-mix(in srgb,var(--pr) 8%,var(--card));border-color:color-mix(in srgb,var(--pr) 35%,var(--bd))}
+.qa-t .qb{position:absolute;top:10px;right:10px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--er);color:#fff;font:700 .7rem/20px inherit;text-align:center;font-style:normal}
+@media(max-width:640px){.qa-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mc-sub{color:var(--mu);font-size:.8rem;margin-top:2px;overflow-wrap:anywhere}
 .mc-f{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
 .mc-more{color:var(--pr);font-size:.78rem;font-weight:600}
@@ -2068,11 +2077,11 @@ const JLABEL=j=>j==='MENGAJAR'?'Mengajar':'Non-mengajar';
 const ROLE_L={GURU:'Guru',ADMIN:'Admin Operator',KURIKULUM:'Admin Kurikulum',TU:'Admin Tata Usaha',PIMPINAN:'Pimpinan',WALIKELAS:'Wali Kelas',ADMIN_EKSKUL:'Admin Ekstrakurikuler',ADMIN_KEAMANAN:'Admin Keamanan',ADMIN_BK:'Admin Bimbingan Konseling',ADMIN_SARPRAS:'Admin Sarana Prasarana',ADMIN_KESISWAAN:'Admin Kesiswaan',WALIMURID:'Wali Murid'};
 const PWD={GURU:'123456',PIMPINAN:'123456',KURIKULUM:'123456',TU:'123456',WALIKELAS:'123456',ADMIN_EKSKUL:'123456',ADMIN_KEAMANAN:'123456',ADMIN_BK:'123456',ADMIN_SARPRAS:'123456',ADMIN_KESISWAAN:'123456'};
 const canAbs=r=>r==='ADMIN'||r==='TU';
-const tabAwal=r=>r==='WALIMURID'?'dash':'dbd';
-const viewAwal=r=>r==='WALIMURID'?'dash':'dbd';
+const tabAwal=r=>r==='WALIMURID'?'dash':'beranda';
+const viewAwal=r=>r==='WALIMURID'?'dash':'beranda';
 function tabsFor(r){
   const KIN='Laporan kinerja',ABS='Absensi',NIL='Penilaian siswa',SET='Pengaturan',KEA='Keamanan',o=[];
-  o.push({k:'dbd',l:'Dashboard',i:'dash',g:'Dashboard'});
+  o.push({k:'beranda',l:'Beranda',i:'home',g:'Beranda'},{k:'dbd',l:'Dashboard rekap',i:'dash',g:'Dashboard'});
   if(r==='ADMIN'||r==='KURIKULUM'||r==='PIMPINAN')o.push({k:'usulan',l:'Kritik/Saran/Usulan',i:'inbox',g:KIN});
   if(r==='ADMIN'||r==='KURIKULUM')o.push({k:'tugas',l:'Master tugas',i:'list',g:KIN},{k:'tpl',l:'Template isian',i:'tpl',g:KIN});
   if(r==='ADMIN'||r==='KURIKULUM'||r==='PIMPINAN'){o.push({k:'perangkat',l:'Perangkat ajar',i:'book',g:'Materi & soal'},{k:'soal',l:'Bank soal',i:'help',g:'Materi & soal'});if(r==='ADMIN'||r==='KURIKULUM')o.push({k:'pengmateri',l:'Pengaturan',i:'gear',g:'Materi & soal'});o.push({k:'ujian',l:'Ujian Online',i:'checksq',g:'Materi & soal'});}
@@ -2207,7 +2216,8 @@ function navItems(){
     const n=U.filter(x=>x.p===S.vp).length,v=S.view;
     return[
       {k:'dash',l:'Tugas saya',i:'task',on:v==='dash'||v==='form'},
-      {k:'dbd',l:'Dashboard',i:'dash',on:v==='dbd'},
+      {k:'beranda',l:'Beranda',i:'home',on:v==='beranda'},
+      {k:'dbd',l:'Dashboard rekap',i:'dash',on:v==='dbd'},
       {k:'perangkat',l:'Perangkat ajar',i:'book',on:v==='perangkat'},
       {k:'soal',l:'Bank soal',i:'help',on:v==='soal'},
       {k:'ujian',l:'Ujian Online',i:'checksq',on:v==='ujian'},
@@ -2362,19 +2372,19 @@ function aPengKur(){
 }
 /* ===== Bottom navigation (mobile): menu inti di tengah + FAB menu tambahan ===== */
 const MBN={
-  GURU:{c:'absmapel',s:['dbd','dash','nilai']},
-  ADMIN:{c:'absen',s:['dbd','izinver','bksesi']},
-  KURIKULUM:{c:'absmapel',s:['dbd','izinver','nilai']},
-  TU:{c:'absen',s:['dbd','izinver','jadwal']},
-  PIMPINAN:{c:'izinset',s:['dbd','absen','bksp']},
-  ADMIN_EKSKUL:{c:'abseskul',s:['dbd']},
-  ADMIN_KEAMANAN:{c:'kespelanggaran',s:['dbd','kespoin','absmapel']},
-  ADMIN_BK:{c:'bksesi',s:['dbd','bksp']},
-  ADMIN_SARPRAS:{c:'saraduadm',s:['dbd','sarpinjamadm','sarinven']},
-  ADMIN_KESISWAAN:{c:'kesprest',s:['dbd','keskegiatan']},
+  GURU:{c:'absmapel',s:['beranda','dash','nilai']},
+  ADMIN:{c:'absen',s:['beranda','izinver','bksesi']},
+  KURIKULUM:{c:'absmapel',s:['beranda','izinver','nilai']},
+  TU:{c:'absen',s:['beranda','izinver','jadwal']},
+  PIMPINAN:{c:'izinset',s:['beranda','absen','bksp']},
+  ADMIN_EKSKUL:{c:'abseskul',s:['beranda']},
+  ADMIN_KEAMANAN:{c:'kespelanggaran',s:['beranda','kespoin','absmapel']},
+  ADMIN_BK:{c:'bksesi',s:['beranda','bksp']},
+  ADMIN_SARPRAS:{c:'saraduadm',s:['beranda','sarpinjamadm','sarinven']},
+  ADMIN_KESISWAAN:{c:'kesprest',s:['beranda','keskegiatan']},
   WALIMURID:{c:'wabs',s:['dash','wnilai','wlvg']}
 };
-const MBL={wjdw:'Jadwal',dbd:'Dashboard',dash:'Tugas',nilai:'Nilai',absen:'Absen Guru',absmapel:'Absen Mapel',abseskul:'Ekskul',izinver:'Izin',izinset:'Izin',bksesi:'Konseling',bksp:'Surat',jadwal:'Jadwal',rekapabs:'Rekap',kespelanggaran:'Pelanggaran',kespoin:'Poin',saraduadm:'Aduan',sarpinjamadm:'Pinjam',sarinven:'Inventaris',kesprest:'Prestasi',keskegiatan:'Kegiatan',wabs:'Absensi',wnilai:'Nilai',wlvg:'Pelanggaran'};
+const MBL={wjdw:'Jadwal',beranda:'Beranda',dbd:'Rekap',dash:'Tugas',nilai:'Nilai',absen:'Absen Guru',absmapel:'Absen Mapel',abseskul:'Ekskul',izinver:'Izin',izinset:'Izin',bksesi:'Konseling',bksp:'Surat',jadwal:'Jadwal',rekapabs:'Rekap',kespelanggaran:'Pelanggaran',kespoin:'Poin',saraduadm:'Aduan',sarpinjamadm:'Pinjam',sarinven:'Inventaris',kesprest:'Prestasi',keskegiatan:'Kegiatan',wabs:'Absensi',wnilai:'Nilai',wlvg:'Pelanggaran'};
 function mbnMore(f){
   const o=typeof f==='boolean'?f:!document.body.classList.contains('mbn-open');
   document.body.classList.toggle('mbn-open',o);
@@ -2389,14 +2399,14 @@ function mbnRender(){
   if(!on){document.body.classList.remove('mbn-open');el.innerHTML='';sh.innerHTML='';return;}
   const items=navItems(),by={};
   items.forEach(n=>{by[n.k]=n;});
-  const cfg=MBN[S.user.r]||{c:'dbd',s:[]};
+  const cfg=MBN[S.user.r]||{c:'beranda',s:[]};
   const lab=n=>(S.user.r==='WALIMURID'&&n.k==='dash')?'Anak':(MBL[n.k]||n.l);
-  const core=by[cfg.c]||by.dbd||items[0];
+  const core=by[cfg.c]||by.beranda||items[0];
   if(!core){el.innerHTML='';sh.innerHTML='';return;}
   const side=cfg.s.map(k=>by[k]).filter(n=>n&&n!==core);
   const used=new Set([core].concat(side));
   const bdg=n=>n.b?`<i class="mbn-b">${n.b>99?'99+':n.b}</i>`:'';
-  const mi=n=>n.k==='dbd'?'home':n.i;
+  const mi=n=>n.k==='beranda'?'home':n.i;
   const sbtn=n=>`<button type="button" class="mbn-i${n.on?' on':''}" onclick="mbnGo('${n.k}')" aria-label="${esc(n.l)}" title="${esc(lab(n))}"${n.on?' aria-current="page"':''}>${ico(mi(n))}${bdg(n)}</button>`;
   const left=side.slice(0,2),right=side.slice(2);
   const more=items.filter(n=>!used.has(n)&&n.k!=='usulan'&&n.k!=='inbox');
@@ -4830,8 +4840,37 @@ function absKelasPdf(){
 function vAdmin(){
   if(S.user.mc){setTimeout(autoAkun,80);return`<div class="card"><h2>Keamanan akun</h2><p class="mu mt">Anda wajib mengganti kata sandi bawaan sebelum dapat menggunakan aplikasi. Username bawaan juga dapat Anda ubah.</p><button class="btn pri" style="margin-top:16px" onclick="akunM()">Atur akun sekarang</button></div>`;}
   const al=tabsFor(S.user.r).map(t=>t.k);
-  if(al.indexOf(S.tab)<0)S.tab=al[0]||'dbd';
-  return({dbd:vDbd,pengaturan:aCfg,absen:aAbsen,jadwal:aJadwal,usulan:aUsulan,tugas:aTugas,user:aUser,kop:aKop,tpl:aTpl,log:aLog,nilai:vNilai,nilaimgr:aNilaiMgr,siswa:aNilaiSw,pengkur:aPengKur,tahfidz:vTahfidz,perangkat:vPerangkat,soal:vSoal,pengmateri:vPengMateri,ujian:vUjian,absmapel:vAbsMapel,abseskul:vAbsEkskul,izinver:vIzinAdmin,izinset:vIzinAdmin,bksesi:vBKSesi,bksp:vBKSP,saraduadm:vSarAduanAdmin,sarpinjamadm:vSarPinjamAdmin,sarinven:vSarInven,kespelanggaran:vKesLanggarAdmin,kesprest:vKesPrest,kespoin:vKesPoin,keskegiatan:vKesKeg}[S.tab]||vDbd)();
+  if(al.indexOf(S.tab)<0)S.tab=al[0]||'beranda';
+  return({beranda:vBeranda,dbd:vDbd,pengaturan:aCfg,absen:aAbsen,jadwal:aJadwal,usulan:aUsulan,tugas:aTugas,user:aUser,kop:aKop,tpl:aTpl,log:aLog,nilai:vNilai,nilaimgr:aNilaiMgr,siswa:aNilaiSw,pengkur:aPengKur,tahfidz:vTahfidz,perangkat:vPerangkat,soal:vSoal,pengmateri:vPengMateri,ujian:vUjian,absmapel:vAbsMapel,abseskul:vAbsEkskul,izinver:vIzinAdmin,izinset:vIzinAdmin,bksesi:vBKSesi,bksp:vBKSP,saraduadm:vSarAduanAdmin,sarpinjamadm:vSarPinjamAdmin,sarinven:vSarInven,kespelanggaran:vKesLanggarAdmin,kesprest:vKesPrest,kespoin:vKesPoin,keskegiatan:vKesKeg}[S.tab]||vBeranda)();
+}
+
+/* ===== Beranda: akses cepat sesuai role (bukan rekap). Rekap ada di menu "Dashboard rekap". ===== */
+const BR_PRI={
+  GURU:['dash','absmapel','nilai','absen','perangkat','soal','ujian','izin'],
+  ADMIN:['absen','izinver','absmapel','nilai','kespelanggaran','saraduadm','user','pengaturan'],
+  KURIKULUM:['absmapel','izinver','nilai','nilaimgr','perangkat','soal','ujian','tahfidz'],
+  TU:['absen','jadwal','izinver','siswa','nilaimgr'],
+  PIMPINAN:['izinset','absen','absmapel','nilai','kespoin','kesprest','bksp','tahfidz'],
+  ADMIN_EKSKUL:['abseskul'],
+  ADMIN_KEAMANAN:['kespelanggaran','kespoin','absmapel','abseskul'],
+  ADMIN_BK:['bksesi','bksp'],
+  ADMIN_SARPRAS:['saraduadm','sarpinjamadm','sarinven'],
+  ADMIN_KESISWAAN:['kesprest','keskegiatan']
+};
+function vBeranda(){
+  const items=navItems().filter(n=>n.k!=='beranda'),by={};
+  items.forEach(n=>{by[n.k]=n;});
+  const pri=(BR_PRI[S.user.r]||[]).map(k=>by[k]).filter(Boolean);
+  const bdg=n=>n.b>0?`<i class="qb">${n.b>99?'99+':n.b}</i>`:'';
+  const tile=(n,big)=>`<button type="button" class="qa-t${big?' big':''}" onclick="go('${n.k}')">${bdg(n)}<span class="ic">${ico(n.i)}</span><span>${esc(n.l)}</span></button>`;
+  const hari=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][new Date().getDay()];
+  const head=`<div class="bt" style="flex-wrap:wrap;margin:12px 0 0"><div><h2>Beranda</h2><p class="mu" style="margin:4px 0 0">Selamat datang, <b>${esc(S.user.n||'')}</b> · ${esc(ROLE_L[S.user.r]||S.user.r)} · ${hari}, ${esc(today())}</p></div></div>`;
+  const rest=items.filter(n=>pri.indexOf(n)<0);
+  const grp=[];
+  rest.forEach(n=>{const g=n.g||'Menu lainnya';let x=grp.find(y=>y.g===g);if(!x){x={g,c:[]};grp.push(x);}x.c.push(n);});
+  return head+
+    (pri.length?`<div class="qa-h">Akses cepat</div><div class="qa-g">${pri.map(n=>tile(n,true)).join('')}</div>`:'')+
+    grp.map(x=>`<div class="qa-h">${esc(x.g)}</div><div class="qa-g">${x.c.map(n=>tile(n,false)).join('')}</div>`).join('');
 }
 
 /* ===== Dashboard: rekap laporan, rekap perangkat ajar, rekap soal (+ analisis kinerja untuk Admin Operator) ===== */
@@ -9577,6 +9616,7 @@ function render(keep){
         :S.view==='perangkat'?vPerangkat()
         :S.view==='soal'?vSoal()
         :S.view==='ujian'?vUjian()
+        :S.view==='beranda'?vBeranda()
         :S.view==='dbd'?vDbd()
         :S.view==='inbox'?vInbox()
         :vGuru())
