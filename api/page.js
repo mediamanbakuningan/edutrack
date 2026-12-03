@@ -1,5 +1,4 @@
 // Menyajikan app.html dengan meta Open Graph (pratinjau link WhatsApp, dll.) sesuai Pengaturan aplikasi.
-const crypto = require('crypto');
 const { getCfg, appHtml, apiUrl } = require('./_cfg');
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -17,7 +16,7 @@ module.exports = async (req, res) => {
   const site = cfg.sek || cfg.nama;
   const docTitle = cfg.nama + (cfg.tag ? ' : ' + cfg.tag : '');
   const hasLogo = /^data:image\/(png|jpeg);base64,/.test(cfg.logo);
-  const ver = hasLogo ? crypto.createHash('md5').update(cfg.logo + '|p300').digest('hex').slice(0, 8) : '';
+  const ver = hasLogo ? (cfg.ver || '0') : '';
   const img = hasLogo ? `${origin}/api/logo?v=${ver}` : `${origin}/icon-512.png`;
 
   // Mode diagnosa: buka /?debug=1 untuk melihat apa yang dibaca fungsi dari Apps Script
@@ -56,9 +55,11 @@ module.exports = async (req, res) => {
 
   res.statusCode = 200;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  // data berhasil: cache di CDN 5 menit (+ stale-while-revalidate); gagal: cache singkat agar cepat pulih
+  // Data berhasil: CDN menyimpan 10 menit, lalu menyajikan versi lama (stale) sambil menyegarkan di latar sampai 7 hari,
+  // sehingga pengguna hampir tidak pernah menunggu function. Gagal: cache singkat agar cepat pulih.
+  res.setHeader('Vary', 'Accept-Encoding');
   res.setHeader('Cache-Control', c.ok
-    ? 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400'
-    : 'public, max-age=0, s-maxage=30');
+    ? 'public, max-age=0, s-maxage=600, stale-while-revalidate=604800'
+    : 'public, max-age=0, s-maxage=30, stale-while-revalidate=300');
   res.end(out);
 };
