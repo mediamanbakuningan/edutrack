@@ -135,11 +135,11 @@ ul{margin:4px 0 4px 18px}li{margin:2px 0}
 .sl{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
 .sl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .sl .badge,.sl .mu{flex:none}
-.jnr{display:grid;grid-template-columns:minmax(0,2fr) 84px 92px 92px auto;gap:8px;align-items:end;margin-top:10px}
+.jnr{display:grid;grid-template-columns:minmax(0,2fr) 84px 92px 92px 100px auto;gap:8px;align-items:end;margin-top:10px}
 .jn-f{display:flex;flex-direction:column;gap:3px;margin:0;min-width:0}
 .jn-f span{font-size:.68rem;color:var(--mu);font-weight:600;line-height:1.2}
 .jnr .in{padding:8px 10px;min-width:0}
-@media(max-width:640px){.jnr{grid-template-columns:repeat(3,minmax(0,1fr)) auto;padding:10px;border:1px solid var(--bd);border-radius:12px}.jn-fn{grid-column:1/-1}}
+@media(max-width:640px){.jnr{grid-template-columns:repeat(4,minmax(0,1fr)) auto;padding:10px;border:1px solid var(--bd);border-radius:12px}.jn-fn{grid-column:1/-1}}
 .kpl{display:grid;gap:8px;max-height:60vh;overflow:auto}
 .kpo{display:flex;gap:10px;align-items:flex-start;margin:0;padding:10px;border:1px solid var(--bd);border-radius:12px;cursor:pointer;font-weight:500}
 .kpo input{margin-top:6px;flex:none}
@@ -2571,7 +2571,7 @@ function apply(s){
   if(!s) return;
   WD=s.WD||null;
   P=s.P||[]; G=s.G||[]; TPL=s.TPL||{}; Object.keys(TPL).forEach(k=>(TPL[k]||[]).forEach(f=>f.required=true)); TJ=s.TJ||{}; T=s.T||[]; L=s.L||{}; KC=s.KC||{}; U=s.U||[]; IZ=s.IZ||[]; IZN=s.IZN||null; SPA=s.SPA||[]; SPP=s.SPP||[]; SPN=s.SPN||null; KSL=s.KSL||[]; KSN=s.KSN||null; LG=s.LG||[]; JD=s.JD||{}; AB=s.AB||{};
-  MP=s.MP||[]; SW=s.SW||[]; NS=s.NS||''; NJ=s.NJ&&s.NJ.length?s.NJ:null;
+  MP=s.MP||[]; SW=s.SW||[]; NS=s.NS||''; NJ=s.NJ&&(Array.isArray(s.NJ)?s.NJ.length:(s.NJ.W||s.NJ.U))?s.NJ:null;
   KOPS=Array.isArray(s.KOPS)?s.KOPS:[];
   NT=Array.isArray(s.NT)?s.NT:[];NTA=Array.isArray(s.NTA)?s.NTA:[];if(s.CFG)applyCfg(s.CFG);
   TN=Array.isArray(s.TN)?s.TN.slice().sort((a,b)=>a.localeCompare(b)):[...new Set(T.map(t=>t.n))].sort((a,b)=>a.localeCompare(b));
@@ -6411,7 +6411,7 @@ function spkHasil(id){
     toast(e.message,'er');
   });
 }
-function hsKodeList(){const o=[];nj().forEach(j=>{for(let i=1;i<=j.n;i++)o.push({k:j.k+'-'+i,l:j.n>1?j.l+' '+i:j.l,sc:skalaOf(j)});});return o;}
+function hsKodeList(){const o=[];nj((HSL&&HSL.kl)||'').forEach(j=>{for(let i=1;i<=j.n;i++)o.push({k:j.k+'-'+i,l:j.n>1?j.l+' '+i:j.l,sc:skalaOf(j)});});return o;}
 function hsRowNilai(b){
   const H=HSL.h,k=hsKodeList().find(x=>x.k===HSL.kode);if(!k)return null;
   const tot=(H.maxAuto||0)+(H.maxUr||0);if(!(tot>0))return null;
@@ -6449,7 +6449,15 @@ function hsUr(sid,qid,v){
   const b=(HSL.h.baris||[]).find(x=>x.sid===sid),e=$('hn-'+sid);
   if(b&&e)e.innerHTML=hsNilaiTxt(b);
 }
-function hsSet(f,v){HSL[f]=v;const t=$('hs-t');if(t)t.innerHTML=hsTblHTML();}
+function hsSet(f,v){
+  HSL[f]=v;
+  if(f==='kl'){/* daftar penilaian tujuan bisa beda antara Wustho dan Ulya */
+    const kd=hsKodeList(),j=$('hs-j');
+    if(!kd.some(x=>x.k===HSL.kode))HSL.kode='';
+    if(j)j.innerHTML='<option value="">Simpan sebagai penilaian</option>'+kd.map(k=>`<option value="${esc(k.k)}" ${k.k===HSL.kode?'selected':''}>${esc(k.l)} (skala ${k.sc.lab})</option>`).join('');
+  }
+  const t=$('hs-t');if(t)t.innerHTML=hsTblHTML();
+}
 /* Toggle: isi skor uraian yang masih kosong dengan skor maksimal (semua siswa). Dimatikan: hanya isian otomatis yang dikosongkan lagi. */
 function hsIsiApply(){
   if(!HSL||!HSL.h)return;
@@ -8253,9 +8261,11 @@ function kesKegDelF(id){
 }
 const NJ_DEF=[{k:'harian',l:'Nilai Harian',n:4,s:'0-100'},{k:'psts',l:'PSTS (Tengah Semester)',n:1,s:'0-100'},{k:'pas',l:'PAS (Akhir Semester)',n:1,s:'0-100'}];
 const skalaOf=j=>{const t=/^(\d+)-(\d+)$/.exec(String(j&&j.s||'').trim());return t?{mn:+t[1],mx:+t[2],lab:t[1]+'–'+t[2]}:{mn:0,mx:100,lab:'0–100'};};
-const skalaJ=k=>skalaOf(nj().find(j=>j.k===String(k).replace(/-\d+$/,'')));
+const skalaJ=(k,kl)=>skalaOf(nj(kl).find(j=>j.k===String(k).replace(/-\d+$/,'')));
 const skalaTxt=js=>{const u=[...new Set(js.map(j=>skalaOf(j).lab))];return u.length<=1?(u[0]||'0–100'):js.map(j=>j.l+' '+skalaOf(j).lab).join(' · ');};
-const nj=()=>NJ&&NJ.length?NJ:NJ_DEF;
+/* Jenis penilaian per jenjang: NJ = {W:[...],U:[...]} (W = Wustho kelas 1-3, U = Ulya kelas 4-6). nj(kelas) = daftar untuk kelas itu; tanpa argumen = kelas yang sedang dipilih (S.nk). Kelas di luar 1-6 memakai daftar Wustho. */
+const njJj=jj=>{const o=NJ;if(Array.isArray(o)&&o.length)return o;const l=o&&!Array.isArray(o)?o[jj==='U'?'U':'W']:null;return l&&l.length?l:NJ_DEF;};
+const nj=k=>njJj(jjKelas(k===undefined?S.nk:k)==='U'?'U':'W');
 const kelasList=()=>[...new Set(SW.map(s=>s.k))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));
 const canNil=()=>S.user.r==='GURU'||S.user.r==='ADMIN';
 const canMgrNil=()=>S.user.r==='ADMIN'||S.user.r==='KURIKULUM'||S.user.r==='TU';
@@ -8268,7 +8278,37 @@ const mpKelasOk=(m,id,k)=>{const km=mpKelasMine(m,id);return !km||!km.length||km
 const kkmOf=m=>{const v=m&&m.kkm;return(v===undefined||v===null||v===''||isNaN(+v))?null:+v;};
 const nlAvgSc=a=>a.length&&a.every(s=>s.mn===a[0].mn&&s.mx===a[0].mx)?a[0]:{mn:0,mx:100};
 const nlLow=(v,kkm,sc)=>{if(kkm===null||kkm===undefined||v===''||v===undefined||v===null)return false;const x=+String(v).replace(',','.');if(isNaN(x))return false;sc=sc||{mn:0,mx:100};const p=sc.mx>sc.mn?(x-sc.mn)/(sc.mx-sc.mn)*100:x;return Math.round(p*1e6)/1e6<kkm;};
-function nlMark(el){const k=kkmOf(MP.find(x=>x.id===S.nm));el.classList.toggle('kk-lo',nlLow(el.value,k,skalaJ(el.dataset.k)));}
+/* Nilai akhir (skala 0-100): rata-rata tiap jenis penilaian diubah ke persen skalanya, lalu dibobot. Bobot diatur di Kelola penilaian > Jenis penilaian; NA_BOBOT = bobot bawaan bila belum diatur (jenis lain = 1). Jenis yang belum ada nilainya tidak ikut dihitung. */
+const NA_BOBOT={harian:2,psts:1,pas:1};
+const naB=j=>j.b>0?+j.b:(NA_BOBOT[j.k]>0?NA_BOBOT[j.k]:1);
+function naCalc(sid,live){
+  let sw=0,sb=0;
+  nj().forEach(j=>{
+    const sc=skalaOf(j);let t=0,c=0;
+    for(let i=1;i<=j.n;i++){
+      const key=sid+'|'+j.k+'-'+i;
+      const v=live&&hasOwn(live,key)?live[key]:NL[key];
+      if(v===undefined||v===null||String(v).trim()==='')continue;
+      const x=+String(v).replace(',','.');
+      if(isNaN(x))continue;
+      t+=x;c++;
+    }
+    if(!c)return;
+    sw+=((t/c-sc.mn)/(sc.mx-sc.mn)*100)*naB(j);sb+=naB(j);
+  });
+  return sb?Math.round(sw/sb*100)/100:null;
+}
+const naTxt=v=>v===null?'-':String(v);
+function naUpd(el){
+  const row=el.closest('tr,.mcard');if(!row)return;
+  const out=row.querySelector('.na-v');if(!out)return;
+  const live={};
+  row.querySelectorAll('input.nl').forEach(e=>live[e.dataset.s+'|'+e.dataset.k]=e.value.trim());
+  const v=naCalc(el.dataset.s,live),k=kkmOf(MP.find(x=>x.id===S.nm));
+  out.textContent=naTxt(v);
+  out.classList.toggle('kk-t',v!==null&&nlLow(v,k,{mn:0,mx:100}));
+}
+function nlMark(el){const k=kkmOf(MP.find(x=>x.id===S.nm));el.classList.toggle('kk-lo',nlLow(el.value,k,skalaJ(el.dataset.k)));naUpd(el);}
 const mpAmpuTxt=m=>{const gs=mpGuru(m);if(!gs.length)return'';const ap=(m&&m.ap)||[];if(!ap.length)return gs.map(id=>gname(id)).join(', ');return gs.map(id=>{const ks=[];ap.filter(a=>a.g===id).forEach(a=>(a.k||[]).forEach(k=>{if(ks.indexOf(k)<0)ks.push(k);}));return gname(id)+(ks.length?' ('+ks.join(', ')+')':' (semua kelas)');}).join(' · ');};
 
 function vNilai(){
@@ -8301,23 +8341,25 @@ function nilaiTable(m,ro){
   const kk=kkmOf(m);
   const inp=(s,c,mob)=>{const v=NL[s.id+'|'+c.k]??'';
     return`<input class="in nl${nlLow(v,kk,c.sc)?' kk-lo':''}" oninput="nlMark(this)" type="number" min="${c.sc.mn}" max="${c.sc.mx}" step="any" inputmode="decimal" ${mob?'':'style="width:68px;padding:6px;text-align:center"'} data-s="${s.id}" data-k="${c.k}" data-o="${esc(v)}" value="${esc(v)}" aria-label="${esc(s.n+' '+c.l+' '+c.i)}" ${ro?'disabled':''}>`;};
-  const info=`<p class="mu mt">${sw.length} siswa · ${esc(m.n)}${mpGuru(m).length?' · pengampu: '+esc(mpGuruN(m,S.user.id)):''} · kelas ${esc(S.nk)} · skala ${skT}${kk===null?'':' · KKM '+kk}. ${S.njv?'':'Semua jenis penilaian tampil. '}Kosongkan jika belum ada.</p>`+
-    (kk===null?``:`<p class="mu">Angka <span class="kk-t">merah</span> = nilai di bawah KKM (${kk}).</p>`);
+  const info=`<p class="mu mt">${sw.length} siswa · ${esc(m.n)}${mpGuru(m).length?' · pengampu: '+esc(mpGuruN(m,S.user.id)):''} · kelas ${esc(S.nk)}${jjKelas(S.nk)?' ('+(jjKelas(S.nk)==='W'?'Wustho':'Ulya')+')':''} · skala ${skT}${kk===null?'':' · KKM '+kk}. ${S.njv?'':'Semua jenis penilaian tampil. '}Kosongkan jika belum ada.</p>`+
+    (kk===null?``:`<p class="mu">Angka <span class="kk-t">merah</span> = nilai di bawah KKM (${kk}).</p>`)+
+    `<p class="mu">Nilai Akhir (0–100) = rata-rata tiap jenis penilaian dibobot: ${nj().map(j=>esc(j.l)+' ×'+naB(j)).join(', ')}. Jenis yang belum terisi tidak ikut dihitung. Dihitung dari semua jenis penilaian, meski tampilan difilter.</p>`;
+  const naCell=s=>{const v=naCalc(s.id);return`<b class="na-v${v!==null&&nlLow(v,kk,{mn:0,mx:100})?' kk-t':''}">${esc(naTxt(v))}</b>`;};
   const pdfBtn=`<button class="btn ghost" onclick="nilaiPdf()">Unduh daftar nilai</button>`;
   const kkBtn=(ro||kk===null)?'':`<button class="btn ghost" onclick="nilIsiKkm()" title="Mengisi semua kolom yang masih kosong dengan nilai KKM">Isi kolom kosong dengan KKM</button>`;
   if(isMob()){
     return(ro?'':`<div class="row" style="margin:12px 0"><button class="btn pri" onclick="saveNil()">Simpan nilai (massal)</button>${kkBtn}</div>`)+
       `<div class="mcl">${sw.map((s,i)=>{
         const vals=cols.map(c=>NL[s.id+'|'+c.k]).filter(v=>v!==undefined&&v!==null&&v!=='');
-        return`<div class="mcard"><div class="mc-h"><div><b>${i+1}. ${esc(s.n)}</b><div class="mc-sub">${vals.length} dari ${cols.length} nilai terisi</div></div></div>`+
+        return`<div class="mcard"><div class="mc-h"><div><b>${i+1}. ${esc(s.n)}</b><div class="mc-sub">${vals.length} dari ${cols.length} nilai terisi</div></div><div style="text-align:right"><div class="mc-sub">Nilai Akhir</div>${naCell(s)}</div></div>`+
           `<div class="nl-grid">${cols.map(c=>`<label class="nl-it"><span>${esc(c.n>1?c.l+' '+c.i:c.l)}</span>${inp(s,c,true)}</label>`).join('')}</div></div>`;
       }).join('')}</div>`+
       info+`<div class="row" style="margin-top:12px">${pdfBtn}</div>`;
   }
   const jAktif=nj().filter(j=>!S.njv||j.k===S.njv);
-  const h1='<th rowspan="2">No</th><th rowspan="2">Siswa</th>'+jAktif.map(j=>`<th class="ctr" colspan="${j.n}">${esc(j.l)}</th>`).join('');
+  const h1='<th rowspan="2">No</th><th rowspan="2">Siswa</th>'+jAktif.map(j=>`<th class="ctr" colspan="${j.n}">${esc(j.l)}</th>`).join('')+'<th rowspan="2" class="ctr">Nilai Akhir</th>';
   const h2=cols.map(c=>`<th class="ctr">${c.i}</th>`).join('');
-  const rowsH=sw.map((s,i)=>`<tr><td>${i+1}</td><td class="nw"><b>${esc(s.n)}</b></td>`+cols.map(c=>`<td>${inp(s,c)}</td>`).join('')+'</tr>').join('');
+  const rowsH=sw.map((s,i)=>`<tr><td>${i+1}</td><td class="nw"><b>${esc(s.n)}</b></td>`+cols.map(c=>`<td>${inp(s,c)}</td>`).join('')+`<td class="ctr">${naCell(s)}</td></tr>`).join('');
   return`<div class="tw" style="margin-top:12px"><table><thead><tr>${h1}</tr><tr>${h2}</tr></thead><tbody>${rowsH}</tbody></table></div>`+
     info+`<div class="row" style="margin-top:12px">${ro?'':'<button class="btn pri" onclick="saveNil()">Simpan nilai</button>'}${kkBtn}${pdfBtn}</div>`;
 }
@@ -8386,17 +8428,20 @@ function nilaiPdf(){
       const key=s.id+'|'+c.k,v=hasOwn(live,key)?live[key]:(NL[key]??'');
       r.push(v===''?'-':v);
     });
+    const lv={};cols.forEach(c=>{const key=s.id+'|'+c.k;lv[key]=hasOwn(live,key)?live[key]:(NL[key]??'');});
+    nj().forEach(j=>{for(let q=1;q<=j.n;q++){const key=s.id+'|'+j.k+'-'+q;if(!hasOwn(lv,key))lv[key]=hasOwn(live,key)?live[key]:(NL[key]??'');}});
+    r.push(naTxt(naCalc(s.id,lv)));
     return r;
   });
-  const land=cols.length>8,W=land?277:190;
-  const per=Math.min(22,Math.max(11,(W-9-40)/cols.length));
+  const land=cols.length+1>8,W=land?277:190;
+  const per=Math.min(22,Math.max(11,(W-9-40)/(cols.length+1)));
   const safe=s=>String(s).replace(/[\\\/:*?"<>|]+/g,'-').trim();
-  const ctr=[0].concat(cols.map((c,ci)=>2+ci));
+  const ctr=[0].concat(cols.map((c,ci)=>2+ci),[2+cols.length]);
   savePdf({land:land,title:'Daftar Nilai Siswa',
     sub:m.n+' \u00b7 Kelas '+S.nk+' \u00b7 Semester '+(NS||'-'),
     ctr:ctr,
-    head:['No','Siswa'].concat(cols.map(c=>c.h)),body:body,
-    widths:[9,40].concat(cols.map(()=>per)),
+    head:['No','Siswa'].concat(cols.map(c=>c.h),['Nilai Akhir']),body:body,
+    widths:[9,40].concat(cols.map(()=>per),[per]),
     name:'nilai-'+safe(S.nk)+'-'+safe(m.n)+'.pdf'});
   toast('PDF nilai diunduh','ok');
 }
@@ -8920,21 +8965,42 @@ function jdSave(){
   if(msg.length)confirmM(jdWarnOn()&&JDNC>0?'Ada jadwal bentrok':'Peringatan jadwal',msg.join(' ')+' Tetap simpan?',go);else go();
 }
 const jnSk=j=>{const t=/^(\d+)-(\d+)$/.exec(String(j&&j.s||'').trim());return t?[+t[1],+t[2]]:[0,100];};
-const jnRow=j=>{const sk=jnSk(j);return`<div class="jnr" data-k="${esc(j.k||'')}"><label class="jn-f jn-fn"><span>Nama jenis</span><input class="in jn-l" value="${esc(j.l||'')}" placeholder="Nama jenis, mis. Nilai Harian" aria-label="Nama jenis penilaian"></label><label class="jn-f"><span>Jumlah</span><input class="in jn-n" type="number" min="1" max="20" value="${j.n||1}" aria-label="Jumlah penilaian"></label><label class="jn-f"><span>Skala min</span><input class="in jn-smn" type="number" min="0" value="${sk[0]}" aria-label="Skala minimum"></label><label class="jn-f"><span>Skala maks</span><input class="in jn-smx" type="number" min="1" value="${sk[1]}" aria-label="Skala maksimum"></label><button type="button" class="btn ghost ib del" onclick="this.closest('.jnr').remove()" aria-label="Hapus jenis" title="Hapus jenis">${ico('trash')}</button></div>`;};
+const jnRow=j=>{const sk=jnSk(j);return`<div class="jnr" data-k="${esc(j.k||'')}"><label class="jn-f jn-fn"><span>Nama jenis</span><input class="in jn-l" value="${esc(j.l||'')}" placeholder="Nama jenis, mis. Nilai Harian" aria-label="Nama jenis penilaian"></label><label class="jn-f"><span>Jumlah</span><input class="in jn-n" type="number" min="1" max="20" value="${j.n||1}" aria-label="Jumlah penilaian"></label><label class="jn-f"><span>Skala min</span><input class="in jn-smn" type="number" min="0" value="${sk[0]}" aria-label="Skala minimum"></label><label class="jn-f"><span>Skala maks</span><input class="in jn-smx" type="number" min="1" value="${sk[1]}" aria-label="Skala maksimum"></label><label class="jn-f"><span>Bobot nilai akhir</span><input class="in jn-b" type="number" min="0.1" max="100" step="any" value="${naB(j)}" aria-label="Bobot nilai akhir"></label><button type="button" class="btn ghost ib del" onclick="this.closest('.jnr').remove()" aria-label="Hapus jenis" title="Hapus jenis">${ico('trash')}</button></div>`;};
+const jjNama=jj=>jj==='U'?'Ulya':'Wustho',jjKls=jj=>jj==='U'?'4–6':'1–3';
+const jnRead=()=>[...document.querySelectorAll('#jn-list .jnr')].map(r=>({k:r.dataset.k,l:r.querySelector('.jn-l').value.trim(),n:parseInt(r.querySelector('.jn-n').value,10),mn:parseInt(r.querySelector('.jn-smn').value,10),mx:parseInt(r.querySelector('.jn-smx').value,10),b:parseFloat(String(r.querySelector('.jn-b').value).replace(',','.'))}));
 function aNilaiJn(){
-  return`<div class="card"><div class="bt" style="flex-wrap:wrap"><div><h3>Jenis penilaian</h3></div><div class="row"><button class="btn ghost" onclick="jnAdd()">+ Tambah jenis</button><button class="btn pri" onclick="saveJenis()">Simpan jenis penilaian</button></div></div>`+
-  `<div id="jn-list" class="mt">${nj().map(jnRow).join('')}</div></div>`;
+  if(S.njj!=='W'&&S.njj!=='U')S.njj='W';
+  const jj=S.njj,lain=jj==='W'?'U':'W';
+  const tabs=['W','U'].map(x=>`<button class="btn ${jj===x?'pri':'ghost'}" onclick="jnSw('${x}')">${jjNama(x)} (kelas ${jjKls(x)})</button>`).join('');
+  return`<div class="row" style="margin:8px 0;flex-wrap:wrap" role="group" aria-label="Jenjang">${tabs}</div>`+
+  `<div class="card"><div class="bt" style="flex-wrap:wrap"><div><h3>Jenis penilaian · ${jjNama(jj)}</h3><p class="mu" style="margin:4px 0 0">Berlaku untuk semua mapel pada kelas ${jjKls(jj)}. Jenjang ${jjNama(lain)} diatur terpisah.</p></div><div class="row"><button class="btn ghost" onclick="jnSalin()">Salin dari ${jjNama(lain)}</button><button class="btn ghost" onclick="jnAdd()">+ Tambah jenis</button><button class="btn pri" onclick="saveJenis()">Simpan jenis penilaian ${jjNama(jj)}</button></div></div>`+
+  `<div id="jn-list" class="mt">${njJj(jj).map(jnRow).join('')}</div></div>`;
 }
 function jnAdd(){const c=$('jn-list');if(c)c.insertAdjacentHTML('beforeend',jnRow({k:'',l:'',n:1,s:'0-100'}));}
+/* Ganti jenjang: beri peringatan bila isian di layar berbeda dari yang tersimpan */
+function jnSw(jj){
+  if(jj===S.njj)return;
+  const cur=JSON.stringify(jnRead().map(j=>[j.l,j.n,j.mn+'-'+j.mx,j.b])),old=JSON.stringify(njJj(S.njj).map(j=>{const s=jnSk(j);return[j.l,j.n,s[0]+'-'+s[1],naB(j)];}));
+  const go=()=>{S.njj=jj;render(true);};
+  if(cur!==old)confirmM('Perubahan belum disimpan','Perubahan jenis penilaian '+jjNama(S.njj)+' belum disimpan dan akan hilang. Lanjutkan?',go);else go();
+}
+/* Salin daftar dari jenjang lain ke layar (belum tersimpan sampai klik Simpan) */
+function jnSalin(){
+  const lain=S.njj==='W'?'U':'W',c=$('jn-list');if(!c)return;
+  c.innerHTML=njJj(lain).map(jnRow).join('');
+  toast('Daftar disalin dari '+jjNama(lain)+'. Klik Simpan untuk menerapkan ke '+jjNama(S.njj)+'.','ok');
+}
 function saveJenis(){
-  const jenis=[...document.querySelectorAll('#jn-list .jnr')].map(r=>({k:r.dataset.k,l:r.querySelector('.jn-l').value.trim(),n:parseInt(r.querySelector('.jn-n').value,10),mn:parseInt(r.querySelector('.jn-smn').value,10),mx:parseInt(r.querySelector('.jn-smx').value,10)}));
+  const jj=S.njj==='U'?'U':'W';
+  const jenis=jnRead();
   if(!jenis.length)return toast('Minimal satu jenis penilaian','er');
   if(jenis.some(j=>!j.l||!(j.n>=1&&j.n<=20)))return toast('Nama jenis wajib diisi dan jumlah 1–20','er');
   if(jenis.some(j=>!(j.mn>=0)||!(j.mx>j.mn)))return toast('Skala tidak valid: batas atas harus lebih besar dari batas bawah','er');
+  if(jenis.some(j=>!(j.b>0&&j.b<=100)))return toast('Bobot nilai akhir harus lebih dari 0 dan maksimal 100','er');
   jenis.forEach(j=>{j.s=j.mn+'-'+j.mx;delete j.mn;delete j.mx;});
-  const shrink=nj().some(o=>{const j=jenis.find(x=>x.k===o.k);return !j||j.n<o.n;});
-  const go=()=>rpc('saveJenisNilai',{jenis}).then(()=>{toast('Jenis penilaian tersimpan (berlaku untuk semua mapel)','ok');render(true);}).catch(e=>toast(e.message,'er'));
-  if(shrink)confirmM('Kurangi penilaian','Jenis atau jumlah penilaian dikurangi. Nilai yang sudah diinput pada bagian itu akan disembunyikan (tidak dihapus; muncul lagi bila jumlahnya dinaikkan). Lanjutkan?',go);
+  const shrink=njJj(jj).some(o=>{const j=jenis.find(x=>x.k===o.k);return !j||j.n<o.n;});
+  const go=()=>rpc('saveJenisNilai',{jj,jenis}).then(()=>{toast('Jenis penilaian '+jjNama(jj)+' tersimpan (berlaku untuk semua mapel kelas '+jjKls(jj)+')','ok');render(true);}).catch(e=>toast(e.message,'er'));
+  if(shrink)confirmM('Kurangi penilaian','Jenis atau jumlah penilaian '+jjNama(jj)+' dikurangi. Nilai yang sudah diinput pada bagian itu akan disembunyikan (tidak dihapus; muncul lagi bila jumlahnya dinaikkan). Lanjutkan?',go);
   else go();
 }
 let SWX=[];
@@ -9311,16 +9377,17 @@ const logoSvg=(c)=>CFG.logo?`<span class="lg ${c||''}" aria-hidden="true"><img s
 /* ===== Wali Murid ===== */
 const W_ST_CLS=st=>{const s=String(st||'').toLowerCase();return s==='hadir'?'ok':(s==='izin'||s==='sakit')?'wa':'er';};
 const wStBadge=st=>{const v=String(st||'-');return `<span class="badge b-${W_ST_CLS(v)}">${esc(v)}</span>`;};
+const wNj=()=>nj((WD&&WD.sw&&WD.sw.k)||'');
 const wKodeLbl=k=>{
   const m=/^(.*)-(\d+)$/.exec(String(k||''));
   if(!m)return String(k||'');
-  const j=(NJ||[]).find(x=>x.k===m[1]);
+  const j=wNj().find(x=>x.k===m[1]);
   const base=j?j.l:m[1];
   return j&&j.n>1?base+' '+m[2]:base;
 };
 const wKodeCmp=(a,b)=>{
   const pa=/^(.*)-(\d+)$/.exec(String(a||''))||['','',''],pb=/^(.*)-(\d+)$/.exec(String(b||''))||['','',''];
-  const ia=(NJ||[]).findIndex(j=>j.k===pa[1]),ib=(NJ||[]).findIndex(j=>j.k===pb[1]);
+  const ia=wNj().findIndex(j=>j.k===pa[1]),ib=wNj().findIndex(j=>j.k===pb[1]);
   return (ia<0?99:ia)-(ib<0?99:ib)||(+pa[2]||0)-(+pb[2]||0)||String(a).localeCompare(String(b));
 };
 const wBulanLb=k=>{const m=/^(\d{4})-(\d{2})$/.exec(k||'');return m?BLN[+m[2]-1]+' '+m[1]:k;};
@@ -9424,7 +9491,7 @@ function wNilai(){
   const mob=isMob();
   const body=list.map(m=>{
     const xs=byM[m.id],vals=kol.map(k=>{const f=xs.find(x=>x.k===k);return f?f.v:'';});
-    const kk=kkmOf(m),lw=i=>nlLow(vals[i],kk,skalaJ(kol[i]));
+    const kk=kkmOf(m),lw=i=>nlLow(vals[i],kk,skalaJ(kol[i],(WD&&WD.sw&&WD.sw.k)||''));
     if(mob)return`<div class="mcard"><div class="mc-h"><div><b>${esc(m.n)}</b>${kk===null?'':'<div class="mc-sub">KKM '+kk+'</div>'}</div></div><div class="row mt" style="gap:6px">${kol.map((k,i)=>vals[i]!==''?`<span class="tag${lw(i)?' kk-t':''}">${esc(wKodeLbl(k))}: <b>${esc(vals[i])}</b></span>`:'').join('')||'<span class="mu">Belum ada nilai</span>'}</div></div>`;
     return`<tr><td><b>${esc(m.n)}</b>${kk===null?'':'<div class="mu">KKM '+kk+'</div>'}</td>${kol.map((k,i)=>`<td>${vals[i]===''?'<span class="mu">-</span>':lw(i)?'<span class="kk-t">'+esc(vals[i])+'</span>':esc(vals[i])}</td>`).join('')}</tr>`;
   }).join('');
