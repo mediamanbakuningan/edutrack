@@ -11,14 +11,43 @@
 <meta name="apple-mobile-web-app-title" content="EduTrack">
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233b82ff'/%3E%3Cstop offset='1' stop-color='%23163a9c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='40' height='40' rx='11' fill='url(%23g)'/%3E%3Crect x='9' y='22' width='5.5' height='9' rx='2.2' fill='%23fff' opacity='.6'/%3E%3Crect x='17.2' y='16' width='5.5' height='15' rx='2.2' fill='%23fff' opacity='.8'/%3E%3Crect x='25.5' y='9' width='5.5' height='22' rx='2.2' fill='%23fff'/%3E%3C/svg%3E">
 <title>EduTrack : Sistem Administrasi Madrasah</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"></noscript>
 <meta name="color-scheme" content="light only">
 <script>document.documentElement.setAttribute('data-theme','light');try{localStorage.removeItem('er-theme');}catch(e){}</script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+/* ===== URL backend Apps Script (satu-satunya tempat; ganti di sini bila deployment berubah) ===== */
+window.__API_URL='https://script.google.com/macros/s/AKfycbwWfHmhkrbytTLnwaKLZB2bO2NCiiRJ3rHdKoRcsyVaPAO9Irwxn93p4pO6MtbPzgB3bw/exec';
+/* ===== Pengambilan data awal DINI =====
+   Permintaan "state" dikirim sekarang juga, paralel dengan pengunduhan & pemrosesan ±700 KB script aplikasi,
+   lalu dipakai ulang oleh gsCall() bila cocok. Bila tidak cocok / gagal, alur normal berjalan seperti biasa. */
+(function(){try{
+  if(typeof fetch!=='function')return;
+  var sp=location.search;
+  if(/[?&](ujian|ruang|r|pantau|lihat)(=|&|$)/.test(sp)||location.pathname.split('/').filter(Boolean).length===4)return;
+  var t=null;try{t=localStorage.getItem('er');}catch(e){}
+  if(!t){try{t=sessionStorage.getItem('er');}catch(e){}}
+  if(!t)return;
+  var ar='';try{ar=localStorage.getItem('er-ar')||'';}catch(e){}
+  var lh='';
+  try{var cc=JSON.parse(localStorage.getItem('er-cfg')||'null');
+    if(cc&&cc.logo){var s=String(cc.logo),h=0x811c9dc5,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}lh=s.length.toString(36)+'-'+(h>>>0).toString(36);}
+  }catch(e){}
+  var ac=typeof AbortController==='function'?new AbortController():null;
+  var E=window.__EARLY={u:window.__API_URL,t:t,ar:ar,ac:ac,used:0};
+  var o={method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'state',token:t,p:{vp:'',ar:ar,lh:lh,kh:''}})};
+  if(ac)o.signal=ac.signal;
+  E.p=fetch(E.u,o).then(function(r){if(!r.ok)throw new Error('Koneksi gagal ('+r.status+')');return r.json();});
+  E.p.catch(function(){});
+}catch(e){}})();
+</script>
+<!-- Library berat hanya dipakai saat ekspor Excel/PDF, jadi dimuat dengan defer agar tidak menahan tampilan awal -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <style>
 :root{--nav:#00674F;--bg:#f8fafc;--card:#ffffff;--tx:#000000;--mu:#64748b;--bd:#e2e8f0;--pr:#00674F;--pr2:#005340;--ac:#d97706;--ok:#059669;--okb:#ecfdf5;--wa:#b45309;--wab:#fffbeb;--er:#dc2626;--erb:#fef2f2;--sbw:252px;--sbrail:92px}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -2265,6 +2294,7 @@ function cfgShade(h,f){
 }
 function applyCfg(c){
   if(!c||typeof c!=='object')return;
+  if(c.lsame){c=Object.assign({},c);delete c.lsame;if(CFG&&CFG.logo)c.logo=CFG.logo;}
   CFG=Object.assign({},CFG,c);
   try{localStorage.setItem('er-cfg',JSON.stringify(c));}catch(_){}
   document.title=CFG.nama+(CFG.tag?' : '+CFG.tag:'');
@@ -2592,7 +2622,7 @@ function apply(s){
   WD=s.WD||null;
   P=s.P||[]; G=s.G||[]; TPL=s.TPL||{}; Object.keys(TPL).forEach(k=>(TPL[k]||[]).forEach(f=>f.required=true)); TJ=s.TJ||{}; T=s.T||[]; L=s.L||{}; KC=s.KC||{}; U=s.U||[]; IZ=s.IZ||[]; IZN=s.IZN||null; SPA=s.SPA||[]; SPP=s.SPP||[]; SPN=s.SPN||null; KSL=s.KSL||[]; KSN=s.KSN||null; LG=s.LG||[]; JD=s.JD||{}; AB=s.AB||{};
   MP=s.MP||[]; SW=s.SW||[]; NS=s.NS||''; NJ=s.NJ&&s.NJ.length?s.NJ:null;
-  KOPS=Array.isArray(s.KOPS)?s.KOPS:[];
+  if(Array.isArray(s.KOPS))KOPS=s.KOPS;else if(s.KOPS!==null)KOPS=[];KOPH=s.KH||'';
   NT=Array.isArray(s.NT)?s.NT:[];NTA=Array.isArray(s.NTA)?s.NTA:[];if(s.CFG)applyCfg(s.CFG);
   TN=Array.isArray(s.TN)?s.TN.slice().sort((a,b)=>a.localeCompare(b)):[...new Set(T.map(t=>t.n))].sort((a,b)=>a.localeCompare(b));
   S.user=s.user||null;
@@ -2622,12 +2652,47 @@ function lbar(t){
 }
 function expired(m){if(/Sesi berakhir/.test(m)){TOKEN=null;S.user=null;tokDel();closeM(true);render();}}
 // ===== Koneksi ke backend Apps Script (Web App) =====
-// Ganti dengan URL deployment Web App Anda (berakhiran /exec)
-const API_URL='https://script.google.com/macros/s/AKfycbwWfHmhkrbytTLnwaKLZB2bO2NCiiRJ3rHdKoRcsyVaPAO9Irwxn93p4pO6MtbPzgB3bw/exec';
+// URL deployment Web App (berakhiran /exec) diatur di bagian <head>: window.__API_URL
+const API_URL=window.__API_URL;
+/* Hash ringan (FNV-1a) — SAMA PERSIS dengan fnv_() di Code.gs. Dipakai agar logo/kop tidak diunduh ulang bila tidak berubah. */
+function fnv(s){s=String(s==null?'':s);let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return s.length.toString(36)+'-'+(h>>>0).toString(36);}
+let KOPH='';const LHM={s:'',h:''};
+function logoHash(){const l=(typeof CFG==='object'&&CFG&&CFG.logo)||'';if(l!==LHM.s){LHM.s=l;LHM.h=l?fnv(l):'';}return LHM.h;}
+/* Pembacaan (state/publik) aman diulang, jadi diberi batas waktu + percobaan ulang agar layar tidak menggantung selamanya
+   saat Apps Script lambat/cold start. Aksi penulisan TIDAK diulang otomatis (mencegah data ganda). */
+const GS_TRY={state:[25000,30000,45000],publik:[20000,25000]};
+function gsStatus(t){const e=document.getElementById('sq-s');if(e&&document.querySelector('#app .splash'))e.textContent=t||'';}
+function gsSend(action,token,p,ms,early){
+  let ctl=null,pr;
+  if(early){ctl=early.ac;pr=early.p;}
+  else{
+    ctl=(ms&&typeof AbortController==='function')?new AbortController():null;
+    // text/plain = "simple request", jadi tidak memicu preflight CORS (Apps Script tidak mendukung OPTIONS)
+    const o={method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:action,token:token||null,p:p||{}})};
+    if(ctl)o.signal=ctl.signal;
+    pr=fetch(API_URL,o).then(res=>{if(!res.ok)throw new Error('Koneksi gagal ('+res.status+')');lpBump(70);return res.json();});
+  }
+  const tm=(ms&&ctl)?setTimeout(()=>{try{ctl.abort();}catch(_){}},ms):0;
+  return pr.then(d=>{clearTimeout(tm);lpBump(90);return d;},e=>{clearTimeout(tm);if(e&&e.name==='AbortError'){const x=new Error('Server belum menjawab');x.timeout=1;throw x;}throw e;});
+}
 function gsCall(action,token,p){
-  // text/plain = "simple request", jadi tidak memicu preflight CORS (Apps Script tidak mendukung OPTIONS)
-  return fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:action,token:token||null,p:p||{}})})
-    .then(res=>{if(!res.ok)throw new Error('Koneksi gagal ('+res.status+')');lpBump(70);return res.json();}).then(d=>{lpBump(90);return d;});
+  p=p||{};
+  const tries=GS_TRY[action];
+  if(!tries)return gsSend(action,token,p,0,null);
+  let early=null;const E=window.__EARLY;
+  if(action==='state'&&E&&!E.used&&E.u===API_URL&&E.t===token&&p.vp===''&&(p.ar||'')===E.ar){E.used=1;early=E;}
+  let i=0;
+  const go=()=>{
+    const n=i++;
+    return gsSend(action,token,p,tries[n],n===0?early:null).catch(e=>{
+      if(n<tries.length-1){
+        gsStatus('Server sedang menyiapkan data… mencoba lagi ('+(n+2)+'/'+tries.length+')');
+        return new Promise(r=>setTimeout(r,700*(n+1))).then(go);
+      }
+      throw (e&&e.timeout)?new Error('Server tidak menjawab. Periksa koneksi internet lalu muat ulang halaman.'):e;
+    });
+  };
+  return go();
 }
 const SVW={};"pidCfgSave ruangUrut ruangSave ruangPinReset ruangDel jadwalRuangSave jadwalRuangDel soalPaketSave soalPaketProyektor soalPaketKelas soalPaketMateri soalPaketDel soalPaketMassal soalUjianBuat soalUjianAtur soalUjianBatas soalFormStatus soalFormNilai saveLaporan kirimUsulan paJenisSave paJenisDel savePA delPA soJenisSave soJenisDel soUSave soUDel soUGabung absMapelSave absEkskulSave absEkskulSaveMaster absEkskulAnggota absEkskulDel tahSave tahMateriSave tahMateriDel izinAjukan izinBatal izinVerif izinSetujui bkSesiSave bkSesiDel bkPerjanjianSave bkPerjanjianDel sarItemSave sarItemDel sarAduan sarAduanBatal sarAduanProses sarAduanSelesai sarPinjam sarPinjamBatal sarPinjamAksi sarPinjamSerah sarPinjamKembali kesJenisSave kesJenisDel kesLanggar kesLanggarBatal kesLanggarProses kesLanggarSelesai kesPrestSave kesPrestDel kesKegSave kesKegDel ubahAkun returnDraft setPeriode addPeriode deletePeriode toggleKunci saveJadwal saveAbsensi saveTugas toggleTugas saveKop delKop setKopUtama saveCfg saveNt delNt saveUser resetUsername resetUsernameMassal resetSandiMassal resetSandi delUser importGuru saveTemplate delTemplate saveNilai setSemester saveJenisNilai saveMapel importMapel delMapel jadwalCfgSave jadwalMapelSave importSiswa saveSiswa delSiswa delKelas".split(' ').forEach(x=>{SVW[x]=1;});
 const SVP={v:0,t:0,n:0,h:0};
@@ -2664,7 +2729,7 @@ function svEnd(ok){
 function rpc(a,p){
   ld(1);
   const sv=SVW[a]===1;if(sv)svStart(a);
-  const pay=Object.assign({}, p||{}, {vp:S.vp,ar:S.ar});
+  const pay=Object.assign({}, p||{}, {vp:S.vp,ar:S.ar,lh:logoHash(),kh:KOPH});
   return new Promise((ok,no)=>gsCall(a,TOKEN,pay).then(
     r=>{ld(-1);if(!r||!r.ok){const m=r&&r.error||'Terjadi kesalahan';if(sv)svEnd(false);expired(m);return no(new Error(m));}if(sv)svEnd(true);if(r.data&&r.data.user)apply(r.data);ok(r);},
     e=>{ld(-1);if(sv)svEnd(false);no(new Error((e&&e.message)||'Koneksi gagal'));}));
@@ -9425,10 +9490,11 @@ if(ujAda()){ujBoot();}else{
 TOKEN=tokGet();
 try{const cc=JSON.parse(localStorage.getItem('er-cfg')||'null');if(cc)applyCfg(cc);}catch(_){}
 if(!TOKEN){
-  gsCall('publik',null,{}).then(r=>{if(r&&r.ok&&r.data){const b=JSON.stringify(CFG);applyCfg(r.data);if(!S.user&&JSON.stringify(CFG)!==b)render(true);}}).catch(()=>{});
+  gsCall('publik',null,{lh:logoHash()}).then(r=>{if(r&&r.ok&&r.data){const b=JSON.stringify(CFG);applyCfg(r.data);if(!S.user&&JSON.stringify(CFG)!==b)render(true);}}).catch(()=>{});
 }
 
 if(TOKEN){
+  setTimeout(()=>gsStatus('Menghubungi server… mohon tunggu sebentar'),6000);
   rpc('state').then(()=>{if(S.user){S.tab=tabAwal(S.user.r);S.view=viewAwal(S.user.r);}render();}).catch(e=>{S.user=null;render();if(!/Sesi berakhir/.test(e.message))toast(e.message,'er');});
 } else {
   render();
