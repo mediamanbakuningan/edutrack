@@ -3265,8 +3265,12 @@ function klSync(p){const a=document.querySelectorAll('.'+p+'-kc'),c=$(p+'-kall')
 
 const timeShow=u=>esc(String(u||'').replace('T',' ').slice(0,16));
 const isPAAdm=()=>S.user.r==='ADMIN'||S.user.r==='KURIKULUM';
+/* Yang boleh unggah: Perangkat ajar = Guru & Admin Operator; Bank soal = Guru, Admin Operator & Admin Kurikulum. Admin mengunggah "atas nama guru". */
+const paCanUp=()=>S.user.r==='GURU'||S.user.r==='ADMIN';
+const suCanUp=()=>paCanUp()||S.user.r==='KURIKULUM';
+const upGuruSel=(id,sel)=>`<label for="${id}">Atas nama guru *</label><select id="${id}" class="in"><option value="">— Pilih guru —</option>${G.filter(x=>hasR(x,'GURU')).map(x=>`<option value="${esc(x.id)}" ${sel===x.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`;
 const screator=g=>S.user.r==='GURU'?'':(g===S.user.id?'Anda':gname(g));
-function msReset(){thReset();THIB=false;THLB=false;THRB=false;PRK=null;PRKB=false;SRK=null;SRKB=false;S.rkq='';S.rks='';PAL=null;SQL=null;PKL=null;PALB=false;SQLB=false;PKLB=false;PAF=[];PA_KEEP=[];PAF_BUSY=0;AMP=null;AMPB=false;AMPC=[];PJL=null;PJLB=false;PAJN=[];PJED='';SUL=null;SULB=false;SJL=null;SJLB=false;SUD='';SUF=[];SU_KEEP=[];SUF_BUSY=0;SJJED='';S.paq='';S.pae='';S.dt='lap';SQS=null;SQSB=false;RLP=null;RLPB=false;S.rlp='';S.pm='';S.pk='';S.pj='';S.pg='';S.sg='';S.fkp='';S.fks='';S.fmp='';S.fms='';S.fgp='';S.fgs='';S.fus='';S.xg='';S.fxm='';S.fku='';GCAT={pa:null,so:null};GCATB={pa:false,so:false};S.sm='';S.sk='';S.suq='';S.suj='';absReset();S.am='';S.ami='';S.ak='';S.at='isi';S.amd='';S.arm='';S.ae='';S.aet='isi';S.aed='';S.aerm='';S.akc='';S.akb='';JDML=null;JDG={};JDMLB=false;S.nt='';IZ=[];IZN=null;IZL=null;IZLB=false;S.iztab='';BKSL=null;BKSLB=false;SPGL=null;SPGLB=false;SPA=[];SPP=[];SPN=null;SALS=null;SALSB=false;SPLS=null;SPLSB=false;SILS=null;SILSB=false;S.sat='';S.spt='';S.srkat='';KSL=[];KSN=null;KSPL=null;KSPLB=false;KPLS=null;KPLSB=false;KJLS=null;KJLSB=false;KJWK='';KEGLS=null;KEGLSB=false;S.kltab='';S.kpf='';S.kpq='';S.kegj='';AKP=null;AKPB=false;AKPM='';AKSP=null;AKSPB=false;AKSPM='';AKSPK='';AN={};ANB='';ANE='';}
+function msReset(){thReset();THIB=false;THLB=false;THRB=false;PRK=null;PRKB=false;SRK=null;SRKB=false;S.rkq='';S.rks='';PAL=null;SQL=null;PKL=null;PALB=false;SQLB=false;PKLB=false;PAF=[];PA_KEEP=[];PAF_BUSY=0;AMP=null;AMPB=false;AMPC=[];PJL=null;PJLB=false;PAJN=[];PJED='';SUL=null;SULB=false;SJL=null;SJLB=false;SUD='';SUF=[];SU_KEEP=[];SUF_BUSY=0;SJJED='';S.paq='';S.pae='';S.dt='lap';SQS=null;SQSB=false;RLP=null;RLPB=false;S.rlp='';S.pm='';S.pk='';S.pj='';S.pg='';S.sg='';S.fkp='';S.fks='';S.fjp='';S.fjs='';S.fmp='';S.fms='';S.fgp='';S.fgs='';S.fus='';S.xg='';S.fxm='';S.fku='';GCAT={pa:null,so:null};GCATB={pa:false,so:false};S.sm='';S.sk='';S.suq='';S.suj='';absReset();S.am='';S.ami='';S.ak='';S.at='isi';S.amd='';S.arm='';S.ae='';S.aet='isi';S.aed='';S.aerm='';S.akc='';S.akb='';JDML=null;JDG={};JDMLB=false;S.nt='';IZ=[];IZN=null;IZL=null;IZLB=false;S.iztab='';BKSL=null;BKSLB=false;SPGL=null;SPGLB=false;SPA=[];SPP=[];SPN=null;SALS=null;SALSB=false;SPLS=null;SPLSB=false;SILS=null;SILSB=false;S.sat='';S.spt='';S.srkat='';KSL=[];KSN=null;KSPL=null;KSPLB=false;KPLS=null;KPLSB=false;KJLS=null;KJLSB=false;KJWK='';KEGLS=null;KEGLSB=false;S.kltab='';S.kpf='';S.kpq='';S.kegj='';AKP=null;AKPB=false;AKPM='';AKSP=null;AKSPB=false;AKSPM='';AKSPK='';AN={};ANB='';ANE='';}
 
 function ampLoad(){
   if(AMP||AMPB)return;
@@ -3300,9 +3304,24 @@ function cascRows(view){
     if(!ids.length)out.push({k,m:a.m,g:'',gn:''});
     else ids.forEach(id=>out.push({k,m:a.m,g:id,gn:gname(id)}));
   }));
-  return out;
+  const jf=ampuJf(view);
+  return jf?out.filter(r=>jjKelas(r.k)===jf):out;
 }
 const cascKeys=view=>({k:ampuKey(view),m:ampuMKey(view),g:ampuGKey(view)});
+/* Jenjang (Perangkat ajar & Bank soal): Wustho = kelas 1-3, Ulya = kelas 4-6 (sama dengan filter Jenjang di menu Ujian) */
+const ampuJKey=view=>view==='soal'?'fjs':'fjp';
+const ampuJf=view=>String(S[ampuJKey(view)]||'');
+const jjKelas=k=>{const m=String(k==null?'':k).match(/\d+/),n=m?+m[0]:0;return n>=1&&n<=3?'W':n>=4&&n<=6?'U':'';};
+function ampuJenjangSel(view){
+  const cur=ampuJf(view),o=(v,l)=>`<option value="${v}"${cur===v?' selected':''}>${l}</option>`;
+  return`<select class="in" style="width:auto;max-width:240px" aria-label="Filter jenjang" onchange="ampuJenjang('${view}',this.value)">${o('','Jenjang: Semua')}${o('W','Jenjang: Wustho')}${o('U','Jenjang: Ulya')}</select>`;
+}
+function ampuJenjang(view,v){
+  S[ampuJKey(view)]=(v==='W'||v==='U')?v:'';
+  S[ampuKey(view)]='';
+  cascFix(view,'');
+  render(true);
+}
 const cascOk=(r,K,skip)=>['k','m','g'].every(d=>d===skip||!S[K[d]]||r[d]===S[K[d]]);
 /* Bersihkan pilihan yang tidak cocok; "prio" = dropdown yang baru dipilih (dipertahankan) */
 function cascFix(view,prio){
@@ -3337,7 +3356,7 @@ function cascSel(lbl,all,opts,cur,d,view){
 function ampuFilters(view){
   if(view!=='ujian'&&(!AMP||!AMP.length))return'';
   const o=cascOpts(view),K=cascKeys(view);
-  return cascSel('Pilih kelas','Pilih kelas',o.k.map(x=>[x,'Kelas '+x]),S[K.k]||'','k',view)
+  return (view==='ujian'?cascSel('Pilih kelas','Pilih kelas',o.k.map(x=>[x,'Kelas '+x]),S[K.k]||'','k',view):ampuJenjangSel(view))
     +cascSel('Pilih mapel','Pilih mapel',o.m.map(x=>[x,x]),S[K.m]||'','m',view)
     +(S.user.r==='GURU'?'':cascSel('Pilih guru','Pilih guru',o.g,S[K.g]||'','g',view));
 }
@@ -3389,12 +3408,22 @@ function ampuCardsInner(view){
   AMP.forEach(a=>(a.ks||[]).forEach(k=>AMPC.push({m:a.m,k})));
   if(!AMPC.length)return`<div class="note">Belum ada kelas siswa. Tambahkan data kelas & siswa terlebih dahulu di menu Pengaturan → Daftar siswa.</div>`;
   const isSoal=view==='soal';
+  if(isSoal){gcatLoad('soal');sqImpLoad();}
   cascFix(view,'');
-  const fk2=ampuKf(view),fm2=String(S[ampuMKey(view)]||''),fg2=S.user.r==='GURU'?'':String(S[ampuGKey(view)]||''),crow=fg2?cascRows(view):null;
+  const jj2=ampuJf(view),fk2=ampuKf(view),fm2=String(S[ampuMKey(view)]||''),fg2=S.user.r==='GURU'?'':String(S[ampuGKey(view)]||''),crow=fg2?cascRows(view):null;
   if(fk2&&!AMPC.some(c=>c.k===fk2))return`<div class="note">Tidak ada mata pelajaran untuk kelas ${esc(fk2)}.</div>`;
-  const cardsHtml=AMPC.map((c,i)=>(fk2&&c.k!==fk2)||(fm2&&c.m!==fm2)||(crow&&!crow.some(r=>r.m===c.m&&r.k===c.k&&r.g===fg2))?'':(()=>{
+  const cardsHtml=AMPC.map((c,i)=>(jj2&&jjKelas(c.k)!==jj2)||(fk2&&c.k!==fk2)||(fm2&&c.m!==fm2)||(crow&&!crow.some(r=>r.m===c.m&&r.k===c.k&&r.g===fg2))?'':(()=>{
     let sub='Kelas '+esc(c.k),bdg='';
-    let cls='';if(isSoal){const t=sqsGet(c.m,c.k);cls=t.u>0?' st-ok':' st-no';}
+    let cls='';
+    if(isSoal){
+      const t=sqImp(c.m,c.k,fg2);
+      if(t&&t.tot>0){
+        const sdh=t.imp>=t.tot;
+        cls=sdh?' st-ok':' st-no';
+        bdg=sdh?`<span class="badge b-ok" title="Semua soal sudah diimpor ke Ujian Online">✓ Sudah diimpor</span>`:`<span class="badge b-wa" title="${t.tot-t.imp} dari ${t.tot} soal belum diimpor ke Ujian Online">Belum diimpor</span>`;
+        sub+=sdh?' · '+t.tot+' soal':' · '+(t.tot-t.imp)+' dari '+t.tot+' soal belum diimpor';
+      }
+    }
     return`<div class="mcard tap${cls}" role="button" tabindex="0" onclick="ampuGo('${view}',${i})"><div class="mc-h"><div><b>${esc(c.m)}</b><div class="mc-sub">${sub}</div></div>${bdg}<div class="mc-more">Buka</div></div></div>`;})()).join('');
   if(!cardsHtml)return`<div class="note">Tidak ada data yang cocok dengan filter.</div>`;
   return`<div class="mcl">${cardsHtml}</div>`;
@@ -3443,7 +3472,7 @@ function paFolderList(){
   if(PAL===null&&!PALB)paLoad();
   return`<button type="button" class="btn ghost ib" onclick="S.pj='';render(true)" title="Semua folder jenis" aria-label="Semua folder jenis">${ico('back')}</button>`+
     `<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>${esc(S.pj)}: ${esc(S.pm)} · Kelas ${esc(S.pk)}${S.pg?' · '+esc(gname(S.pg)):''}</h2></div>`+
-    `<div class="row ujflt">${ampuSwSel('perangkat')}${paGuruFilterHTML()}</div>${S.user.r==='GURU'?`<button class="btn pri" onclick="paM()">+ Unggah perangkat ajar</button>`:''}</div>`+
+    `<div class="row ujflt">${ampuSwSel('perangkat')}${paGuruFilterHTML()}</div>${paCanUp()?`<button class="btn pri" onclick="paM()">+ Unggah perangkat ajar</button>`:''}</div>`+
     `<div class="row" style="margin-bottom:10px"><input class="in" style="max-width:220px" placeholder="Cari judul/keterangan" aria-label="Cari perangkat ajar" value="${esc(S.paq||'')}" oninput="S.paq=this.value;paRefreshList()"></div>`+
     (PAL===null?`<div class="card mu">${lbar('Memuat…')}</div>`:`<div id="pa-list">${paFolderListBody()}</div>`);
 }
@@ -3451,7 +3480,7 @@ function paFolderListBody(){
   const q=String(S.paq||'').trim().toLowerCase();
   const list=(PAL||[]).filter(x=>(!S.pg||x.g===S.pg)&&(x.jn||'(tanpa jenis)')===S.pj)
     .filter(x=>!q||((x.t||'')+' '+(x.k||'')).toLowerCase().indexOf(q)>=0);
-  if(!list.length)return`<div class="card mu">${q?'Tidak ada perangkat ajar yang cocok dengan pencarian.':(S.user.r==='GURU'?'Folder ini masih kosong. Klik "+ Unggah perangkat ajar" untuk menambahkan dokumen pertama.':'Belum ada perangkat ajar dari guru mana pun di folder ini.')}</div>`;
+  if(!list.length)return`<div class="card mu">${q?'Tidak ada perangkat ajar yang cocok dengan pencarian.':(paCanUp()?'Folder ini masih kosong. Klik "+ Unggah perangkat ajar" untuk menambahkan dokumen pertama.':'Belum ada perangkat ajar dari guru mana pun di folder ini.')}</div>`;
   return`<div class="mcl">${list.map(paCard).join('')}</div>`;
 }
 function paCard(x){
@@ -3490,8 +3519,9 @@ function paM(id){
   S.pae=id||'';
   PAF=[];PA_KEEP=ex?(ex.f||[]).map(f=>f.id):[];
   const amp=paFormAmpu(ex);
+  const pgsel=S.user.r==='ADMIN'?(ex?`<p class="mu" style="margin-top:0">Guru pemilik: <b>${esc(screator(ex.g))}</b></p>`:upGuruSel('pa-g',S.pg)):'';
   modal(id?'Ubah perangkat ajar':'Unggah perangkat ajar',
-    `<label for="pa-jenis">Jenis perangkat ajar *</label><select id="pa-jenis" class="in">${PJL.map(j=>`<option value="${esc(j.n)}" ${(ex?ex.jn:S.pj)===j.n?'selected':''}>${esc(j.n)}</option>`).join('')}</select>`+
+    pgsel+`<label for="pa-jenis">Jenis perangkat ajar *</label><select id="pa-jenis" class="in">${PJL.map(j=>`<option value="${esc(j.n)}" ${(ex?ex.jn:S.pj)===j.n?'selected':''}>${esc(j.n)}</option>`).join('')}</select>`+
     `<label for="pa-mp">Mata pelajaran *</label><select id="pa-mp" class="in" onchange="paFormKelas()">${amp.mp}</select>`+
     `<label>Kelas * </label><div id="pa-kl" class="in" style="display:flex;flex-wrap:wrap;gap:8px 16px;height:auto;max-height:180px;overflow:auto">${amp.kl}</div>`+
     `<label for="pa-j">Judul *</label><input id="pa-j" class="in" value="${esc(ex?ex.t:'')}" placeholder="Contoh: Modul Ajar SPLDV Pertemuan 1">`+
@@ -3539,13 +3569,15 @@ const paKeepDel=id=>{PA_KEEP=PA_KEEP.filter(x=>x!==id);paRefresh();};
 function paSave(){
   const j=$('pa-j').value.trim(),k=$('pa-k').value.trim();
   const jenis=$('pa-jenis')?$('pa-jenis').value:'',mp=$('pa-mp')?$('pa-mp').value:'',kl=klRead('pa');
+  const gid=$('pa-g')?$('pa-g').value:'';
+  if($('pa-g')&&!gid)return toast('Pilih guru pemilik perangkat ajar','er');
   if(!jenis)return toast('Pilih jenis perangkat ajar','er');
   if(!mp||!kl.length)return toast('Pilih mata pelajaran dan minimal satu kelas','er');
   if(!j)return toast('Judul wajib diisi','er');
   if(PAF_BUSY||PAF.some(f=>f.st==='up'))return toast('Tunggu sebentar, berkas masih diunggah','er');
   if(PAF.some(f=>f.st==='err'))return toast('Ada berkas yang gagal diunggah. Hapus lalu pilih ulang berkasnya.','er');
   if(PA_KEEP.length+PAF.length>PA_MAXF)return toast('Maksimal '+PA_MAXF+' berkas per perangkat ajar','er');
-  rpc('savePA',{id:S.pae||'',judul:j,ket:k,jenis:jenis,mapel:mp,kelas:kl,pend:PAF.map(f=>f.id).filter(Boolean),keep:PA_KEEP.slice()}).then(()=>{
+  rpc('savePA',{id:S.pae||'',guruId:gid,judul:j,ket:k,jenis:jenis,mapel:mp,kelas:kl,pend:PAF.map(f=>f.id).filter(Boolean),keep:PA_KEEP.slice()}).then(()=>{
     closeM();toast(S.pae?'Perangkat ajar diperbarui':'Perangkat ajar tersimpan','ok');
     PAF=[];PA_KEEP=[];S.pae='';paLoad();
   }).catch(e=>toast(e.message,'er'));
@@ -3645,14 +3677,14 @@ function vSoalUnggah(){
   const guru=S.user.r==='GURU',adm=isPAAdm();
   const tools=`<div class="row ujflt"><input class="in" style="max-width:190px" placeholder="Cari judul/keterangan…" aria-label="Cari unggahan soal" value="${esc(S.suq||'')}" oninput="S.suq=this.value;suRefreshList()">`+
     `<select class="in" style="width:auto" aria-label="Filter jenis soal" onchange="S.suj=this.value;suRefreshList()"><option value="">Semua jenis</option>${(SJL||[]).map(j=>`<option value="${esc(j.n)}" ${S.suj===j.n?'selected':''}>${esc(j.n)}</option>`).join('')}</select>`+
-    `${(guru||S.user.r==='KURIKULUM')?`<button class="btn pri" onclick="suM()">+ Unggah soal</button>`:''}</div>`;
+    `${suCanUp()?`<button class="btn pri" onclick="suM()">+ Unggah soal</button>`:''}</div>`;
   return tools+`<div id="su-list" style="margin-top:12px">${suListHTML()}</div>`;
 }
 function suListHTML(){
   if(SPKL===null&&!SPKB)setTimeout(suImpLoad,0);
   const q=String(S.suq||'').trim().toLowerCase();
   const list=(SUL||[]).filter(x=>(!S.suj||(x.jn||'')===S.suj)&&(!S.sg||x.g===S.sg)&&(!q||((x.t||'')+' '+(x.k||'')).toLowerCase().indexOf(q)>=0));
-  if(!list.length)return`<div class="card mu">${(q||S.suj)?'Tidak ada unggahan soal yang cocok dengan filter.':((S.user.r==='GURU'||S.user.r==='KURIKULUM')?'Belum ada unggahan soal untuk '+esc(S.sm)+' kelas '+esc(S.sk)+'. Klik "+ Unggah soal" untuk menambahkan berkas soal pertama (PDF/Word/Excel/PPT/gambar).':'Belum ada unggahan soal dari guru mana pun di mapel & kelas ini.')}</div>`;
+  if(!list.length)return`<div class="card mu">${(q||S.suj)?'Tidak ada unggahan soal yang cocok dengan filter.':(suCanUp()?'Belum ada unggahan soal untuk '+esc(S.sm)+' kelas '+esc(S.sk)+'. Klik "+ Unggah soal" untuk menambahkan berkas soal pertama (PDF/Word/Excel/PPT/gambar).':'Belum ada unggahan soal dari guru mana pun di mapel & kelas ini.')}</div>`;
   return`<div class="mcl">${list.map(suCard).join('')}</div>`;
 }
 const suRefreshList=()=>{const e=$('su-list');if(e)e.innerHTML=suListHTML();};
@@ -3672,7 +3704,7 @@ function suM(id){
   SUD=id||'';
   SUF=[];SU_KEEP=ex?(ex.f||[]).map(f=>f.id):[];
   const amp=suFormAmpu(ex);
-  const gsel=S.user.r==='KURIKULUM'?(ex?`<p class="mu" style="margin-top:0">Guru pemilik: <b>${esc(screator(ex.g))}</b></p>`:`<label for="su-g">Atas nama guru *</label><select id="su-g" class="in"><option value="">— Pilih guru —</option>${G.filter(x=>hasR(x,'GURU')).map(x=>`<option value="${esc(x.id)}" ${S.sg===x.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`):'';
+  const gsel=(S.user.r==='KURIKULUM'||S.user.r==='ADMIN')?(ex?`<p class="mu" style="margin-top:0">Guru pemilik: <b>${esc(screator(ex.g))}</b></p>`:`<label for="su-g">Atas nama guru *</label><select id="su-g" class="in"><option value="">— Pilih guru —</option>${G.filter(x=>hasR(x,'GURU')).map(x=>`<option value="${esc(x.id)}" ${S.sg===x.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`):'';
   modal(id?'Ubah unggahan soal':'Unggah soal',
     gsel+`<label for="su-jenis">Jenis soal *</label><select id="su-jenis" class="in">${SJL.map(j=>`<option value="${esc(j.n)}" ${(ex?ex.jn:(S.suj||''))===j.n?'selected':''}>${esc(j.n)}</option>`).join('')}</select>`+
     `<label for="su-mp">Mata pelajaran *</label><select id="su-mp" class="in" onchange="suFormKelas()">${amp.mp}</select>`+
@@ -5087,7 +5119,7 @@ function sqText(p){
   })(p);
   return{t:s,img,ids};
 }
-function sqParseXml(docXml,numXml,DP,hdr){
+function sqParseXml(docXml,numXml,DP,hdr,raw){
   DP=DP||new DOMParser();
   const doc=DP.parseFromString(docXml,'text/xml'),fmtOf={};
   if(numXml){
@@ -5118,33 +5150,41 @@ function sqParseXml(docXml,numXml,DP,hdr){
         else{
           const xs=cells.map(x=>sqKids(x).filter(y=>y.localName==='p').map(sqText)),
             tx=xs.map(a=>a.map(z=>z.t).join(' ').trim()).filter(Boolean);
-          blocks.push({t:tx.join('\t'),img:xs.some(a=>a.some(z=>z.img)),ids:xs.reduce((a,c)=>a.concat(c.reduce((b,z)=>b.concat(z.ids||[]),[])),[]),nf:null,row:true,lead:!xs[0].map(z=>z.t).join('').trim()});
+          blocks.push({t:tx.join('\t'),img:xs.some(a=>a.some(z=>z.img)),ids:xs.reduce((a,c)=>a.concat(c.reduce((b,z)=>b.concat(z.ids||[]),[])),[]),nf:null,row:true,lead:!xs[0].map(z=>z.t).join('').trim(),cx:xs.map(a=>a.map(z=>z.t).join(' ').trim())});
         }
       });
       else if(c.localName==='sdt'||c.localName==='sdtContent')walk(c);
     });
   }
   walk(body);
+  if(raw)return blocks;
   return sqBuild(blocks,hdr);
 }
 function sqBuild(blocks,hdr){
   /* ---- susun jadi soal ---- */
-  const HEAD=/^(soal\s+)?(pilihan\s*ganda(\s*kom\w*)?|benar\s*[-\u2013\u2014\/]?\s*salah|uraian(\s+singkat)?|essay|esai)\b/i;
-  const jenisOf=h=>/kom/i.test(h)?'PGK':/pilihan/i.test(h)?'PG':/benar|salah/i.test(h)?'BS':'URAIAN';
+  const HEAD=/^(soal\s+)?(pilihan\s*ganda(\s*kom\w*)?|benar\s*[-\u2013\u2014\/]?\s*salah|uraian(\s+singkat)?|essay|esai|complex\s+multiple[\s-]*choice|multiple[\s-]*choice(\s+complex)?|true\s*[-\u2013\u2014\/]?\s*(?:or\s+)?false)\b/i;
+  /* Judul bagian harus berdiri sendiri: setelah kata kunci hanya boleh kosong, tanda baca/kurung/angka, atau kata judul (mis. Questions, Model Answers). Mencegah opsi seperti "D. Essay X uses ..." dikira judul. */
+  const TAIL=/^\s*(?:$|[(:\-\u2013\u2014.,\[\/]|\d|(?:questions?|section|part|model\s+answers?|answers?|nomor|no\b|soal|bagian|kunci|skor|jawaban)\b)/i;
+  const jenisOf=h=>{const m=String(h).match(HEAD),g=m?m[2]:String(h);return /^(pilihan|multiple|complex)/i.test(g)?(/kom|complex/i.test(g)?'PGK':'PG'):/^(benar|true)/i.test(g)?'BS':'URAIAN';};
+  const hk=s=>{const m=String(s).match(HEAD);return m&&TAIL.test(String(s).slice(m[0].length))?jenisOf(s):null;};
   const heading=t=>{
     t=t.trim();if(!t||t.length>(key?160:60)||/\?$/.test(t))return null;
     const s=t.replace(/^([IVX]+|[A-D])\s*[.)]\s*/,'').trim();
-    return HEAD.test(s)?jenisOf(s):null;
+    return hk(s);
   };
   const meta={},res={meta:meta,soal:[],petunjuk:{},warn:[],kop:[],kopImg:false,kopIds:[]};
   const kopL=(hdr||[]).slice();
-  let sec=null,key=false,cur=null,count=0,ksec=null,kcur=null;
+  let sec=null,key=false,cur=null,count=0,ksec=null,kcur=null,pendN=null;
   const KEYS={};
+  const hasQ=(j,n)=>res.soal.some(q=>q.jenis===j&&q.no===n);
+  const CK_OPT=/^\s*[\u2611\u2612\u2713\u2714\u2705]/;
+  /* Kunci PG Kompleks: huruf (A, C, E) atau nomor pernyataan ("Pernyataan ke-1, 3, dan 5 (alasan)") -> huruf opsi */
+  const pgkKey=(k,q)=>sqKeyLetters(k,q.opsi.length);
   const ex=[];
   blocks.forEach(b=>{
     if(b.t.indexOf('\n')<0){ex.push(b);return;}
     const ls=b.t.split('\n');
-    if(ls.some(l=>l.trim().length<=160&&/^\s*(([IVX]+|[A-D])\s*[.)]\s*)?(soal\s+)?(pilihan\s*ganda|benar\s*[-\u2013\u2014\/]?\s*salah|uraian|kunci\s+jawaban)/i.test(l)))
+    if(ls.some(l=>{const s=l.trim().replace(/^([IVX]+|[A-D])\s*[.)]\s*/,'');return s.length<=160&&(hk(s)||/^(kunci\s+jawaban|answer\s+key)/i.test(s));}))
       ls.forEach((l,i)=>ex.push({t:l,img:b.img&&i===0,ids:i===0?b.ids:[],nf:i===0?b.nf:null,row:b.row,lead:b.lead}));
     else ex.push(b);
   });
@@ -5152,7 +5192,17 @@ function sqBuild(blocks,hdr){
     const t=b.t.replace(/[ \t]+$/,''),tt=t.trim();
     if(!tt&&!b.img)return;
     if(!sec&&!key&&!tt&&b.img){res.kopImg=true;res.kopIds.push.apply(res.kopIds,b.ids||[]);return;}
-    if(/^kunci\s+jawaban/i.test(tt)){key=true;sec=null;cur=null;return;}
+    if(/^(?:(?:[IVX]+|[A-D])\s*[.)]\s*)?(?:kunci\s+(?:jawaban|jwb)|answer\s+key|key\s+answers?)/i.test(tt)&&tt.length<=200&&!/\?$/.test(tt)){
+      const s=tt.replace(/^(?:(?:[IVX]+|[A-D])\s*[.)]\s*)?(?:kunci\s+(?:jawaban|jwb)|answer\s+key|key\s+answers?)\s*(?:(?:dan|&|and)\s+(?:rubrik|pedoman|scoring|penskoran)\s*(?:penskoran\s*|rubric\s*|guide\s*)?)?[:\-\u2013\u2014]?\s*/i,'').trim();
+      const kj=hk(s);
+      if(!key)ksec=null;
+      key=true;sec=null;cur=null;kcur=null;
+      if(kj)ksec=kj;
+      else if(/^\d+\s*[.):\-]?\s*[A-Ea-e](?![A-Za-z])/.test(s)){/* kunci PG ditulis satu baris: "Kunci Jawaban: 1. B 2. C ..." */
+        const K=KEYS.PG||(KEYS.PG={}),re=/(\d+)\s*[.):\-]?\s*([A-Ea-e])(?![A-Za-z])/g;let mm;while((mm=re.exec(s)))K[+mm[1]]=mm[2].toUpperCase();ksec='PG';
+      }
+      return;
+    }
     const h=heading(tt);
     if(h){sec=h;ksec=h;kcur=null;cur=null;return;}
     if(!key){
@@ -5169,19 +5219,32 @@ function sqBuild(blocks,hdr){
       let m;
       if(isOpt&&cur&&b.row&&b.lead){
         const lt=String.fromCharCode(65+cur.opsi.length);
-        cur.opsi.push({h:lt,t:tt.replace(/^([A-Ea-e]\s*[.)]|[\u2610\u25a1\u2611\u2612\u2713\u2022\u25cb\u25cf])\s*/,'').trim(),img:b.img,ids:(b.ids||[]).slice()});
+        cur.opsi.push({h:lt,t:tt.replace(/^([A-Ea-e]\s*[.)]|[\u2610\u25a1\u2611\u2612\u2713\u2714\u2705\u2022\u25cb\u25cf])\s*/,'').trim(),img:b.img,ids:(b.ids||[]).slice(),ok:CK_OPT.test(tt)});
         return;
       }
       if(nf==='decimal'||(!nf&&(m=tt.match(/^(\d+)\s*(?:\.(?!\d)|\t)\s*(.*)$/s)))){
+        if(!nf&&cur&&cur.jenis===sec&&cur.no===+m[1]&&!m[2].trim())return;/* baris tabel berisi nomor soal yang sama tanpa isi */
         let txt=tt;
         if(!nf){count=+m[1];txt=m[2];}else count++;
         cur={no:count,jenis:sec,teks:txt.trim(),opsi:[],kunci:null,rubrik:'',img:b.img,ids:(b.ids||[]).slice(),warn:[]};
-        if(sec==='BS')cur.teks=cur.teks.replace(/\s*\(\s*B\s*\/\s*S\s*\)\s*$/,'');
+        if(sec==='BS'){
+          cur.teks=cur.teks.replace(/(?:\t\s*[\u2611\u2612\u2713\u2714\u2705\u221a\u00d7xX])+\s*$/,'').replace(/\s*\(\s*B\s*\/\s*S\s*\)\s*$/,'');
+          if(b.cx&&b.cx.length>=3){const ch=/[\u2611\u2612\u2713\u2714\u2705\u221a\u00d7xX]/,bn=b.cx[b.cx.length-2],sl=b.cx[b.cx.length-1];if(ch.test(bn)&&!ch.test(sl))cur.ck='B';else if(ch.test(sl)&&!ch.test(bn))cur.ck='S';}
+        }
         res.soal.push(cur);return;
       }
       if(isOpt&&cur&&(((nf==='lowerLetter'||nf==='upperLetter'))||(!nf&&(m=tt.match(/^([A-Ea-e])\s*(?:[.)]|\t)\s*(.*)$/s))))){
         const lt=String.fromCharCode(65+cur.opsi.length);
         cur.opsi.push({h:lt,t:(m?m[2]:tt).trim(),img:b.img,ids:(b.ids||[]).slice()});
+        return;
+      }
+      if(sec==='BS'&&cur&&b.row&&b.cx&&b.cx.length>=3){/* tabel pernyataan: PERNYATAAN | BENAR | SALAH (centang di kolom = kunci) */
+        const c0=String(b.cx[0]||'').trim();
+        if(/^(statements?|pernyataan|pernyataan\s*\/\s*statement)$/i.test(c0))return;/* baris judul kolom */
+        const ch=/[\u2611\u2612\u2713\u2714\u2705\u221a\u00d7xX]/,bn=b.cx[b.cx.length-2],sl=b.cx[b.cx.length-1];
+        if(ch.test(bn)&&!ch.test(sl))cur.ck='B';else if(ch.test(sl)&&!ch.test(bn))cur.ck='S';
+        if(c0)cur.teks=(cur.teks+'\n'+c0).trim();
+        if(b.img){cur.img=true;cur.ids=(cur.ids||[]).concat(b.ids||[]);}
         return;
       }
       if(!cur){res.petunjuk[sec]=((res.petunjuk[sec]||'')+' '+tt).trim();return;}
@@ -5192,14 +5255,25 @@ function sqBuild(blocks,hdr){
     /* ---- bagian kunci jawaban ---- */
     if(!ksec)return;
     const K=KEYS[ksec]||(KEYS[ksec]={});
+    {/* tabel kunci mendatar: satu baris nomor (1 2 3 ...) lalu satu baris jawaban (B C A ...) */
+      const t0=tt.split('\t').map(x=>x.trim());
+      if(t0.length>=2&&t0.every(x=>/^\d{1,3}\.?$/.test(x))){pendN=t0.map(x=>parseInt(x,10));return;}
+      if(pendN&&t0.length===pendN.length&&t0.every(x=>/^([A-Ea-e]|benar|salah|true|false|b|s|t|f)$/i.test(x))){pendN.forEach((n,i)=>{K[n]=t0[i];});pendN=null;kcur=null;return;}
+      pendN=null;
+    }
     if(ksec==='PG'){
       const tk=tt.split('\t');let hit=0;
-      for(let i=0;i<tk.length-1;i++)if(/^\d+$/.test(tk[i])&&/^[A-E]$/i.test(tk[i+1])){K[+tk[i]]=tk[i+1].toUpperCase();hit++;}
+      for(let i=0;i<tk.length-1;i++)if(/^\d+\.?$/.test(tk[i])&&/^[A-E]$/i.test(tk[i+1])){K[parseInt(tk[i],10)]=tk[i+1].toUpperCase();hit++;}
       if(!hit){const re=/(\d+)\s*[.):\-]?\s*([A-Ea-e])(?![A-Za-z])/g;let mm;while((mm=re.exec(tt)))K[+mm[1]]=mm[2].toUpperCase();}
       return;
     }
-    const m=tt.match(/^(\d+)\s*(?:\.(?!\d)|\))\s*(.*)$/s);
-    if(m){kcur=+m[1];K[kcur]=m[2].trim();}
+    if(ksec==='BS'){/* tabel kunci: No | Kunci | Penjelasan, atau berpasangan No | B/S | No | B/S */
+      const tk=tt.split('\t');let hit=0;
+      for(let i=0;i<tk.length-1;i++)if(/^\d+\.?$/.test(tk[i].trim())&&/^(benar|salah|true|false|b|s|t|f)$/i.test(tk[i+1].trim())){K[parseInt(tk[i],10)]=tk[i+1].trim();hit++;}
+      if(hit)return;
+    }
+    const m=tt.match(/^(\d+)\s*(?:\.(?!\d)|\)|\t|:|\s[-\u2013\u2014]\s)\s*(.*)$/s);
+    if(m&&(ksec!=='URAIAN'||hasQ('URAIAN',+m[1])||!kcur)){kcur=+m[1];K[kcur]=m[2].trim();}
     else if(kcur&&ksec==='URAIAN')K[kcur]=(K[kcur]+'\n'+tt).trim();
   });
   kopL.forEach(l=>{l=String(l).replace(/\s+/g,' ').trim();if(l&&l.length<=200&&res.kop.length<15&&res.kop[res.kop.length-1]!==l)res.kop.push(l);});
@@ -5208,18 +5282,24 @@ function sqBuild(blocks,hdr){
   res.soal.forEach(q=>{
     const k=(KEYS[q.jenis]||{})[q.no];
     if(k!=null){
-      if(q.jenis==='PG'){if(q.opsi.some(o=>o.h===String(k).toUpperCase()))q.kunci=[String(k).toUpperCase()];else q.warn.push('Kunci di berkas ('+k+') tidak cocok dengan opsi yang ada');}
+      if(q.jenis==='PG'){const mk=String(k).trim().match(/^([A-Ea-e])(?![A-Za-z])/),kk=mk?mk[1].toUpperCase():'';if(kk&&q.opsi.some(o=>o.h===kk))q.kunci=[kk];else q.warn.push('Kunci di berkas ('+String(k).slice(0,30)+') tidak cocok dengan opsi yang ada');}
       else if(q.jenis==='PGK'){
-        if(/^[A-E](\s*[,;&]\s*[A-E])*$/i.test(k))q.kunci=k.toUpperCase().match(/[A-E]/g);
+        const pk=pgkKey(k,q);
+        if(pk)q.kunci=pk;
         else{
           const ks=k.split(/;|\n/).map(norm).filter(Boolean),hit=[];
           q.opsi.forEach(o=>{const n=norm(o.t);if(n&&ks.some(x=>x===n||(x.length>6&&(n.indexOf(x)===0||x.indexOf(n)===0))))hit.push(o.h);});
           if(hit.length)q.kunci=hit;
+          else q.warn.push('Kunci di berkas ('+String(k).slice(0,30)+') tidak terbaca; pilih kunci secara manual');
         }
       }else if(q.jenis==='BS'){
-        const m=String(k).match(/^(benar|salah|b|s)\b/i);
-        if(m)q.kunci=[/^b/i.test(m[1])?'B':'S'];
+        const m=String(k).match(/^(benar|salah|true|false|b|s|t|f)(?![A-Za-z])/i);
+        if(m)q.kunci=[/^(b|t)/i.test(m[1])?'B':'S'];
       }else q.rubrik=k;
+    }
+    if(!q.kunci){
+      if(q.jenis==='BS'&&q.ck)q.kunci=[q.ck];
+      else if(q.jenis==='PG'||q.jenis==='PGK'){const okk=q.opsi.filter(o=>o.ok).map(o=>o.h);if(okk.length&&(q.jenis==='PGK'||okk.length===1))q.kunci=okk;}
     }
     /* ---- peringatan untuk pratinjau ---- */
     if(!q.teks&&!q.img)q.warn.push('Teks soal kosong');
@@ -5234,6 +5314,104 @@ function sqBuild(blocks,hdr){
   res.soal.forEach(q=>{const n=norm(q.teks);if(n.length>12){if(seen[n])q.warn.push('Mirip dengan soal no. '+seen[n]);else seen[n]=q.no;}});
   
   return res;
+}
+
+/* ===== Impor KUNCI dari berkas khusus kunci (Word/PDF) ke soal yang sudah ada ===== */
+/* Kunci pilihan ganda kompleks: huruf (A, C, E) atau nomor pernyataan ("Pernyataan ke-2, 3, dan 4 (alasan)") -> daftar huruf opsi, atau null */
+function sqKeyLetters(k,n){
+  const head=String(k).split(/[(\[\n]/)[0],
+    tk=head.replace(/\bke\s*-?\s*(?=\d)/gi,'').replace(/\b(pernyataan|nomor|no|jawaban|jawabannya|opsi|pilihan|kunci|yang|benar|adalah|yaitu|ialah)\b/gi,' ').replace(/[:=]/g,' ').split(/[\s,;&\/]+/).map(s=>s.replace(/[.)]+$/,'')).filter(s=>s&&!/^(dan|serta|and|atau)$/i.test(s));
+  if(!tk.length)return null;
+  const out=[];
+  if(tk.every(s=>/^[A-Ea-e]$/.test(s)))tk.forEach(s=>out.push(s.toUpperCase()));
+  else if(tk.every(s=>/^\d+(?:[-\u2013]\d+)?$/.test(s)))tk.forEach(s=>{const r=s.split(/[-\u2013]/).map(Number),a=r[0],z=r.length>1?r[1]:r[0];for(let i=a;i<=z&&i<=26;i++)if(i>=1&&i<=n)out.push(String.fromCharCode(64+i));});
+  else return null;
+  const u=out.filter((x,i)=>out.indexOf(x)===i).sort();
+  return u.length&&u.every(x=>x.charCodeAt(0)-64<=n)?u:null;
+}
+async function soalDocxLines(buf){
+  if(typeof JSZip==='undefined')throw new Error('Pustaka ZIP belum termuat');
+  const z=await JSZip.loadAsync(buf),d=z.file('word/document.xml');
+  if(!d)throw new Error('Bukan berkas Word (.docx) yang valid');
+  const n=z.file('word/numbering.xml'),bl=sqParseXml(await d.async('string'),n?await n.async('string'):'',new DOMParser(),[],true),out=[];
+  let c=0;
+  bl.forEach(b=>{
+    const t=String(b.t||'');
+    if(b.nf==='decimal'&&t.trim()&&!/^\s*\d+\s*[.)]/.test(t)){c++;out.push(c+'. '+t);return;}/* daftar bernomor otomatis Word */
+    if(t.trim()&&!b.nf&&/^\s*([IVX]+\s*[.)]|kunci)/i.test(t))c=0;
+    t.split('\n').forEach(l=>out.push(l));
+  });
+  return out;
+}
+/* Cocokkan kunci di baris teks dengan soal yang ada (menurut nomor urut & tipe soal). Mengembalikan {ok, miss:[no], total} */
+function sqKeyApply(lines,qs){
+  const N=qs.length,jn=no=>qs[no-1]&&qs[no-1].jenis,us=[];
+  qs.forEach((q,i)=>{if(q.jenis==='URAIAN')us.push(i+1);});
+  const firstU=us.length?us[0]:0,E={},add=(n,t)=>{(E[n]||(E[n]=[])).push({t:t});};
+  const L=lines.map(l=>String(l).replace(/\f/g,'')),st0=L.findIndex(l=>/kunci\s+jawaban|answer\s+key/i.test(l)),src=L.slice(st0<0?0:st0);
+  const HEADR=/^(?:(?:[IVX]+|[A-D])\s*[.)]\s*)?(?:kunci\s+jawaban\s*(?:dan\s+(?:rubrik|pedoman)\s*(?:penskoran\s*)?)?)?(?:soal\s+)?(?:pilihan\s*ganda|benar\s*[-\u2013\u2014\/]?\s*salah|uraian|essay|esai|complex\s+multiple|multiple[\s-]*choice|true\s*[-\u2013\u2014\/]?\s*(?:or\s+)?false)\b/i;
+  let kcur=null,lastU=0,pendN=null;
+  const okU=n=>!E[n]&&(n===firstU||n===lastU+1);
+  src.forEach(raw=>{
+    const tt=raw.replace(/[ \t]+$/,'').trim();
+    if(!tt)return;
+    if(tt.length<=200&&HEADR.test(tt)&&!/^\d/.test(tt)){kcur=null;return;}
+    if(/^no\.?(\s|\t|$)/i.test(tt)){kcur=null;return;}
+    /* baris tabel berpasangan: No | Kunci | No | Kunci */
+    const tk=tt.split('\t');
+    if(tk.length>=2&&tk.every(x=>/^\d{1,3}\.?$/.test(x.trim()))){pendN=tk.map(x=>parseInt(x,10));return;}
+    if(pendN&&tk.length===pendN.length&&tk.every(x=>/^([A-Ea-e]|benar|salah|true|false|b|s|t|f)$/i.test(x.trim()))){pendN.forEach((n,i)=>{if(n>=1&&n<=N&&jn(n)!=='URAIAN')add(n,tk[i].trim());});pendN=null;kcur=null;return;}
+    pendN=null;
+    if(tk.length>=4){let hit=0;for(let i=0;i<tk.length-1;i++)if(/^\d{1,3}\.?$/.test(tk[i].trim())&&/^([A-Ea-e]|benar|salah|true|false|b|s|t|f)$/i.test(tk[i+1].trim())){const n=parseInt(tk[i],10);if(n>=1&&n<=N&&jn(n)!=='URAIAN'){add(n,tk[i+1].trim());hit++;}}if(hit){kcur=null;return;}}
+    /* beberapa kunci PG sebaris: "1. B  2. C  3. D" */
+    const re=/(\d{1,3})\s*[.):]\s*([A-Ea-e])(?![A-Za-z])/g,ms=[];let mm;while((mm=re.exec(tt)))ms.push(mm);
+    if(ms.length>=2&&tt.length<=160&&ms.every(x=>+x[1]>=1&&+x[1]<=N&&jn(+x[1])==='PG')){ms.forEach(x=>add(+x[1],x[2]));kcur=null;return;}
+    let m=tt.match(/^(\d{1,3})\s*(?:\.(?!\d)|\)|:|\t)\s*(.*)$/s),n=m?+m[1]:0,rest=m?m[2]:'';
+    if(!m){const w=tt.match(/^(\d{1,3})\s+(\S.*)$/s);if(w&&jn(+w[1])==='URAIAN'&&okU(+w[1])){m=w;n=+w[1];rest=w[2];}}
+    if(m&&n>=1&&n<=N&&(jn(n)!=='URAIAN'||okU(n))&&(rest.trim()||jn(n)==='URAIAN')){
+      if(jn(n)==='URAIAN'){lastU=n;kcur=n;rest=rest.replace(/\t+\s*\d{1,2}$/,'');}else kcur=null;
+      add(n,rest);return;
+    }
+    if(kcur&&!/^\d+$/.test(tt)){const e=E[kcur][E[kcur].length-1];e.t=(e.t+'\n'+tt.replace(/\t+\s*\d{1,2}$/,'')).trim();}
+  });
+  const miss=[];let ok=0;
+  qs.forEach((q,i)=>{
+    const no=i+1,c=E[no];let done=false;
+    (c||[]).some(e=>{
+      const t=e.t.replace(/[ \t]*\t[ \t]*/g,' ').trim();
+      if(q.jenis==='PG'){
+        const mk=t.match(/^([A-Ea-e])(?![A-Za-z])/),lt=mk?[mk[1].toUpperCase()]:sqKeyLetters(t,q.opsi.length);
+        if(lt&&lt.length===1&&lt[0].charCodeAt(0)-64<=q.opsi.length){q.opsi.forEach((o,j)=>{o.k=simL(j)===lt[0];});done=true;}
+      }else if(q.jenis==='PGK'){
+        const lt=sqKeyLetters(t,q.opsi.length);
+        if(lt){q.opsi.forEach((o,j)=>{o.k=lt.indexOf(simL(j))>=0;});done=true;}
+      }else if(q.jenis==='BS'){
+        const b=t.match(/^(benar|salah|true|false|b|s|t|f)(?![A-Za-z])/i);
+        if(b){q.bs=/^(b|t)/i.test(b[1])?'B':'S';done=true;}
+      }else if(t){q.rubrik=t;done=true;}
+      return done;
+    });
+    if(done){ok++;q.w0=(q.w0||[]).filter(w=>!/^Kunci di berkas/.test(w));}else miss.push(no);
+  });
+  return{ok:ok,miss:miss,total:N};
+}
+function simKunciHTML(){
+  return'<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><button type="button" class="btn ghost sm" onclick="$(\'sim-kf\').click()">Impor kunci dari berkas</button><input id="sim-kf" type="file" hidden accept=".docx,.pdf" onchange="simKunciFile(this)"><span class="mc-sub">Punya berkas kunci jawaban terpisah (Word atau PDF)? Unggah di sini, kunci dicocokkan dengan soal menurut nomor.</span></div>';
+}
+async function simKunciFile(inp){
+  const f=inp.files&&inp.files[0];inp.value='';
+  if(!f||!SIM)return;
+  if(!/\.(docx|pdf)$/i.test(f.name))return toast('Berkas kunci harus Word (.docx) atau PDF','er');
+  if(f.size>10*1024*1024)return toast('Berkas terlalu besar (maks. 10 MB)','er');
+  toast('Membaca kunci jawaban…');
+  try{
+    const buf=await f.arrayBuffer(),lines=/\.pdf$/i.test(f.name)?await soalParsePdf(buf,true):await soalDocxLines(buf);
+    if(!SIM)return;
+    const r=sqKeyApply(lines,SIM.soal);
+    simList();
+    if(!r.ok)return toast('Tidak ada kunci yang cocok dengan soal. Pastikan berkas memuat nomor soal dan jawabannya (mis. "1. B", "16. Pernyataan ke-2 dan 3", "21. Salah").','er');
+    toast(r.ok+' dari '+r.total+' kunci terbaca'+(r.miss.length?'. Belum ada kunci untuk no. '+r.miss.slice(0,15).join(', ')+(r.miss.length>15?', …':'')+'. Lengkapi manual.':'. Periksa kembali sebelum menyimpan.'),r.miss.length?'er':'ok');
+  }catch(e){toast(e.message||'Gagal membaca berkas kunci','er');}
 }
 /* Perkecil gambar (maks. lebar 700 px, JPEG) agar ringan dikirim & muat di halaman ujian */
 function sqImgScale(b64,mime,maxW,lim){
@@ -5335,7 +5513,7 @@ async function soalParseDocx(buf){
 }
 
 /* ===== Pembaca soal PDF (berisi teks) → blok baris yang sama dengan hasil baca Word ===== */
-async function soalParsePdf(buf){
+async function soalParsePdf(buf,rawLines){
   await loadPdfJs();
   const pdf=await window.pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise,pages=[];
   let chars=0;
@@ -5378,10 +5556,11 @@ async function soalParsePdf(buf){
       lines.push(t);
     });
   });
+  if(rawLines===true)return lines;
   const blocks=[];let inKey=false;
   const push=t=>blocks.push({t:t,img:false,ids:[],nf:null,soft:true});
   lines.forEach(t=>{
-    if(/^kunci\s+jawaban/i.test(t))inKey=true;
+    if(/^(kunci\s+jawaban|answer\s+key)/i.test(t))inKey=true;
     if(inKey){push(t);return;}
     /* opsi sebaris: "A. 5    B. 6    C. 7" → satu opsi per baris */
     let parts=[t];
@@ -5524,7 +5703,7 @@ function simShow(){
   const m=SIM.meta||{};
   modal('Pratinjau impor soal',
     `<p class="mu" style="margin-top:0">${esc(SIM.nm)}${m.mapel?' · '+esc(m.mapel):''}${m.kelas?' · Kelas '+esc(m.kelas):''}. Periksa tipe soal, opsi, gambar, dan kunci jawaban, lalu klik Simpan &amp; buka Ujian Online. Gambar di soal dan opsi ikut terimpor; pakai ikon klip atau tombol gambar untuk menambah atau mengganti.</p>`+
-    `<label for="sim-nm">Nama paket soal *</label><input id="sim-nm" class="in" dir="auto" maxlength="150" value="${esc(SIM.nama||'')}" oninput="SIM.nama=this.value" style="margin-bottom:10px"><div id="sim-kg" style="margin-bottom:10px">${simKgHTML()}</div>${simPxHTML()}<div id="sim-sum" style="margin-top:10px"></div>`+
+    `<label for="sim-nm">Nama paket soal *</label><input id="sim-nm" class="in" dir="auto" maxlength="150" value="${esc(SIM.nama||'')}" oninput="SIM.nama=this.value" style="margin-bottom:10px"><div id="sim-kg" style="margin-bottom:10px">${simKgHTML()}</div>${simKunciHTML()}${simPxHTML()}<div id="sim-sum" style="margin-top:10px"></div>`+
     `<div id="sim-list" style="max-height:58vh;overflow:auto">${SIM.soal.map((q,i)=>simCard(i)).join('')}</div>`+
     `<button type="button" class="btn ghost sm" style="margin-top:8px" onclick="simAddQ()">+ Tambah soal</button>`,
     [{t:'Tutup',c:'ghost',f:()=>{SIM=null;closeM();}},{t:'Unduh JSON',c:'ghost',f:simJson},{t:'Simpan & buka Ujian Online',c:'pri',f:simSave}]);
@@ -5601,6 +5780,17 @@ function suImported(up){
   const pid=impMap()[up];
   if(!pid)return false;
   return L===null||L.some(t=>t.id===pid);
+}
+/* Status impor per kartu mapel-kelas di tab Bank soal (hanya unggahan berkas Word/PDF yang bisa diimpor). null = data belum siap */
+function sqImpLoad(){
+  if(SPKL!==null||SPKB)return;
+  SPKB=true;
+  rpc('soalPaketList',{m:'',k:''}).then(r=>{SPKL=(r.info&&r.info.pk)||[];SPKK='all';SPKB=false;render(true);}).catch(()=>{SPKB=false;SPKL=[];render(true);});
+}
+function sqImp(m,k,g){
+  if(GCAT.so===null||SPKL===null)return null;
+  const L=GCAT.so.filter(x=>ampuNorm(x.mp)===ampuNorm(m)&&klSel(x.kl).some(q=>ampuNorm(q)===ampuNorm(k))&&(!g||x.g===g)&&(x.f||[]).some(f=>/\.(docx|pdf)$/i.test(f.n||'')));
+  return{tot:L.length,imp:L.filter(x=>suImported(x.id)).length};
 }
 function suImpLoad(){
   if(SPKL!==null||SPKB)return;
@@ -6431,7 +6621,7 @@ function simPageHTML(){
     `</div>`+simPxHTML();
   h+=dt('id','Identitas ujian',fu?'tautan, status, materi, peserta':'materi, peserta',idn);
   h+=dt('soal','Soal ujian','tipe, opsi, kunci jawaban, dan skor',
-    ban+`<div id="sim-sum"></div><div id="sim-list" style="margin-top:8px">${SIM.soal.map((q,i)=>simCard(i)).join('')}</div><div class="row" style="margin-top:8px"><button type="button" class="btn ghost" onclick="simAddQ()">+ Tambah soal</button></div>`);
+    ban+simKunciHTML()+`<div id="sim-sum"></div><div id="sim-list" style="margin-top:8px">${SIM.soal.map((q,i)=>simCard(i)).join('')}</div><div class="row" style="margin-top:8px"><button type="button" class="btn ghost" onclick="simAddQ()">+ Tambah soal</button></div>`);
   h+=`<div class="row" style="margin-top:12px">${btn('Simpan perubahan','ujEdSave()',fu?'pri':'')}${buat}</div>`;
   return h;
 }
@@ -9376,21 +9566,98 @@ if(TOKEN){
 }
 </script>
 <script>
-/* ===== Pembaruan otomatis & senyap =====
-   - Tidak ada tombol/popup "Perbarui" dan tidak ada muat-ulang paksa.
-   - Pengguna yang sedang memakai aplikasi tidak diganggu: versi baru dipakai setelah ia menutup/membuka ulang atau me-refresh.
-   - Pengguna yang sedang tidak memakai aplikasi langsung mendapat versi terbaru saat membukanya (sw.js = network-first). */
+/* Service Worker bersifat opsional: hanya didaftarkan bila sw.js ada */
+if('serviceWorker' in navigator){fetch('/sw.js',{method:'HEAD'}).then(function(r){if(r.ok)navigator.serviceWorker.register('/sw.js');}).catch(function(){});}
+</script>
+<style>
+/* Tombol Update aplikasi: muncul otomatis hanya bila ada versi baru */
+#upd-btn[hidden]{display:none!important}
+#upd-btn{position:fixed;left:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:9999;display:inline-flex;align-items:center;gap:9px;padding:12px 20px;border:0;border-radius:999px;cursor:pointer;background:var(--pr,#1e56e0);color:#fff;font:700 .88rem/1 inherit;font-family:inherit;box-shadow:0 12px 28px -8px rgba(30,86,224,.65);transition:transform .2s}
+#upd-btn:hover,#upd-btn:focus-visible{transform:translateY(-2px)}
+#upd-btn:disabled{opacity:.75;cursor:progress}
+#upd-btn svg{width:17px;height:17px;flex:none}
+#upd-btn .upd-dot{width:8px;height:8px;border-radius:50%;background:#fde047;animation:updPulse 1.4s ease-in-out infinite}
+@keyframes updPulse{0%,100%{box-shadow:0 0 0 0 rgba(253,224,71,.7)}50%{box-shadow:0 0 0 7px rgba(253,224,71,0)}}
+@media(max-width:860px){#upd-btn{left:50%;right:auto;bottom:auto;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%)}#upd-btn:hover,#upd-btn:focus-visible{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){#upd-btn .upd-dot{animation:none}#upd-btn{transition:none}}
+</style>
+<button type="button" id="upd-btn" hidden aria-live="polite"><span class="upd-dot" aria-hidden="true"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 11-3-6.7M21 4v5h-5"/></svg><span id="upd-t">Update tersedia · Perbarui</span></button>
+<script>
+/* ===== Deteksi pembaruan aplikasi (HTML/JS/CSS, sw.js, manifest.json) =====
+   Membandingkan kode yang SEDANG berjalan dengan salinan terbaru di server (tanpa cache).
+   Bila berbeda, tombol "Update tersedia" muncul. Klik = bersihkan cache lama lalu muat ulang. */
 (function(){
-  try{var u=new URL(location.href);if(u.searchParams.has('_u')){u.searchParams.delete('_u');history.replaceState(null,'',u.pathname+u.search+u.hash);}}catch(e){}
-  try{localStorage.removeItem('er-upd-ext');}catch(e){}
-  if(!('serviceWorker' in navigator))return;
-  window.addEventListener('load',function(){
-    navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){
-      function cek(){try{reg.update().catch(function(){});}catch(e){}}
-      cek();
-      document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')cek();});
-    }).catch(function(){});
-  });
+  var BTN=document.getElementById('upd-btn'),TXT=document.getElementById('upd-t');
+  if(!BTN)return;
+  var found=false,busy=false,last=0;
+  function h(s){var x=5381,i=s.length;while(i)x=(x*33)^s.charCodeAt(--i);return(x>>>0).toString(36)+'.'+s.length;}
+  function sig(d){var o='';d.querySelectorAll('script:not([src]),style:not(#cfg-css)').forEach(function(n){o+=n.textContent;});return h(o);}
+  var base=sig(document);
+  try{var _u=new URL(location.href);if(_u.searchParams.has('_u')){_u.searchParams.delete('_u');history.replaceState(null,'',_u.pathname+_u.search+_u.hash);}}catch(e){}
+  function lget(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function lset(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  function bust(u){return u+(u.indexOf('?')<0?'?':'&')+'_u='+Date.now();}
+  function ext(){
+    return Promise.all(['/sw.js','/manifest.json'].map(function(f){
+      return fetch(bust(f),{cache:'no-store'}).then(function(r){
+        var t=r.headers.get('content-type')||'';
+        if(!r.ok||/html/i.test(t))return '-';
+        return r.text().then(h);
+      }).catch(function(){return '-';});
+    })).then(function(a){return a.join('|');});
+  }
+  function show(){found=true;BTN.hidden=false;}
+  function check(force){
+    if(found||busy||navigator.onLine===false)return;
+    var n=Date.now();if(!force&&n-last<60000)return;last=n;
+    fetch(bust(location.pathname+location.search),{cache:'no-store'})
+      .then(function(r){return r.ok?r.text():Promise.reject();})
+      .then(function(t){
+        var changed=sig(new DOMParser().parseFromString(t,'text/html'))!==base;
+        return ext().then(function(e){
+          var old=lget('er-upd-ext');
+          if(old===null)lset('er-upd-ext',e);else if(old!==e)changed=true;
+          if(changed)show();
+        });
+      }).catch(function(){});
+    try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update().catch(function(){});}).catch(function(){});}catch(e){}
+  }
+  /* Ambil salinan TERBARU dari server tanpa cache apa pun (URL unik + no-store), dengan beberapa percobaan. */
+  function fresh(n){
+    return fetch(bust(location.pathname+location.search),{cache:'no-store'})
+      .then(function(r){return r.ok?r.text():Promise.reject();})
+      .catch(function(){
+        if(n<=1)return Promise.reject();
+        return new Promise(function(ok){setTimeout(ok,900);}).then(function(){return fresh(n-1);});
+      });
+  }
+  function reset(){busy=false;BTN.disabled=false;TXT.textContent='Update tersedia · Perbarui';}
+  function apply(){
+    if(busy)return;
+    if(!confirm('Muat ulang aplikasi untuk menerapkan pembaruan?\n\nPastikan data yang sedang Anda isi sudah disimpan.'))return;
+    busy=true;BTN.disabled=true;TXT.textContent='Memperbarui…';
+    /* 1) Pastikan server terjangkau SEBELUM menyentuh cache, agar aplikasi tidak rusak saat offline. */
+    fresh(3).then(function(){
+      /* 2) Buang service worker & seluruh cache lama (berapa pun versi yang terlewat). */
+      var t=[];
+      try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)t.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}));}catch(e){}
+      try{if(window.caches&&caches.keys)t.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}));}catch(e){}
+      return Promise.all(t.map(function(p){return p.catch(function(){});}));
+    }).then(ext).then(function(e){lset('er-upd-ext',e);})
+      /* 3) Segarkan salinan di cache HTTP untuk alamat biasa (dipakai saat aplikasi dibuka lagi). */
+      .then(function(){return fetch(location.pathname+location.search,{cache:'reload'}).catch(function(){});})
+      /* 4) Buka alamat unik: pasti memuat versi terbaru, bukan salinan lama dari cache browser/CDN. */
+      .then(function(){
+        var u=new URL(location.href);u.searchParams.set('_u',Date.now().toString(36));
+        location.replace(u.href);
+      })
+      .catch(function(){reset();alert('Gagal memperbarui. Periksa koneksi internet, lalu klik Perbarui lagi.');});
+  }
+  BTN.addEventListener('click',apply);
+  setTimeout(function(){check(true);},4000);
+  setInterval(function(){check(true);},300000);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check(false);});
+  window.addEventListener('online',function(){check(true);});
 })();
 </script>
 </body>
