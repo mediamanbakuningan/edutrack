@@ -4915,28 +4915,8 @@ function annOpen(){
   modal('Pengumuman',nt.length?nt.map(x=>`<div class="nt-a ${x.t>sn?'new':''}"><b>${esc(x.j)}</b><div class="mu">${esc(String(x.t).slice(0,16))}${x.o?' · '+esc(x.o):''}</div><div class="nt-b">${esc(x.i).replace(/\n/g,'<br>')}</div></div>`).join(''):'<p class="mu">Belum ada pengumuman.</p>',[{t:'Tutup',c:'ghost',f:()=>closeM()}]);
   if(nt.length){try{localStorage.setItem(ntSeenKey(),nt.reduce((m,x)=>x.t>m?x.t:m,''));}catch(_){}ntBell();}
 }
-/* ===== Beranda: diagram batang performa pengguna ===== */
-let HPF=null,HPFB=false,HPFM='';
-function hpfLoad(){
-  if(HPFB)return;HPFB=true;HPFM=YM();
-  rpc('guruPeringkat',{bulan:HPFM}).then(r=>{
-    const rows=(r&&r.info&&r.info.rows)||[];
-    HPF={row:rows.find(x=>String(x.id)===String(S.user.id))||null};HPFB=false;
-    if(HPHU===S.user.id&&HPH[HPFM]===undefined)HPH[HPFM]=HPF.row;
-    if(S.user&&S.tab==='dbd')render(true);
-  }).catch(()=>{HPF={row:null};HPFB=false;});
-}
-function pfChart(title,sub,items,pct){
-  if(!items.length)return'';
-  const mx=pct?100:Math.max(1,...items.map(b=>Number(b.v)||0));
-  const cls=b=>pct?(b.v>=80?'ok':b.v>=60?'wa':'er'):(b.t||'');
-  return`<div class="pf-c"><div class="pf-h"><b>${esc(title)}</b>${sub?`<span class="mu">${esc(sub)}</span>`:''}</div><div class="pf-b">`+
-    items.map(b=>{const v=Number(b.v)||0,h=v>0?Math.max(4,Math.min(100,Math.round(v/mx*100))):0;
-      return`<button type="button" class="pf-i pf-${cls(b)}" onclick="go('${b.k}')" aria-label="${esc(b.l)}: ${v}${pct?'%':''}"><span class="pf-v">${v}${pct?'%':''}</span><span class="pf-col"><i style="height:${h}%"></i></span><span class="pf-l">${esc(b.l)}</span></button>`;}).join('')+
-    `</div></div>`;
-}
-/* ===== Beranda: diagram garis perbandingan performa per bulan (Guru) ===== */
-let HPH={},HPHB=false,HPHK='skor',HPHR=6,HPHU=null;
+/* ===== Diagram garis per bulan: Guru (perbandingan performa) & Wali Murid (perkembangan anak) ===== */
+let HPH={},HPHB=false,HPHK='skor',HPHR=6,HPHU=null,WHK='all',WHR=6;
 const BLN3=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 function hphMonths(n){
   const d=new Date(),y=d.getFullYear(),m=d.getMonth(),out=[];
@@ -4959,67 +4939,77 @@ function hphVal(row,k){
   return q&&q.p!==null&&q.p!==undefined?Number(q.p):null;
 }
 function hphSet(w,v){if(w==='k')HPHK=v;else HPHR=+v||6;render(true);}
-function hpfLine(){
-  const u=S.user;
-  if(HPHU!==u.id){HPH={};HPHU=u.id;}
-  const ms=hphMonths(HPHR);hphLoad(ms);
+function wphSet(w,v){if(w==='k')WHK=v;else WHR=+v||6;render(true);}
+/* kartu garis generik. o={title,sub,opts,sel,selFn,rng,rngFn,lbl,ms,vals,max,unit,inv,col,empty,cls} */
+function lnCard(o){
   const fm=v=>String(Math.round(v*10)/10);
-  const lbl=HPHK==='skor'?'Skor total':(AGR_LBL[HPHK]||HPHK);
-  const opts=[['skor','Skor total']].concat(Object.keys(AGR_LBL).map(c=>[c,AGR_LBL[c]]));
-  const sel=`<div class="ln-f"><label class="ln-l"><span>Tugas / kewajiban</span><select class="in" onchange="hphSet('k',this.value)" aria-label="Pilih tugas atau kewajiban">${opts.map(o=>`<option value="${o[0]}"${o[0]===HPHK?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label><label class="ln-l"><span>Rentang waktu</span><select class="in" onchange="hphSet('r',this.value)" aria-label="Pilih rentang waktu">${[3,6,12].map(n=>`<option value="${n}"${n===HPHR?' selected':''}>${n} bulan terakhir</option>`).join('')}</select></label></div>`;
-  const head=`<div class="pf-h"><b>Perbandingan performa Anda</b><span class="mu">${esc(lbl)} per bulan (%)</span></div>`+sel;
-  if(ms.some(m=>HPH[m]===undefined))return`<div class="pf-c ln-c">${head}<div class="mu ln-e">${lbar('Memuat data performa…')}</div></div>`;
-  const vals=ms.map(m=>hphVal(HPH[m],HPHK));
-  if(!vals.some(v=>v!==null))return`<div class="pf-c ln-c">${head}<div class="mu ln-e">Belum ada data ${esc(lbl)} pada rentang waktu ini.</div></div>`;
-  const n=ms.length,W=320,H=200,pl=30,pr=14,pt=20,pb=38,iw=W-pl-pr,ih=H-pt-pb;
-  const X=i=>pl+(n===1?iw/2:i*iw/(n-1)),Y=v=>pt+(100-Math.max(0,Math.min(100,v)))/100*ih;
-  const col=v=>v>=80?'var(--ok,#16a34a)':v>=60?'var(--wa,#d97706)':'var(--er,#dc2626)';
+  const sel=`<div class="ln-f"><label class="ln-l"><span>${esc(o.selLabel)}</span><select class="in" onchange="${o.selFn}('k',this.value)" aria-label="${esc(o.selLabel)}">${o.opts.map(x=>`<option value="${x[0]}"${x[0]===o.sel?' selected':''}>${esc(x[1])}</option>`).join('')}</select></label><label class="ln-l"><span>Rentang waktu</span><select class="in" onchange="${o.selFn}('r',this.value)" aria-label="Pilih rentang waktu">${[3,6,12].map(n=>`<option value="${n}"${n===o.rng?' selected':''}>${n} bulan terakhir</option>`).join('')}</select></label></div>`;
+  const head=`<div class="pf-h"><b>${esc(o.title)}</b><span class="mu">${esc(o.lbl)} per bulan (${o.unit})</span></div>`+sel;
+  const box=x=>`<div class="pf-c ln-c${o.cls||''}">${head}${x}</div>`;
+  if(o.loading)return box(`<div class="mu ln-e">${lbar('Memuat data…')}</div>`);
+  const ms=o.ms,vals=o.vals;
+  if(!vals.some(v=>v!==null))return box(`<div class="mu ln-e">Belum ada data ${esc(o.lbl)} pada rentang waktu ini.</div>`);
+  const n=ms.length,W=320,H=200,pl=30,pr=14,pt=20,pb=38,iw=W-pl-pr,ih=H-pt-pb,mx=o.max;
+  const X=i=>pl+(n===1?iw/2:i*iw/(n-1)),Y=v=>pt+(mx-Math.max(0,Math.min(mx,v)))/mx*ih;
   let g='',path='',seg=[];
-  [0,25,50,75,100].forEach(t=>{g+=`<line class="ln-g" x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}"/><text class="ln-t" x="${pl-6}" y="${Y(t)+3}" text-anchor="end">${t}</text>`;});
+  [0,.25,.5,.75,1].forEach(f=>{const t=mx*f;g+=`<line class="ln-g" x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}"/><text class="ln-t" x="${pl-6}" y="${Y(t)+3}" text-anchor="end">${fm(t)}</text>`;});
   const flush=()=>{if(seg.length>1)path+=`<path class="ln-p" d="${seg.map((q,j)=>(j?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join(' ')}"/>`;seg=[];};
   vals.forEach((v,i)=>{if(v===null)flush();else seg.push([i,v]);});flush();
-  let pts='',xl='';
-  const small=n<=6;
+  let pts='',xl='';const small=n<=6;
   vals.forEach((v,i)=>{
     const [yy,mm]=ms[i].split('-'),first=i===0||mm==='01';
     xl+=`<text class="ln-t" x="${X(i).toFixed(1)}" y="${H-pb+14}" text-anchor="middle">${BLN3[+mm-1]}</text>`+(first?`<text class="ln-t" x="${X(i).toFixed(1)}" y="${H-pb+25}" text-anchor="middle">${yy}</text>`:'');
     if(v===null)return;
-    pts+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${small?4.5:3.6}" fill="${col(v)}" stroke="#fff" stroke-width="1.5"><title>${esc(bulanL(ms[i]))}: ${fm(v)}%</title></circle><text class="ln-v" style="font-size:${small?10:8.5}px" x="${X(i).toFixed(1)}" y="${(Y(v)-8).toFixed(1)}">${fm(v)}</text>`;
+    pts+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${small?4.5:3.6}" fill="${o.col(v)}" stroke="#fff" stroke-width="1.5"><title>${esc(bulanL(ms[i]))}: ${fm(v)}${o.unit==='%'?'%':' poin'}</title></circle><text class="ln-v" style="font-size:${small?10:8.5}px" x="${X(i).toFixed(1)}" y="${(Y(v)-8).toFixed(1)}">${fm(v)}</text>`;
   });
-  /* perubahan dibanding bulan terisi sebelumnya */
+  /* perubahan dibanding bulan terisi sebelumnya (inv: nilai lebih kecil = lebih baik) */
   const chips=[];let prev=null,last=null,before=null;
   vals.forEach((v,i)=>{
     if(v===null)return;
-    if(prev!==null){const d=Math.round((v-prev.v)*10)/10;chips.push({m:BLN3[+ms[i].split('-')[1]-1],d});before=prev;}
+    if(prev!==null){chips.push({m:BLN3[+ms[i].split('-')[1]-1],d:Math.round((v-prev.v)*10)/10});before=prev;}
     prev={v,i};last={v,i};
   });
-  let sum=`<div class="ln-s"><b>${esc(bulanL(ms[last.i]))}: ${fm(last.v)}%</b>`;
+  const good=d=>o.inv?d<0:d>0,U=o.unit==='%'?'%':'';
+  let sum=`<div class="ln-s"><b>${esc(bulanL(ms[last.i]))}: ${fm(last.v)}${U}</b>`;
   if(chips.length){const d=chips[chips.length-1].d;
-    sum+=d>0?` <span class="ln-up">▲ naik ${fm(d)} poin</span>`:d<0?` <span class="ln-dn">▼ turun ${fm(-d)} poin</span>`:` <span class="mu">● tetap</span>`;
+    sum+=d===0?` <span class="mu">● tetap</span>`:` <span class="${good(d)?'ln-up':'ln-dn'}">${d>0?'▲ naik ':'▼ turun '}${fm(Math.abs(d))} poin</span>`;
     sum+=` <span class="mu">dari ${esc(bulanL(ms[before.i]))}</span>`;}
   sum+=`</div>`;
-  const cp=chips.length?`<div class="ln-ch">${chips.map(c=>`<span class="ln-d ${c.d>0?'up':c.d<0?'dn':''}">${c.m} ${c.d>0?'▲ '+fm(c.d):c.d<0?'▼ '+fm(-c.d):'● 0'}</span>`).join('')}</div>`:'';
-  const alt=`Grafik garis ${lbl}: `+ms.map((m,i)=>bulanL(m)+' '+(vals[i]===null?'tidak ada data':fm(vals[i])+'%')).join(', ');
-  return`<div class="pf-c ln-c">${head}${sum}<svg class="ln-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(alt)}">${g}${path}${pts}${xl}</svg>${cp}</div>`;
+  const cp=chips.length?`<div class="ln-ch">${chips.map(c=>`<span class="ln-d ${c.d===0?'':good(c.d)?'up':'dn'}">${c.m} ${c.d>0?'▲ '+fm(c.d):c.d<0?'▼ '+fm(-c.d):'● 0'}</span>`).join('')}</div>`:'';
+  const alt=`Grafik garis ${o.lbl}: `+ms.map((m,i)=>bulanL(m)+' '+(vals[i]===null?'tidak ada data':fm(vals[i])+U)).join(', ');
+  return box(`${sum}<svg class="ln-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(alt)}">${g}${path}${pts}${xl}</svg>${cp}`);
+}
+const lnColHi=(a,b)=>v=>v>=a?'var(--ok,#16a34a)':v>=b?'var(--wa,#d97706)':'var(--er,#dc2626)';
+/* Guru: perbandingan performa */
+function hpfLine(){
+  const u=S.user;
+  if(HPHU!==u.id){HPH={};HPHU=u.id;}
+  const ms=hphMonths(HPHR);hphLoad(ms);
+  const opts=[['skor','Skor total']].concat(Object.keys(AGR_LBL).map(c=>[c,AGR_LBL[c]]));
+  return lnCard({title:'Perbandingan performa Anda',selLabel:'Tugas / kewajiban',selFn:'hphSet',opts:opts,sel:HPHK,rng:HPHR,
+    lbl:(opts.find(x=>x[0]===HPHK)||opts[0])[1],unit:'%',max:100,col:lnColHi(80,60),ms:ms,
+    loading:ms.some(m=>HPH[m]===undefined),vals:ms.map(m=>hphVal(HPH[m],HPHK))});
+}
+/* Wali murid: perkembangan anak (absensi & poin pelanggaran per bulan) */
+function wpfLine(d){
+  const ms=hphMonths(WHR);
+  const opts=[['all','Kehadiran total'],['mapel','Absensi mapel'],['kelas','Absensi kelas'],['ekskul','Ekstrakurikuler'],['poin','Poin pelanggaran']];
+  const src={all:(d.am||[]).concat(d.ak||[],d.ax||[]),mapel:d.am||[],kelas:d.ak||[],ekskul:d.ax||[]};
+  const poin=WHK==='poin';
+  const vals=ms.map(m=>{
+    if(poin)return(d.ksl||[]).filter(x=>x&&String(x.t).slice(0,7)===m).reduce((a,x)=>a+(+x.p||0),0);
+    const a=(src[WHK]||[]).filter(x=>x&&String(x.t).slice(0,7)===m);
+    return a.length?Math.round(a.filter(x=>String(x.st).toLowerCase()==='hadir').length/a.length*100):null;
+  });
+  const mxv=Math.max(0,...vals.map(v=>v||0));
+  return lnCard({title:'Perkembangan anak Anda',selLabel:'Aspek perkembangan',selFn:'wphSet',opts:opts,sel:WHK,rng:WHR,
+    lbl:(opts.find(x=>x[0]===WHK)||opts[0])[1],unit:poin?'poin':'%',max:poin?Math.max(8,Math.ceil(mxv/4)*4):100,
+    inv:poin,col:poin?(v=>v===0?'var(--ok,#16a34a)':v<25?'var(--wa,#d97706)':'var(--er,#dc2626)'):lnColHi(90,75),
+    ms:ms,vals:vals,cls:' mt'});
 }
 function homePerf(cs){
-  const u=S.user,stat=cs.filter(c=>c.v!==null);
-  const pctI=[],cntI=[];
-  if(u.r==='GURU'){
-    const x=gs(S.vp,u.id);
-    pctI.push({l:'Tugas terkirim',v:x.tot?Math.round(x.n/x.tot*100):0,k:'dash'});
-    if(HPF===null&&!HPFB)hpfLoad();
-    const row=HPF&&HPF.row;
-    if(row&&row.comp)Object.keys(AGR_LBL).forEach(c=>{
-      if(c==='lap')return;
-      const q=row.comp[c];if(q&&q.p!==null&&q.p!==undefined)pctI.push({l:AGR_LBL[c],v:Math.round(q.p),k:'dash'});
-    });
-    stat.forEach(c=>{if(c.p===undefined)cntI.push({l:c.l,v:c.v,k:c.k,t:c.t});});
-    const sk=row&&row.skor!==null&&row.skor!==undefined?' · Skor '+row.skor:'';
-    return pfChart('Performa Anda','Capaian kewajiban (%)'+sk,pctI,true)+hpfLine();
-  }
-  stat.forEach(c=>{if(c.p!==undefined)pctI.push({l:c.l,v:c.p,k:c.k});else cntI.push({l:c.l,v:c.v,k:c.k,t:c.t});});
-  return pfChart('Performa Anda','Capaian (%)',pctI,true)+pfChart('Antrean tugas Anda','Jumlah menunggu',cntI,false);
+  /* hanya Guru yang memiliki diagram; Admin, Pimpinan, dan role lain tidak */
+  return S.user.r==='GURU'?hpfLine():'';
 }
 /* ===== Beranda: kartu statistik sesuai role (gaya E-MONEY) ===== */
 function homeCards(){
@@ -5066,8 +5056,8 @@ function vHome(){
   const hl=cs.find(c=>c.v!==null&&c.t&&c.t!=='ok')||cs.find(c=>c.v!==null);
   const hasRk=navItems().some(n=>n.k==='rklap');
   const card=c=>`<button type="button" class="hm-card${c.t?' hm-'+c.t:''}" onclick="go('${c.k}')" aria-label="${esc(c.l)}${c.v!==null?': '+c.v:''}"><div class="hm-top"><span class="hm-ic">${ico(c.i)}</span><span class="hm-l">${esc(c.l)}</span></div>${c.v!==null?`<div class="hm-v">${c.v}</div>`:''}${c.s?`<div class="hm-s">${esc(c.s)}</div>`:''}${c.p!==undefined?`<div class="prog sm" style="margin:10px 0 0"><i style="width:${c.p}%"></i></div>`:''}<div class="hm-ft"><span>${c.v!==null?'Lihat data':'Buka menu'}</span><span aria-hidden="true">›</span></div></button>`;
-  const stat=cs.filter(c=>c.v!==null);
-  return (grid?`<h3 class="sh-h">Akses Cepat</h3>`:'')+grid+(stat.length?`<h3 class="sh-h">Ringkasan</h3><div class="pf-w">${homePerf(cs)}</div>`:(!grid?'<div class="card mu" style="margin-top:12px">Belum ada ringkasan untuk role ini.</div>':''));
+  const showChart=S.user.r==='GURU';
+  return (grid?`<h3 class="sh-h">Akses Cepat</h3>`:'')+grid+(showChart?`<h3 class="sh-h">Ringkasan</h3><div class="pf-w">${homePerf(cs)}</div>`:(!grid?'<div class="card mu" style="margin-top:12px">Belum ada ringkasan untuk role ini.</div>':''));
 }
 
 /* ===== Dashboard: rekap laporan, rekap perangkat ajar, rekap soal (+ analisis kinerja untuk Admin Operator) ===== */
@@ -9722,6 +9712,7 @@ function wDash(){
   `<div class="card"><div class="row" style="gap:14px;align-items:center;flex-wrap:wrap">${logoPv('')}<div><b style="font-size:1.05rem">${esc(sw.n||'-')}</b><div class="mu mt">Kelas ${esc(sw.k||'-')} · NISN ${esc(sw.nisn||'-')}</div>`+
     ((d.ek||[]).length?`<div class="row mt" style="gap:6px">${d.ek.map(e=>`<span class="tag">${esc(e)}</span>`).join('')}</div>`:'')+`</div></div>`+
     `<div class="stats mt">${stats.map(x=>`<div class="stat ${x.k}"><b>${x.v}</b><span>${esc(x.l)}</span>${x.s?`<div class="mu" style="font-size:.72rem">${esc(x.s)}</div>`:''}</div>`).join('')}</div></div>`+
+  wpfLine(d)+
   wJdToday(d)+
   `<div class="card mt"><h3>Pengumuman madrasah</h3>`+(nt.length?nt.map(x=>`<div class="mcard" style="margin-top:10px"><div class="mc-h"><div><b>${esc(x.j)}</b><div class="mc-sub">${esc(String(x.t).slice(0,16))}${x.o?' · '+esc(x.o):''}</div></div></div><div class="mbody mt">${esc(x.i).replace(/\n/g,'<br>')}</div></div>`).join(''):'<p class="mu">Belum ada pengumuman.</p>')+`</div>`+
   ((d.bks||[]).length?`<div class="card mt"><h3>Sesi konseling terbaru</h3>${d.bks.slice(0,3).map(x=>`<div class="mcard" style="margin-top:10px"><div class="mc-h"><div><b>${esc(x.j||'Konseling')}</b><div class="mc-sub">${esc(x.t||'-')} · Pencatat: ${esc(x.o||'-')}</div></div></div>${x.m?`<div class="mbody mt"><b>Materi:</b> ${esc(x.m)}</div>`:''}${x.h?`<div class="mbody mt"><b>Hasil:</b> ${esc(x.h)}</div>`:''}</div>`).join('')}</div>`:'');
