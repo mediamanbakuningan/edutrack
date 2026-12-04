@@ -826,9 +826,10 @@ body:has(.ov.show){overflow:hidden}
 #bnav .fab-scrim{background:var(--gl-scrim);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #bnav .fab-i.on .fab-c{background:linear-gradient(155deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%),color-mix(in srgb,var(--pr) 80%,transparent)}
 
-body.has-sb::after{content:"";position:fixed;left:0;right:0;top:0;height:calc(78px + env(safe-area-inset-top,0px));z-index:50;pointer-events:none;
-  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
-  -webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+/* Penutup solid di belakang header (hero): konten yang naik melewati header tidak terlihat.
+   z-index 39 < hero (40), jadi sudut membulat hero ikut tertutup; warna = latar halaman (fixed) agar menyatu. */
+body.has-sb::after{content:"";position:fixed;left:0;right:0;top:0;height:calc(74px + 30px + env(safe-area-inset-top,0px));z-index:39;pointer-events:none;
+  background:var(--page);background-attachment:fixed}
 body.sb-open::after{display:none}
 
 
@@ -918,7 +919,7 @@ body.sb-mini #sb .nsub .nv svg{display:block}body.sb-mini #sb .nsub .nv i.fi{dis
 #nusul:focus-visible{outline:2px solid var(--pr);outline-offset:3px}
 
 /* ===== Kontrol (tema, saran, notif, FAB) berada di dalam card biru; hanya card biru yang fixed ===== */
-body.tb-in::after{display:none}
+body.has-sb.tb-in::after{display:block;height:calc(10px + 30px + env(safe-area-inset-top,0px))}
 body.tb-in .hero{top:calc(10px + env(safe-area-inset-top,0px))}
 body.has-sb.tb-in #app{padding-top:calc(10px + env(safe-area-inset-top,0px))}
 .hero-rc{justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
@@ -2092,7 +2093,7 @@ const viewAwal=r=>r==='WALIMURID'?'dash':'dbd';
 function tabsFor(r){
   const KIN='Laporan kinerja',ABS='Absensi',NIL='Penilaian siswa',SET='Pengaturan',KEA='Keamanan',o=[];
   o.push({k:'dbd',l:'Beranda',i:'home',g:'Beranda'});
-  if(rkKeys(r).length)o.push({k:'rklap',l:'Rekap Laporan',i:'dash',g:'Rekap Laporan'});
+  if(r==='GURU'&&rkKeys(r).length)o.push({k:'rklap',l:'Rekap Laporan',i:'dash',g:'Rekap Laporan'});
   if(r==='ADMIN'||r==='KURIKULUM'||r==='PIMPINAN')o.push({k:'usulan',l:'Kritik/Saran/Usulan',i:'inbox',g:KIN});
   if(r==='ADMIN'||r==='KURIKULUM')o.push({k:'tugas',l:'Master tugas',i:'list',g:KIN},{k:'tpl',l:'Template isian',i:'tpl',g:KIN});
   if(r==='ADMIN'||r==='KURIKULUM'||r==='PIMPINAN'){o.push({k:'perangkat',l:'Perangkat ajar',i:'book',g:'Materi & soal'},{k:'soal',l:'Bank soal',i:'help',g:'Materi & soal'});if(r==='ADMIN'||r==='KURIKULUM')o.push({k:'pengmateri',l:'Pengaturan',i:'gear',g:'Materi & soal'});o.push({k:'ujian',l:'Ujian Online',i:'checksq',g:'Materi & soal'});}
@@ -2290,6 +2291,7 @@ function ntBell(){
   const sn=ntSeen(),n=NT.filter(x=>x.t>sn).length+ntPending().length;
   b.innerHTML=ico('bell')+(n?`<span class="nb2">${n>99?'99+':n}</span>`:'');
   b.setAttribute('aria-label','Notifikasi'+(n?`, ${n} baru`:''));
+  document.querySelectorAll('.sh-ntb').forEach(e=>{e.textContent=n>99?'99+':n;e.hidden=!n;});
 }
 function ntOpen(){
   const pend=ntPending(),sn=ntSeen();
@@ -2577,7 +2579,7 @@ function go(k){
   if(k==='perangkat')PAL=null;
     if(k==='soal'){SUL=null;SQS=null;}
   if(k==='ujian'){SPKL=null;SPKK='';S.up='';S.ujt='';S.fus='';S.fjj='';S.fpl='';S.fnl='';HSL=null;SIM=null;}
-  if(k==='rklap'){S.dt='';RAG=null;RAGB=false;AGR=null;AGRB=false;AKL=null;AKR=null;S.akc='';AKP=null;AKPB=false;AKSP=null;AKSPB=false;PRK=null;PRKB=false;SRK=null;SRKB=false;S.rkq='';S.rks='';RLP=null;RLPB=false;}
+  if(k==='rklap'||(k==='dbd'&&homeRk())){S.dt='';RAG=null;RAGB=false;AGR=null;AGRB=false;AKL=null;AKR=null;S.akc='';AKP=null;AKPB=false;AKSP=null;AKSPB=false;PRK=null;PRKB=false;SRK=null;SRKB=false;S.rkq='';S.rks='';RLP=null;RLPB=false;}
   if(k==='absmapel'){AML=null;AMR=null;AMK=null;S.amd='';}
   if(k==='abseskul'){AXS=null;AXL=null;AXR=null;}
   if(k==='tahfidz')thReset();
@@ -4940,6 +4942,25 @@ function hphVal(row,k){
 }
 function hphSet(w,v){if(w==='k')HPHK=v;else HPHR=+v||6;render(true);}
 function wphSet(w,v){if(w==='k')WHK=v;else WHR=+v||6;render(true);}
+let LNUID=0;
+/* kurva halus (monotone cubic) seperti tension pada Chart.js di E-MONEY, tanpa overshoot di luar rentang nilai */
+function lnSmooth(P){
+  const n=P.length,f=v=>v.toFixed(1);
+  if(n<2)return'';
+  const dx=[],dy=[],m=[];
+  for(let i=0;i<n-1;i++){dx.push(P[i+1][0]-P[i][0]);dy.push((P[i+1][1]-P[i][1])/dx[i]);}
+  m.push(dy[0]);
+  for(let i=1;i<n-1;i++)m.push(dy[i-1]*dy[i]<=0?0:(dy[i-1]+dy[i])/2);
+  m.push(dy[n-2]);
+  for(let i=0;i<n-1;i++){
+    if(dy[i]===0){m[i]=0;m[i+1]=0;continue;}
+    const a=m[i]/dy[i],b=m[i+1]/dy[i],h=a*a+b*b;
+    if(h>9){const t=3/Math.sqrt(h);m[i]=t*a*dy[i];m[i+1]=t*b*dy[i];}
+  }
+  let d='M'+f(P[0][0])+' '+f(P[0][1]);
+  for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=' C'+f(P[i][0]+h)+' '+f(P[i][1]+m[i]*h)+' '+f(P[i+1][0]-h)+' '+f(P[i+1][1]-m[i+1]*h)+' '+f(P[i+1][0])+' '+f(P[i+1][1]);}
+  return d;
+}
 /* kartu garis generik. o={title,sub,opts,sel,selFn,rng,rngFn,lbl,ms,vals,max,unit,inv,col,empty,cls} */
 function lnCard(o){
   const fm=v=>String(Math.round(v*10)/10);
@@ -4953,14 +4974,21 @@ function lnCard(o){
   const X=i=>pl+(n===1?iw/2:i*iw/(n-1)),Y=v=>pt+(mx-Math.max(0,Math.min(mx,v)))/mx*ih;
   let g='',path='',seg=[];
   [0,.25,.5,.75,1].forEach(f=>{const t=mx*f;g+=`<line class="ln-g" x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}"/><text class="ln-t" x="${pl-6}" y="${Y(t)+3}" text-anchor="end">${fm(t)}</text>`;});
-  const flush=()=>{if(seg.length>1)path+=`<path class="ln-p" d="${seg.map((q,j)=>(j?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join(' ')}"/>`;seg=[];};
+  const gid='lng'+(++LNUID),base=H-pb;
+  const flush=()=>{
+    if(seg.length>1){const P=seg.map(q=>[X(q[0]),Y(q[1])]),d=lnSmooth(P);path+=`<path class="ln-a" d="${d} L${P[P.length-1][0].toFixed(1)} ${base} L${P[0][0].toFixed(1)} ${base} Z" fill="url(#${gid})"/><path class="ln-p" d="${d}"/>`;}
+    else if(seg.length===1)path+=`<circle class="ln-iso" cx="${X(seg[0][0]).toFixed(1)}" cy="${Y(seg[0][1]).toFixed(1)}" r="3.5" fill="${o.col(seg[0][1])}"/>`;
+    seg=[];};
   vals.forEach((v,i)=>{if(v===null)flush();else seg.push([i,v]);});flush();
-  let pts='',xl='';const small=n<=6;
+  let pts='',xl='';const slot=n===1?iw:iw/(n-1),U0=o.unit==='%'?'%':' poin';
   vals.forEach((v,i)=>{
     const [yy,mm]=ms[i].split('-'),first=i===0||mm==='01';
     xl+=`<text class="ln-t" x="${X(i).toFixed(1)}" y="${H-pb+14}" text-anchor="middle">${BLN3[+mm-1]}</text>`+(first?`<text class="ln-t" x="${X(i).toFixed(1)}" y="${H-pb+25}" text-anchor="middle">${yy}</text>`:'');
     if(v===null)return;
-    pts+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${small?4.5:3.6}" fill="${o.col(v)}" stroke="#fff" stroke-width="1.5"><title>${esc(bulanL(ms[i]))}: ${fm(v)}${o.unit==='%'?'%':' poin'}</title></circle><text class="ln-v" style="font-size:${small?10:8.5}px" x="${X(i).toFixed(1)}" y="${(Y(v)-8).toFixed(1)}">${fm(v)}</text>`;
+    /* titik & tooltip muncul saat disentuh/diarahkan (gaya diagram E-MONEY) */
+    const cx=X(i),cy=Y(v),ttl=bulanL(ms[i]),body=o.lbl+': '+fm(v)+U0;
+    const tw=Math.max(ttl.length,body.length)*5.2+20,th=34,tx=Math.max(0,Math.min(W-tw,cx-tw/2)),ty=cy-th-10<0?cy+12:cy-th-10;
+    pts+=`<g class="ln-pt" tabindex="0" role="img" aria-label="${esc(ttl+' — '+body)}"><rect class="ln-hit" x="${(cx-slot/2).toFixed(1)}" y="${pt-10}" width="${slot.toFixed(1)}" height="${ih+20}"/><circle class="ln-dot" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="${o.col(v)}"/><g class="ln-tt"><rect x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" width="${tw.toFixed(1)}" height="${th}" rx="10"/><text class="ln-t1" x="${(tx+10).toFixed(1)}" y="${(ty+14).toFixed(1)}">${esc(ttl)}</text><text class="ln-t2" x="${(tx+10).toFixed(1)}" y="${(ty+27).toFixed(1)}">${esc(body)}</text></g></g>`;
   });
   /* perubahan dibanding bulan terisi sebelumnya (inv: nilai lebih kecil = lebih baik) */
   const chips=[];let prev=null,last=null,before=null;
@@ -4977,7 +5005,7 @@ function lnCard(o){
   sum+=`</div>`;
   const cp=chips.length?`<div class="ln-ch">${chips.map(c=>`<span class="ln-d ${c.d===0?'':good(c.d)?'up':'dn'}">${c.m} ${c.d>0?'▲ '+fm(c.d):c.d<0?'▼ '+fm(-c.d):'● 0'}</span>`).join('')}</div>`:'';
   const alt=`Grafik garis ${o.lbl}: `+ms.map((m,i)=>bulanL(m)+' '+(vals[i]===null?'tidak ada data':fm(vals[i])+U)).join(', ');
-  return box(`${sum}<svg class="ln-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(alt)}">${g}${path}${pts}${xl}</svg>${cp}`);
+  return box(`${sum}<svg class="ln-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(alt)}"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--pr);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--pr);stop-opacity:0"/></linearGradient></defs>${g}${path}${xl}${pts}</svg>${cp}`);
 }
 const lnColHi=(a,b)=>v=>v>=a?'var(--ok,#16a34a)':v>=b?'var(--wa,#d97706)':'var(--er,#dc2626)';
 /* Guru: perbandingan performa */
@@ -5044,6 +5072,7 @@ function homeCards(){
 }
 function vHome(){
   if(S.user.mc)return vGuru();
+  if(homeRk())return vDbd();
   const cs=homeCards();
   const nav=navItems().filter(n=>n.k!=='dbd'&&n.k!=='usulan'&&n.k!=='inbox');
   const lb=n=>(typeof MBL!=='undefined'&&MBL[n.k])||n.l;
@@ -5051,7 +5080,12 @@ function vHome(){
   const tile=(n,x)=>`<button type="button" class="sh-q${x?' sh-x':''}" onclick="go('${n.k}')" aria-label="${esc(n.l)}"><span class="sh-qi">${ico(n.i)}${bdg(n)}</span><span class="sh-ql">${esc(lb(n))}</span></button>`;
   const many=nav.length>8,shown=many?nav.slice(0,7):nav,rest=many?nav.slice(7):[];
   const more=many?`<button type="button" class="sh-q sh-more" onclick="this.closest('.sh-qg').classList.toggle('open')" aria-label="Menu lainnya"><span class="sh-qi"><i class="fa-solid fa-grip fi" aria-hidden="true"></i></span><span class="sh-ql">More</span></button>`:'';
-  const grid=nav.length?`<div class="sh-qg">${shown.map(n=>tile(n,0)).join('')}${rest.map(n=>tile(n,1)).join('')}${more}</div>`:'';
+  /* Mode HP: Notifikasi, Ajukan usulan, Usulan masuk & About Me pindah ke Akses Cepat (ikon header disembunyikan) */
+  const isG=S.user.r==='GURU',allNav=navItems(),uInb=allNav.find(x=>x.k==='usulan'),inN=isG?U.filter(x=>x.p===S.vp).length:0;
+  const ntN=NT.filter(x=>x.t>ntSeen()).length+ntPending().length;
+  const mt=(l,i,oc,b,bc)=>`<button type="button" class="sh-q sh-mo" onclick="${oc}" aria-label="${esc(l)}"><span class="sh-qi">${ico(i)}${b!==undefined?`<i class="sh-qb${bc?' '+bc:''}"${b?'':' hidden'}>${b>99?'99+':b}</i>`:''}</span><span class="sh-ql">${esc(l)}</span></button>`;
+  const mob=mt('Notifikasi','bell','ntOpen()',ntN,'sh-ntb')+(isG?mt('Ajukan usulan','send',"go('usulan')")+mt('Usulan masuk','inbox',"go('inbox')",inN):(uInb?mt('Usulan masuk','inbox',"go('usulan')"):''))+mt('About Me','me',"go('aboutme')");
+  const grid=nav.length?`<div class="sh-qg">${mob}${shown.map(n=>tile(n,0)).join('')}${rest.map(n=>tile(n,1)).join('')}${more}</div>`:'';
   /* kartu sorotan (gaya kartu "Jadwal Pelajaran" pada contoh) */
   const hl=cs.find(c=>c.v!==null&&c.t&&c.t!=='ok')||cs.find(c=>c.v!==null);
   const hasRk=navItems().some(n=>n.k==='rklap');
@@ -5075,6 +5109,8 @@ const RK_ROLE={
   ADMIN_KESISWAAN:['rk','rs']
 };
 const rkKeys=r=>{r=r||(S.user&&S.user.r);const k=(RK_ROLE[r]||[]).slice();if(r==='GURU'&&S.user&&hasR(S.user,'WALIKELAS'))['ak','rs'].forEach(x=>{if(k.indexOf(x)<0)k.push(x);});return k;};
+/* Beranda Admin & Pimpinan = Rekap Laporan (tanpa Akses Cepat). Role yang tidak punya rekap tetap memakai beranda biasa. */
+const homeRk=()=>{const r=S.user&&S.user.r;return !!r&&r!=='GURU'&&r!=='WALIMURID'&&rkKeys(r).length>0;};
 const dbdTabs=()=>{const k=rkKeys();return RK_ALL.filter(t=>k.indexOf(t[0])>=0);};
 const dbdCur=()=>{const t=dbdTabs();return t.some(x=>x[0]===S.dt)?S.dt:(t[0]||[''])[0];};
 function dbdTab(k){
@@ -9831,7 +9867,7 @@ function render(keep){
       :S.user.r==='WALIMURID'?vWali()
       :vAdmin());
     heroIns();heroAv();
-    if(S.user.r!=='GURU'&&S.user.r!=='WALIMURID'&&S.tab==='rklap'&&dbdCur()==='lap')rows();
+    if(S.user.r!=='GURU'&&S.user.r!=='WALIMURID'&&(S.tab==='rklap'||(S.tab==='dbd'&&homeRk()))&&dbdCur()==='lap')rows();
   }
   renderSb();
   dtabFocus();
@@ -9874,7 +9910,7 @@ function appBack(){
   if(key==='abseskul'&&S.ae){axBack();return true;}
   if(key==='tahfidz'&&S.thm){thBack();return true;}
   if(key==='form'&&r==='GURU'){leaveForm();return true;}
-  if(key==='rklap'){
+  if(key==='rklap'||(key==='dbd'&&homeRk())){
     if(S.dt==='ak'&&S.akc){absKelasBack();return true;}
     const f=(dbdTabs()[0]||[])[0];
     if(S.dt&&f&&S.dt!==f){dbdTab(f);return true;}
@@ -10110,6 +10146,8 @@ if('serviceWorker' in navigator){fetch('/sw.js',{method:'HEAD'}).then(function(r
 .sh-qg:not(.open) .sh-x{display:none}
 .sh-qg.open .sh-more .sh-qi{background:var(--spl);color:var(--pr)}
 .sh-h{font-size:.95rem;font-weight:700;color:var(--pr);margin:4px 2px 8px}
+.sh-mo{display:none}
+@media(max-width:860px),(max-width:1024px) and (orientation:portrait){.sh-mo{display:flex}}
 @media(min-width:561px){.sh-qg{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}
 
 /* ---- Bottom navigation (mobile) ---- */
@@ -10234,10 +10272,20 @@ body:not(.has-sb)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-e
 .ln-s{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:.8rem;margin:2px 0 6px}
 .ln-up{color:var(--ok,#16a34a);font-weight:700}.ln-dn{color:var(--er,#dc2626);font-weight:700}
 .ln-svg{display:block;width:100%;height:auto;overflow:visible}
-.ln-g{stroke:var(--bd);stroke-width:1}
-.ln-t{fill:var(--mu);font-size:9px}
+.ln-g{stroke:var(--bd);stroke-width:1;opacity:.7}
+.ln-t{fill:var(--mu);font-size:9px;font-weight:500}
 .ln-v{fill:var(--tx);font-weight:700;text-anchor:middle}
-.ln-p{fill:none;stroke:var(--pr);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ln-p{fill:none;stroke:var(--pr);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.ln-a{stroke:none}
+.ln-iso{stroke:#fff;stroke-width:1.5}
+.ln-pt{outline:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ln-hit{fill:transparent}
+.ln-dot{fill-opacity:1;stroke:#fff;stroke-width:2;opacity:0;pointer-events:none;transition:opacity .15s}
+.ln-tt{opacity:0;pointer-events:none;transition:opacity .15s}
+.ln-tt rect{fill:rgba(28,28,30,.92)}
+.ln-t1{fill:#fff;font-size:9.5px;font-weight:600}
+.ln-t2{fill:rgba(255,255,255,.88);font-size:9px;font-weight:500}
+.ln-pt:hover .ln-dot,.ln-pt:focus .ln-dot,.ln-pt:hover .ln-tt,.ln-pt:focus .ln-tt{opacity:1}
 .ln-ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .ln-d{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:99px;font-size:.68rem;font-weight:600;background:var(--bg);color:var(--mu)}
 .ln-d.up{color:var(--ok,#16a34a);background:color-mix(in srgb,var(--ok,#16a34a) 12%,#fff)}
