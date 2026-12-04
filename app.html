@@ -5053,33 +5053,76 @@ function lnCard(o){
   const alt=`Grafik garis ${o.lbl}: `+ms.map((m,i)=>bulanL(m)+' '+(vals[i]===null?'tidak ada data':fm(vals[i])+U)).join(', ');
   return box(`${sum}<svg class="ln-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(alt)}"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--pr);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--pr);stop-opacity:0"/></linearGradient></defs>${g}${path}${xl}${pts}</svg>${cp}`);
 }
+/* diagram multi-garis: satu indikator = satu garis berwarna. o={id,title,sub,rngFn,rng,ms,series:[{k,l,col,dash,vals}],max,unit,loading,cls} */
+let LNHID={};
+function lnTog(id,k){const h=LNHID[id]||(LNHID[id]={});h[k]=!h[k];render(true);}
+function lnMulti(o){
+  const hid=LNHID[o.id]||(LNHID[o.id]={}),U=o.unit==='%'?'%':'',fm=v=>String(Math.round(v*10)/10);
+  const head=`<div class="pf-h"><b>${esc(o.title)}</b><span class="mu">${esc(o.sub)}</span></div><div class="ln-f" style="grid-template-columns:1fr"><label class="ln-l"><span>Rentang waktu</span><select class="in" onchange="${o.rngFn}('r',this.value)" aria-label="Pilih rentang waktu">${[3,6,12].map(n=>`<option value="${n}"${n===o.rng?' selected':''}>${n} bulan terakhir</option>`).join('')}</select></label></div>`;
+  const box=x=>`<div class="pf-c ln-c${o.cls||''}">${head}${x}</div>`;
+  if(o.loading)return box(`<div class="mu ln-e">${lbar('Memuat data…')}</div>`);
+  const all=o.series,ms=o.ms,n=ms.length,vis=all.filter(x=>!hid[x.k]);
+  if(!all.some(x=>x.vals.some(v=>v!==null)))return box(`<div class="mu ln-e">Belum ada data pada rentang waktu ini.</div>`);
+  const lg=`<div class="ln-lg">${all.map(x=>{let lv=null;x.vals.forEach(v=>{if(v!==null)lv=v;});
+    return `<button type="button" class="ln-lb${hid[x.k]?' off':''}" onclick="lnTog('${o.id}','${x.k}')" aria-pressed="${hid[x.k]?'false':'true'}" title="Klik untuk menampilkan/menyembunyikan garis"><i style="background:${x.col}"></i><span>${esc(x.l)}</span>${lv!==null?`<b>${fm(lv)}${U}</b>`:''}</button>`;}).join('')}</div>`;
+  const mob=!window.matchMedia||matchMedia(LN_MOB).matches,W=mob?320:900,H=mob?210:250,pl=30,pr=14,pt=20,pb=38,iw=W-pl-pr,ih=H-pt-pb,mx=o.max;
+  const X=i=>pl+(n===1?iw/2:i*iw/(n-1)),Y=v=>pt+(mx-Math.max(0,Math.min(mx,v)))/mx*ih;
+  let g='',lines='',xl='',pts='';
+  [0,.25,.5,.75,1].forEach(f=>{const t=mx*f;g+=`<line class="ln-g" x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}"/><text class="ln-t" x="${pl-6}" y="${Y(t)+3}" text-anchor="end">${fm(t)}</text>`;});
+  vis.forEach(x=>{
+    let seg=[];
+    const flush=()=>{
+      if(seg.length>1){const P=seg.map(q=>[X(q[0]),Y(q[1])]);lines+=`<path class="ln-p ln-m" style="stroke:${x.col}"${x.dash?' stroke-dasharray="6 4"':''} d="${lnSmooth(P)}"/>`;}
+      else if(seg.length===1)lines+=`<circle class="ln-iso" cx="${X(seg[0][0]).toFixed(1)}" cy="${Y(seg[0][1]).toFixed(1)}" r="3.5" fill="${x.col}"/>`;
+      seg=[];};
+    x.vals.forEach((v,i)=>{if(v===null)flush();else seg.push([i,v]);});flush();
+  });
+  const slot=n===1?iw:iw/(n-1);
+  ms.forEach((m,i)=>{
+    const [yy,mm]=m.split('-'),first=i===0||mm==='01',cx=X(i);
+    xl+=`<text class="ln-t" x="${cx.toFixed(1)}" y="${H-pb+14}" text-anchor="middle">${BLN3[+mm-1]}</text>`+(first?`<text class="ln-t" x="${cx.toFixed(1)}" y="${H-pb+25}" text-anchor="middle">${yy}</text>`:'');
+    const it=vis.filter(x=>x.vals[i]!==null);
+    if(!it.length)return;
+    const ttl=bulanL(m),rows=it.map(x=>({c:x.col,t:x.l+': '+fm(x.vals[i])+U,y:Y(x.vals[i])}));
+    const tw=Math.max(ttl.length,...rows.map(r=>r.t.length+2))*5.2+22,th=22+rows.length*12;
+    const tx=Math.max(0,Math.min(W-tw,cx+10+tw>W?cx-10-tw:cx+10)),ty=pt-8;
+    const aria=ttl+' — '+rows.map(r=>r.t).join(', ');
+    pts+=`<g class="ln-pt" tabindex="0" role="img" aria-label="${esc(aria)}"><rect class="ln-hit" x="${(cx-slot/2).toFixed(1)}" y="${pt-10}" width="${slot.toFixed(1)}" height="${ih+20}"/><line class="ln-gl" x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${pt}" y2="${H-pb}"/>`
+      +rows.map(r=>`<circle class="ln-dot" cx="${cx.toFixed(1)}" cy="${r.y.toFixed(1)}" r="4.5" fill="${r.c}"/>`).join('')
+      +`<g class="ln-tt"><rect x="${tx.toFixed(1)}" y="${ty}" width="${tw.toFixed(1)}" height="${th}" rx="10"/><text class="ln-t1" x="${(tx+10).toFixed(1)}" y="${ty+14}">${esc(ttl)}</text>`
+      +rows.map((r,k)=>`<circle cx="${(tx+14).toFixed(1)}" cy="${ty+25+k*12}" r="3" fill="${r.c}"/><text class="ln-t2" x="${(tx+21).toFixed(1)}" y="${ty+28+k*12}">${esc(r.t)}</text>`).join('')
+      +`</g></g>`;
+  });
+  const alt='Grafik multi garis: '+all.map(x=>x.l).join(', ');
+  const none=vis.length?'':`<text class="ln-t" x="${W/2}" y="${H/2}" text-anchor="middle">Pilih minimal satu indikator di atas</text>`;
+  return box(`${lg}<svg class="ln-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(alt)}">${g}${lines}${none}${xl}${pts}</svg>`);
+}
 const lnColHi=(a,b)=>v=>v>=a?'var(--ok,#16a34a)':v>=b?'var(--wa,#d97706)':'var(--er,#dc2626)';
 /* Guru: perbandingan performa */
 function hpfLine(){
   const u=S.user;
   if(HPHU!==u.id){HPH={};HPHU=u.id;}
   const ms=hphMonths(HPHR);hphLoad(ms);
-  const opts=[['skor','Skor total']].concat(Object.keys(AGR_LBL).map(c=>[c,AGR_LBL[c]]));
-  return lnCard({title:'Perbandingan performa Anda',selLabel:'Tugas / kewajiban',selFn:'hphSet',opts:opts,sel:HPHK,rng:HPHR,
-    lbl:(opts.find(x=>x[0]===HPHK)||opts[0])[1],unit:'%',max:100,col:lnColHi(80,60),ms:ms,
-    loading:ms.some(m=>HPH[m]===undefined),vals:ms.map(m=>hphVal(HPH[m],HPHK))});
+  const pal=['#2563eb','#16a34a','#f59e0b','#dc2626','#7c3aed','#0891b2'];
+  const series=Object.keys(AGR_LBL).map((c,i)=>({k:c,l:AGR_LBL[c],col:pal[i%pal.length],vals:ms.map(m=>hphVal(HPH[m],c))}));
+  series.push({k:'skor',l:'Skor total',col:'#475569',dash:1,vals:ms.map(m=>hphVal(HPH[m],'skor'))});
+  return lnMulti({id:'hph',title:'Perbandingan performa Anda',sub:'Capaian tiap tugas/kewajiban per bulan (%)',rngFn:'hphSet',rng:HPHR,
+    ms:ms,series:series,max:100,unit:'%',loading:ms.some(m=>HPH[m]===undefined)});
 }
 /* Wali murid: perkembangan anak (absensi & poin pelanggaran per bulan) */
 function wpfLine(d){
   const ms=hphMonths(WHR);
-  const opts=[['all','Kehadiran total'],['mapel','Absensi mapel'],['kelas','Absensi kelas'],['ekskul','Ekstrakurikuler'],['poin','Poin pelanggaran']];
   const src={all:(d.am||[]).concat(d.ak||[],d.ax||[]),mapel:d.am||[],kelas:d.ak||[],ekskul:d.ax||[]};
-  const poin=WHK==='poin';
-  const vals=ms.map(m=>{
-    if(poin)return(d.ksl||[]).filter(x=>x&&String(x.t).slice(0,7)===m).reduce((a,x)=>a+(+x.p||0),0);
-    const a=(src[WHK]||[]).filter(x=>x&&String(x.t).slice(0,7)===m);
-    return a.length?Math.round(a.filter(x=>String(x.st).toLowerCase()==='hadir').length/a.length*100):null;
-  });
-  const mxv=Math.max(0,...vals.map(v=>v||0));
-  return lnCard({title:'Perkembangan anak Anda',selLabel:'Aspek perkembangan',selFn:'wphSet',opts:opts,sel:WHK,rng:WHR,
-    lbl:(opts.find(x=>x[0]===WHK)||opts[0])[1],unit:poin?'poin':'%',max:poin?Math.max(8,Math.ceil(mxv/4)*4):100,
-    inv:poin,col:poin?(v=>v===0?'var(--ok,#16a34a)':v<25?'var(--wa,#d97706)':'var(--er,#dc2626)'):lnColHi(90,75),
-    ms:ms,vals:vals,cls:' mt'});
+  const hadir=a=>ms.map(m=>{
+    const r=a.filter(x=>x&&String(x.t).slice(0,7)===m);
+    return r.length?Math.round(r.filter(x=>String(x.st).toLowerCase()==='hadir').length/r.length*100):null;});
+  const series=[['all','Kehadiran total','#475569',1],['mapel','Absensi mapel','#2563eb'],['kelas','Absensi kelas','#16a34a'],['ekskul','Ekstrakurikuler','#f59e0b']]
+    .map(x=>({k:x[0],l:x[1],col:x[2],dash:x[3],vals:hadir(src[x[0]])}));
+  const poinV=ms.map(m=>(d.ksl||[]).filter(x=>x&&String(x.t).slice(0,7)===m).reduce((a,x)=>a+(+x.p||0),0));
+  const mxv=Math.max(0,...poinV);
+  return lnMulti({id:'wph',title:'Perkembangan anak Anda',sub:'Persentase kehadiran per bulan (%)',rngFn:'wphSet',rng:WHR,ms:ms,series:series,max:100,unit:'%',cls:' mt'})
+    +lnMulti({id:'wpp',title:'Poin pelanggaran anak Anda',sub:'Jumlah poin per bulan (lebih kecil lebih baik)',rngFn:'wphSet',rng:WHR,ms:ms,
+      series:[{k:'poin',l:'Poin pelanggaran',col:'#dc2626',vals:poinV}],max:Math.max(8,Math.ceil(mxv/4)*4),unit:'poin',cls:' mt'});
 }
 function homePerf(cs){
   /* hanya Guru yang memiliki diagram; Admin, Pimpinan, dan role lain tidak */
@@ -5130,7 +5173,7 @@ function vHomeMob(){
   const ntN=NT.filter(x=>x.t>ntSeen()).length+ntPending().length;
   const ex=(l,i,oc,b,bc,cl)=>`<button type="button" class="sh-q sh-x${cl?' '+cl:''}" onclick="${oc}" aria-label="${esc(l)}"><span class="sh-qi">${ico(i)}${b!==undefined?`<i class="sh-qb${bc?' '+bc:''}"${b?'':' hidden'}>${b>99?'99+':b}</i>`:''}</span><span class="sh-ql">${esc(l)}</span></button>`;
   const uInb=by['usulan'],usl=U.filter(x=>x.p===S.vp).length;
-  const extra=ex('Notifikasi','bell','ntOpen()',ntN,'sh-ntb')+(uInb?ex('Usulan masuk','inbox',"go('usulan')",usl):'')+(qlUrl('lsh')?ex('Slip Honor','slip',"qlOpen('lsh')"):'')+(qlUrl('lpd')?ex('Perpus Digital','lib',"qlOpen('lpd')"):'')+ex('About Me','me',"go('aboutme')")+ex('Keluar','out','logout()',undefined,'','sh-out');
+  const extra=ex('Notifikasi','bell','ntOpen()',ntN,'sh-ntb')+(uInb?ex('Usulan masuk','inbox',"go('usulan')",usl):'')+(qlUrl('lpd')?ex('Perpus Digital','lib',"qlOpen('lpd')"):'')+ex('About Me','me',"go('aboutme')")+ex('Keluar','out','logout()',undefined,'','sh-out');
   const more=`<button type="button" class="sh-q sh-more" onclick="this.closest('.sh-qg').classList.toggle('open')" aria-label="Menu lainnya"><span class="sh-qi"><i class="fa-solid fa-grip fi" aria-hidden="true"></i><i class="sh-qb sh-ntb"${ntN?'':' hidden'}>${ntN>99?'99+':ntN}</i></span><span class="sh-ql">More</span></button>`;
   return `<div class="sh-qg sh-mw">${main.map(n=>tile(n,0)).join('')}${rest.map(n=>tile(n,1)).join('')}${extra}${more}</div>`;
 }
@@ -5151,7 +5194,7 @@ function vHome(){
   const mob=mt('Notifikasi','bell','ntOpen()',ntN,'sh-ntb')+(isG?mt('Ajukan usulan','send',"go('usulan')")+mt('Usulan masuk','inbox',"go('inbox')",inN):(uInb?mt('Usulan masuk','inbox',"go('usulan')"):''));
   /* akhir Akses Cepat (mode HP): About Me selalu terlihat, Keluar baru terlihat setelah klik More */
   const ql=(l,i,k)=>qlUrl(k)?`<button type="button" class="sh-q" onclick="qlOpen('${k}')" aria-label="${esc(l)}"><span class="sh-qi">${ico(i)}</span><span class="sh-ql">${esc(l)}</span></button>`:'';
-  const tail=ql('Slip Honor','slip','lsh')+ql('Perpus Digital','lib','lpd')+mt('About Me','me',"go('aboutme')").replace('sh-q sh-mo','sh-q sh-mo sh-me')+mt('Keluar','out',"logout()").replace('sh-q sh-mo','sh-q sh-mo sh-x sh-out');
+  const tail=(isG?ql('Slip Honor','slip','lsh'):'')+ql('Perpus Digital','lib','lpd')+mt('About Me','me',"go('aboutme')").replace('sh-q sh-mo','sh-q sh-mo sh-me')+mt('Keluar','out',"logout()").replace('sh-q sh-mo','sh-q sh-mo sh-x sh-out');
   const grid=nav.length?`<div class="sh-qg">${mob}${shown.map(n=>tile(n,0)).join('')}${rest.map(n=>tile(n,1)).join('')}${tail}${more}</div>`:'';
   /* kartu sorotan (gaya kartu "Jadwal Pelajaran" pada contoh) */
   const hl=cs.find(c=>c.v!==null&&c.t&&c.t!=='ok')||cs.find(c=>c.v!==null);
@@ -9793,6 +9836,17 @@ function wJadwal(){
   }
   return head+`<div class="card">${grid}</div>`;
 }
+/* Akses Cepat Wali Murid (mode HP): menu anak, Notifikasi, tautan aplikasi lain, About Me; Keluar muncul setelah klik More */
+function wQuick(){
+  const items=navItems().filter(n=>n.k!=='dash');
+  const ntN=NT.filter(x=>x.t>ntSeen()).length+ntPending().length;
+  const q=(l,i,oc,b,cl)=>`<button type="button" class="sh-q${cl?' '+cl:''}" onclick="${oc}" aria-label="${esc(l)}"><span class="sh-qi">${ico(i)}${b!==undefined?`<i class="sh-qb${b===ntN?' sh-ntb':''}"${b?'':' hidden'}>${b>99?'99+':b}</i>`:''}</span><span class="sh-ql">${esc(l)}</span></button>`;
+  const more=`<button type="button" class="sh-q sh-more" onclick="this.closest('.sh-qg').classList.toggle('open')" aria-label="Menu lainnya"><span class="sh-qi"><i class="fa-solid fa-grip fi" aria-hidden="true"></i></span><span class="sh-ql">More</span></button>`;
+  return `<h3 class="sh-h sh-mo">Akses Cepat</h3><div class="sh-qg sh-mw">`+items.map(n=>q(n.l,n.i,`go('${n.k}')`)).join('')
+    +q('Notifikasi','bell','ntOpen()',ntN)
+    +(qlUrl('lpd')?q('Perpus Digital','lib',"qlOpen('lpd')"):'')
+    +q('About Me','me',"go('aboutme')")+q('Keluar','out','logout()',undefined,'sh-x sh-out')+more+`</div>`;
+}
 function wDash(){
   const d=WD||{sw:{},nil:[],am:[],ak:[],ax:[],ksl:[],kpr:[],bks:[],jdg:[],ek:[]};
   const sw=d.sw||{};
@@ -9811,7 +9865,7 @@ function wDash(){
   (d.jdg||[]).forEach(x=>{(jdg[x.h]=jdg[x.h]||[]).push(x);});
   const hari=Object.keys(jdg).map(Number).sort((a,b)=>a-b);
   const nt=(NT||[]).slice(0,6);
-  return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><h2>Ringkasan perkembangan anak</h2></div>`+
+  return wQuick()+`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><h2>Ringkasan perkembangan anak</h2></div>`+
   `<div class="card"><div class="row" style="gap:14px;align-items:center;flex-wrap:wrap">${logoPv('')}<div><b style="font-size:1.05rem">${esc(sw.n||'-')}</b><div class="mu mt">Kelas ${esc(sw.k||'-')} · NISN ${esc(sw.nisn||'-')}</div>`+
     ((d.ek||[]).length?`<div class="row mt" style="gap:6px">${d.ek.map(e=>`<span class="tag">${esc(e)}</span>`).join('')}</div>`:'')+`</div></div>`+
     `<div class="stats mt">${stats.map(x=>`<div class="stat ${x.k}"><b>${x.v}</b><span>${esc(x.l)}</span>${x.s?`<div class="mu" style="font-size:.72rem">${esc(x.s)}</div>`:''}</div>`).join('')}</div></div>`+
@@ -10358,6 +10412,15 @@ body:not(.has-sb)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-e
 .ln-t1{fill:#fff;font-size:9.5px;font-weight:600}
 .ln-t2{fill:rgba(255,255,255,.88);font-size:9px;font-weight:500}
 .ln-pt:hover .ln-dot,.ln-pt:focus .ln-dot,.ln-pt:hover .ln-tt,.ln-pt:focus .ln-tt{opacity:1}
+.ln-lg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.ln-lb{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:.68rem;font-weight:600;cursor:pointer;max-width:100%}
+.ln-lb i{width:10px;height:10px;border-radius:50%;flex:none}
+.ln-lb b{font-weight:700;color:var(--mu)}
+.ln-lb.off{opacity:.45}.ln-lb.off span{text-decoration:line-through}
+.ln-lb:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.ln-p.ln-m{stroke-width:2.2}
+.ln-gl{stroke:var(--mu);stroke-width:1;stroke-dasharray:3 3;opacity:0;pointer-events:none;transition:opacity .15s}
+.ln-pt:hover .ln-gl,.ln-pt:focus .ln-gl{opacity:.8}
 .ln-ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .ln-d{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:99px;font-size:.68rem;font-weight:600;background:var(--bg);color:var(--mu)}
 .ln-d.up{color:var(--ok,#16a34a);background:color-mix(in srgb,var(--ok,#16a34a) 12%,#fff)}
