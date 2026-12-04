@@ -4954,7 +4954,7 @@ function annOpen(){
   if(nt.length){try{localStorage.setItem(ntSeenKey(),nt.reduce((m,x)=>x.t>m?x.t:m,''));}catch(_){}ntBell();}
 }
 /* ===== Diagram garis per bulan: Guru (perbandingan performa) & Wali Murid (perkembangan anak) ===== */
-let HPH={},HPHB=false,HPHK='skor',HPHR=6,HPHU=null,WHK='all',WHR=6;
+let HPH={},HPHB=false,HPHK='skor',HPHR=6,HPHM='',HPHU=null,WHK='all',WHR=6;
 const BLN3=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 function hphMonths(n){
   const d=new Date(),y=d.getFullYear(),m=d.getMonth(),out=[];
@@ -4976,7 +4976,7 @@ function hphVal(row,k){
   const q=row.comp&&row.comp[k];
   return q&&q.p!==null&&q.p!==undefined?Number(q.p):null;
 }
-function hphSet(w,v){if(w==='k')HPHK=v;else HPHR=+v||6;render(true);}
+function hphSet(w,v){if(w==='k')HPHK=v;else if(w==='m')HPHM=v;else HPHR=+v||6;render(true);}
 function wphSet(w,v){if(w==='k')WHK=v;else WHR=+v||6;render(true);}
 let LNUID=0;
 const LN_MOB='(max-width:860px),(max-width:1024px) and (orientation:portrait)';
@@ -5102,12 +5102,20 @@ const lnColHi=(a,b)=>v=>v>=a?'var(--ok,#16a34a)':v>=b?'var(--wa,#d97706)':'var(-
 function hpfLine(){
   const u=S.user;
   if(HPHU!==u.id){HPH={};HPHU=u.id;}
-  const ms=hphMonths(HPHR);hphLoad(ms);
+  const mo=hphMonths(12).reverse();
+  if(mo.indexOf(HPHM)<0)HPHM=mo[0];
+  hphLoad([HPHM]);
+  const head=`<div class="pf-h"><b>Perbandingan performa Anda</b><span class="mu">Capaian tiap tugas/kewajiban pada bulan terpilih (%)</span></div>`
+    +`<div class="ln-f" style="grid-template-columns:1fr"><label class="ln-l"><span>Bulan</span><select class="in" onchange="hphSet('m',this.value)" aria-label="Pilih bulan">${mo.map(m=>`<option value="${m}"${m===HPHM?' selected':''}>${esc(bulanL(m))}</option>`).join('')}</select></label></div>`;
+  const box=x=>`<div class="pf-c ln-c">${head}${x}</div>`;
+  const row=HPH[HPHM];
+  if(row===undefined)return box(`<div class="mu ln-e">${lbar('Memuat data…')}</div>`);
+  if(!row)return box(`<div class="mu ln-e">Belum ada data pada ${esc(bulanL(HPHM))}.</div>`);
   const pal=['#2563eb','#16a34a','#f59e0b','#dc2626','#7c3aed','#0891b2'];
-  const series=Object.keys(AGR_LBL).map((c,i)=>({k:c,l:AGR_LBL[c],col:pal[i%pal.length],vals:ms.map(m=>hphVal(HPH[m],c))}));
-  series.push({k:'skor',l:'Skor total',col:'#475569',dash:1,vals:ms.map(m=>hphVal(HPH[m],'skor'))});
-  return lnMulti({id:'hph',title:'Perbandingan performa Anda',sub:'Capaian tiap tugas/kewajiban per bulan (%)',rngFn:'hphSet',rng:HPHR,
-    ms:ms,series:series,max:100,unit:'%',loading:ms.some(m=>HPH[m]===undefined)});
+  const bars=Object.keys(AGR_LBL).map((c,i)=>({l:AGR_LBL[c],col:pal[i%pal.length],v:hphVal(row,c)}));
+  bars.push({l:'Skor total',col:'#475569',v:hphVal(row,'skor')});
+  return box(`<div class="pf-b" role="group" aria-label="Capaian per tugas/kewajiban, ${esc(bulanL(HPHM))}">`+bars.map(x=>
+    `<div class="pf-i" style="--bc:${x.col};cursor:default" role="img" aria-label="${esc(x.l)}: ${x.v===null?'tidak berlaku':x.v+'%'}"><span class="pf-v">${x.v===null?'—':x.v+'%'}</span><span class="pf-col"><i style="height:${x.v===null?0:Math.max(0,Math.min(100,x.v))}%"></i></span><span class="pf-l">${esc(x.l)}</span></div>`).join('')+`</div>`);
 }
 /* Wali murid: perkembangan anak (absensi & poin pelanggaran per bulan) */
 function wpfLine(d){
