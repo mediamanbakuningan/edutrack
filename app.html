@@ -828,8 +828,10 @@ body:has(.ov.show){overflow:hidden}
 
 /* Penutup solid di belakang header (hero): konten yang naik melewati header tidak terlihat.
    z-index 39 < hero (40), jadi sudut membulat hero ikut tertutup; warna = latar halaman (fixed) agar menyatu. */
-body.has-sb::after{content:"";position:fixed;left:0;right:0;top:0;height:calc(74px + 30px + env(safe-area-inset-top,0px));z-index:39;pointer-events:none;
-  background:var(--page);background-attachment:fixed}
+body.has-sb::after{content:"";position:fixed;inset:0;z-index:39;pointer-events:none;
+  --hcv:calc(74px + 30px + env(safe-area-inset-top,0px));
+  background:var(--gl-amb,none),var(--page);
+  -webkit-clip-path:inset(0 0 calc(100% - var(--hcv)) 0);clip-path:inset(0 0 calc(100% - var(--hcv)) 0)}
 body.sb-open::after{display:none}
 
 
@@ -919,7 +921,7 @@ body.sb-mini #sb .nsub .nv svg{display:block}body.sb-mini #sb .nsub .nv i.fi{dis
 #nusul:focus-visible{outline:2px solid var(--pr);outline-offset:3px}
 
 /* ===== Kontrol (tema, saran, notif, FAB) berada di dalam card biru; hanya card biru yang fixed ===== */
-body.has-sb.tb-in::after{display:block;height:calc(10px + 30px + env(safe-area-inset-top,0px))}
+body.has-sb.tb-in::after{display:block;--hcv:calc(10px + 30px + env(safe-area-inset-top,0px))}
 body.tb-in .hero{top:calc(10px + env(safe-area-inset-top,0px))}
 body.has-sb.tb-in #app{padding-top:calc(10px + env(safe-area-inset-top,0px))}
 .hero-rc{justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
@@ -957,13 +959,25 @@ button,.btn,.btn:hover,.btn:active,.btn.pri,.btn.pri:hover,.btn.ghost,.btn.ghost
 .ov .mc .btn.ghost,.glp-b .btn,.glp-b .btn.ghost{box-shadow:none!important;filter:none;text-shadow:none!important}
 .btn:hover{filter:brightness(.97)}.btn:active{filter:brightness(.92)}
 
-.about .ab-h{display:flex;align-items:center;gap:14px;margin-bottom:10px}
-.about .ab-av{overflow:hidden;flex:none;width:56px;height:56px;border-radius:50%;background:var(--grad,var(--pr));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.2rem}
+.about{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:22px;padding-bottom:24px}
+.about .ab-ti{margin:0;font-size:1.5rem;line-height:1.2}
+.about .ab-sub{margin:4px 0 0;font-size:.92rem;color:var(--mu)}
+.about .ab-avw{position:relative;width:112px;height:112px;margin:20px auto 12px;flex:none}
+.about .ab-av{overflow:hidden;width:100%;height:100%;border-radius:50%;background:var(--grad,var(--pr));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:2.2rem;box-shadow:0 10px 24px -12px rgba(20,50,120,.5);border:3px solid var(--card)}
 .about .ab-av img{width:100%;height:100%;object-fit:cover;display:block}
-.about .ab-f{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
-.about .ab-t h2{margin:0}
-.about .ab-n{font-size:1.15rem;font-weight:700;color:var(--pr);overflow-wrap:anywhere}
-.about .ab-a{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.about .ab-pen{position:absolute;right:0;bottom:2px;width:36px;height:36px;border-radius:50%;border:3px solid var(--card);background:var(--pr);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.8rem;box-shadow:0 6px 14px -6px rgba(10,30,100,.55);transition:transform .15s}
+.about .ab-pen:active{transform:scale(.92)}
+.about .ab-pen:focus-visible,.about .ab-key:focus-visible{outline:2px solid var(--pr);outline-offset:3px}
+.about .ab-del{border:0;background:transparent;color:var(--er,#dc2626);font:inherit;font-size:.78rem;cursor:pointer;margin:-4px 0 8px;padding:2px 8px}
+.about .ab-n{display:block;width:100%;max-width:100%;font-size:1.4rem;font-weight:700;line-height:1.3;color:var(--pr);white-space:nowrap;overflow:hidden;margin-top:2px}
+.about .ab-r{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0 0}
+.about .ab-w{margin-top:8px;font-size:.88rem}
+.about .ab-key{display:inline-flex;align-items:center;justify-content:center;gap:9px;max-width:100%;margin-top:18px;padding:9px 16px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:99px;font:inherit;font-size:.95rem;cursor:pointer;transition:background .15s}
+.about .ab-key:hover{background:color-mix(in srgb,var(--pr) 8%,var(--bg))}
+.about .ab-key .fi{color:var(--pr);flex:none}
+.about .ab-un{min-width:0;overflow:hidden;white-space:nowrap;font-weight:600}
+.about .ab-hint{margin-top:6px;font-size:.72rem}
+.about .ab-lo{display:inline-flex;align-items:center;gap:8px;margin-top:22px;min-width:150px;justify-content:center;color:var(--er,#dc2626);border:1px solid color-mix(in srgb,var(--er,#dc2626) 35%,var(--bd));background:transparent}
 
 /* Font Awesome 6.5.0 - dasar ukuran ikon */
 i.fi{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;font-size:16px;line-height:1;flex:none;font-style:normal}
@@ -2946,15 +2960,29 @@ function vAbout(){
   const u=S.user,rs=rsOf(u).filter(r=>r!=='WALIKELAS'||rsOf(u).length>0);
   const anak=u.r==='WALIMURID'&&WD&&WD.sw?WD.sw:null;
   const av=inisial(u.n),canFoto=u.r!=='WALIMURID';
-  const row=(k,v)=>`<div class="kv"><b>${k}</b><div>${v}</div></div>`;
-  return `<div class="card about"><div class="ab-h"><div class="ab-av" aria-hidden="true">${u.foto?`<img src="${esc(u.foto)}" alt="">`:esc(av)}</div><div class="ab-t"><h2>About Me</h2><div class="mu">Profil akun Anda</div></div></div>`+
-    row('Nama lengkap',`<span class="ab-n">${esc(u.n||'-')}</span>`)+
-    row('Username',esc(u.u||'-'))+
-    row(rs.length>1?'Peran':'Peran',rs.map(r=>`<span class="badge ${r==='GURU'?'b-ok':r==='PIMPINAN'||r==='WALIKELAS'?'b-wa':'b-er'}">${esc(ROLE_L[r]||r)}</span>`).join(' '))+
-    (anak?row('Wali dari',esc(anak.n||'-')+(anak.k?` <span class="mu">— kelas ${esc(anak.k)}</span>`:'')):'')+
-    (canFoto?`<div class="ab-f"><input type="file" id="ab-file" accept="image/*" hidden onchange="fotoPilih(this)"><button type="button" class="btn" onclick="$('ab-file').click()">${u.foto?'Ganti foto':'Unggah foto'}</button>${u.foto?'<button type="button" class="btn ghost" onclick="fotoHapus()">Hapus foto</button>':''}</div>`:'')+
-    `<div class="ab-a"><button type="button" class="btn pri" onclick="akunM()">Ubah username &amp; kata sandi</button><button type="button" class="btn ghost" onclick="logout()">Keluar</button></div></div>`;
+  const roles=rs.map(r=>`<span class="badge ${r==='GURU'?'b-ok':r==='PIMPINAN'||r==='WALIKELAS'?'b-wa':'b-er'}">${esc(ROLE_L[r]||r)}</span>`).join(' ');
+  return `<div class="card about"><h2 class="ab-ti">About Me</h2><div class="ab-sub">Kreasikan profil Anda sekarang!</div>`+
+    `<div class="ab-avw"><div class="ab-av" aria-hidden="true">${u.foto?`<img src="${esc(u.foto)}" alt="">`:esc(av)}</div>`+
+    (canFoto?`<input type="file" id="ab-file" accept="image/*" hidden onchange="fotoPilih(this)"><button type="button" class="ab-pen" onclick="$('ab-file').click()" aria-label="${u.foto?'Ganti foto profil':'Unggah foto profil'}" title="${u.foto?'Ganti foto':'Unggah foto'}"><i class="fa-solid fa-pencil fi" aria-hidden="true"></i></button>`:'')+`</div>`+
+    (canFoto&&u.foto?`<button type="button" class="ab-del" onclick="fotoHapus()">Hapus foto</button>`:'')+
+    `<div class="ab-n ab-fit">${esc(u.n||'-')}</div>`+
+    `<div class="ab-r">${roles}</div>`+
+    (anak?`<div class="ab-w mu">Wali dari <b>${esc(anak.n||'-')}</b>${anak.k?` — kelas ${esc(anak.k)}`:''}</div>`:'')+
+    `<button type="button" class="ab-key" onclick="akunM()" aria-label="Ubah username dan kata sandi" title="Ubah username &amp; kata sandi"><i class="fa-solid fa-key fi" aria-hidden="true"></i><span class="ab-un ab-fit">${esc(u.u||'-')}</span></button>`+
+    `<div class="ab-hint mu">Ketuk untuk ubah username &amp; kata sandi</div>`+
+    `<button type="button" class="btn ab-lo" onclick="logout()">${ico('out')} Keluar</button></div>`;
 }
+/* kecilkan font nama & username di About Me sampai muat satu baris (min 11px); bila masih panjang, baru dibungkus */
+function abFit(){
+  document.querySelectorAll('.about .ab-fit').forEach(el=>{
+    el.style.fontSize='';el.style.whiteSpace='';el.style.overflowWrap='';
+    let fs=parseFloat(getComputedStyle(el).fontSize)||16;
+    while(el.scrollWidth>el.clientWidth+0.5&&fs>11){fs-=0.5;el.style.fontSize=fs+'px';}
+    if(el.scrollWidth>el.clientWidth+0.5){el.style.whiteSpace='normal';el.style.overflowWrap='anywhere';}
+  });
+}
+window.addEventListener('resize',()=>requestAnimationFrame(abFit));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>abFit());
 function akunM(){
   const mc=!!(S.user&&S.user.mc);
   closeSb();
@@ -4943,6 +4971,8 @@ function hphVal(row,k){
 function hphSet(w,v){if(w==='k')HPHK=v;else HPHR=+v||6;render(true);}
 function wphSet(w,v){if(w==='k')WHK=v;else WHR=+v||6;render(true);}
 let LNUID=0;
+const LN_MOB='(max-width:860px),(max-width:1024px) and (orientation:portrait)';
+try{matchMedia(LN_MOB).addEventListener('change',()=>{if(typeof S!=='undefined'&&S.user)render(true);});}catch(e){}
 /* kurva halus (monotone cubic) seperti tension pada Chart.js di E-MONEY, tanpa overshoot di luar rentang nilai */
 function lnSmooth(P){
   const n=P.length,f=v=>v.toFixed(1);
@@ -4970,7 +5000,7 @@ function lnCard(o){
   if(o.loading)return box(`<div class="mu ln-e">${lbar('Memuat data…')}</div>`);
   const ms=o.ms,vals=o.vals;
   if(!vals.some(v=>v!==null))return box(`<div class="mu ln-e">Belum ada data ${esc(o.lbl)} pada rentang waktu ini.</div>`);
-  const n=ms.length,W=320,H=200,pl=30,pr=14,pt=20,pb=38,iw=W-pl-pr,ih=H-pt-pb,mx=o.max;
+  const mob=!window.matchMedia||matchMedia(LN_MOB).matches,n=ms.length,W=mob?320:900,H=mob?200:230,pl=30,pr=14,pt=20,pb=38,iw=W-pl-pr,ih=H-pt-pb,mx=o.max;
   const X=i=>pl+(n===1?iw/2:i*iw/(n-1)),Y=v=>pt+(mx-Math.max(0,Math.min(mx,v)))/mx*ih;
   let g='',path='',seg=[];
   [0,.25,.5,.75,1].forEach(f=>{const t=mx*f;g+=`<line class="ln-g" x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}"/><text class="ln-t" x="${pl-6}" y="${Y(t)+3}" text-anchor="end">${fm(t)}</text>`;});
@@ -9866,7 +9896,7 @@ function render(keep){
         :vGuru())
       :S.user.r==='WALIMURID'?vWali()
       :vAdmin());
-    heroIns();heroAv();
+    heroIns();heroAv();abFit();
     if(S.user.r!=='GURU'&&S.user.r!=='WALIMURID'&&(S.tab==='rklap'||(S.tab==='dbd'&&homeRk()))&&dbdCur()==='lap')rows();
   }
   renderSb();
@@ -10271,7 +10301,7 @@ body:not(.has-sb)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-e
 .ln-e{padding:30px 0;text-align:center;font-size:.82rem}
 .ln-s{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:.8rem;margin:2px 0 6px}
 .ln-up{color:var(--ok,#16a34a);font-weight:700}.ln-dn{color:var(--er,#dc2626);font-weight:700}
-.ln-svg{display:block;width:100%;height:auto;overflow:visible}
+.ln-svg{display:block;width:100%;height:auto;max-height:300px;overflow:visible}
 .ln-g{stroke:var(--bd);stroke-width:1;opacity:.7}
 .ln-t{fill:var(--mu);font-size:9px;font-weight:500}
 .ln-v{fill:var(--tx);font-weight:700;text-anchor:middle}
