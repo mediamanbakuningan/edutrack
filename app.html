@@ -1125,6 +1125,7 @@ function installApp(){
 <aside id="sb" hidden aria-label="Navigasi utama">
   <div class="sb-top"><span class="lg" aria-hidden="true"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="url(#etg)"/><rect x="9" y="22" width="5.5" height="9" rx="2.2" fill="#fff" opacity=".6"/><rect x="17.2" y="16" width="5.5" height="15" rx="2.2" fill="#fff" opacity=".8"/><rect x="25.5" y="9" width="5.5" height="22" rx="2.2" fill="#fff"/></svg></span><div class="sb-tt"><div class="brand">EduTrack</div><div class="mu">Laporan Kinerja &amp; absensi guru</div></div><button type="button" id="sbtg" onclick="sbMini()" aria-label="Ciutkan sidebar" title="Ciutkan sidebar"><i class="fa-solid fa-chevron-left fi" aria-hidden="true"></i></button><button type="button" id="sbx" onclick="closeSb()" aria-label="Tutup menu"><i class="fa-solid fa-xmark fi" aria-hidden="true"></i></button></div>
   <nav id="nav"></nav>
+  <div id="sbft"></div>
 </aside>
 <div id="sbov" onclick="closeSb()"></div>
 <main id="app" class="wrap"><div class="splash"><div class="sq" id="sq" role="status" aria-label="Memuat"><div class="lring" aria-hidden="true"></div><p class="sq-t" id="sq-t"></p><p class="sq-s" id="sq-s"></p></div></div></main><script>
@@ -2547,7 +2548,10 @@ function renderSb(){
   mbnRender();
   if(!on){closeSb();return;}
     let pg='';const items=navItems(),multi=new Set(items.map(n=>n.g)).size>1;
-  $('nav').innerHTML=navHtml(items.filter(n=>n.k!=='usulan'));
+  $('nav').innerHTML=navHtml(items);
+    const sf=$('sbft');
+    if(sf){const abo=(S.user.r==='GURU'?S.view:S.tab)==='aboutme';
+      sf.innerHTML=`<button type="button" class="nv${abo?' on':''}" onclick="closeSb();go('aboutme')" title="About Me">${ico('me')}<span>About Me</span></button><button type="button" class="nv out" onclick="closeSb();logout()" title="Keluar">${ico('out')}<span>Keluar</span></button>`;}
     const nu=$('nusul');
     if(nu){const u=items.find(n=>n.k==='usulan');nu.hidden=!u;nu.classList.toggle('on',!!(u&&u.on));if(u&&!nu.firstChild)nu.innerHTML=ico('send');}
     const ur=$('usr');if(ur){ur.innerHTML='';ur.dataset.sig='';}
@@ -4897,6 +4901,20 @@ function vAdmin(){
   return({dbd:vHome,rklap:vDbd,pengaturan:aCfg,absen:aAbsen,jadwal:aJadwal,usulan:aUsulan,tugas:aTugas,user:aUser,kop:aKop,tpl:aTpl,log:aLog,nilai:vNilai,nilaimgr:aNilaiMgr,siswa:aNilaiSw,pengkur:aPengKur,tahfidz:vTahfidz,perangkat:vPerangkat,soal:vSoal,pengmateri:vPengMateri,ujian:vUjian,absmapel:vAbsMapel,abseskul:vAbsEkskul,izinver:vIzinAdmin,izinset:vIzinAdmin,bksesi:vBKSesi,bksp:vBKSP,saraduadm:vSarAduanAdmin,sarpinjamadm:vSarPinjamAdmin,sarinven:vSarInven,kespelanggaran:vKesLanggarAdmin,kesprest:vKesPrest,kespoin:vKesPoin,keskegiatan:vKesKeg}[S.tab]||vHome)();
 }
 
+/* ===== Beranda: pengumuman terbaru ===== */
+function ntSorted(){return NT.slice().sort((a,b)=>String(b.t).localeCompare(String(a.t)));}
+function homeNews(){
+  const nt=ntSorted();
+  if(!nt.length)return`<div class="sh-hl sh-nw"><div class="sh-hl-y"><span class="sh-hl-k">Pengumuman terbaru</span><span class="sh-nw-e">Belum ada pengumuman.</span></div></div>`;
+  const x=nt[0],isi=String(x.i||''),baru=String(x.t)>ntSeen();
+  const more=nt.length>1||isi.length>140;
+  return`<div class="sh-hl sh-nw"><div class="sh-hl-y"><span class="sh-hl-k">Pengumuman terbaru${baru?' <i class="sh-nw-n">Baru</i>':''}</span><b>${esc(x.j)}</b><span class="sh-nw-d">${esc(String(x.t).slice(0,16))}${x.o?' · '+esc(x.o):''}</span><span class="sh-nw-t">${esc(isi)}</span>${more?`<button type="button" class="sh-nw-m" onclick="annOpen()">Lihat detail${nt.length>1?' ('+nt.length+' pengumuman)':''} ›</button>`:''}</div></div>`;
+}
+function annOpen(){
+  const nt=ntSorted(),sn=ntSeen();
+  modal('Pengumuman',nt.length?nt.map(x=>`<div class="nt-a ${x.t>sn?'new':''}"><b>${esc(x.j)}</b><div class="mu">${esc(String(x.t).slice(0,16))}${x.o?' · '+esc(x.o):''}</div><div class="nt-b">${esc(x.i).replace(/\n/g,'<br>')}</div></div>`).join(''):'<p class="mu">Belum ada pengumuman.</p>',[{t:'Tutup',c:'ghost',f:()=>closeM()}]);
+  if(nt.length){try{localStorage.setItem(ntSeenKey(),nt.reduce((m,x)=>x.t>m?x.t:m,''));}catch(_){}ntBell();}
+}
 /* ===== Beranda: diagram batang performa pengguna ===== */
 let HPF=null,HPFB=false,HPFM='';
 function hpfLoad(){
@@ -4979,7 +4997,7 @@ function vHome(){
   /* kartu sorotan (gaya kartu "Jadwal Pelajaran" pada contoh) */
   const hl=cs.find(c=>c.v!==null&&c.t&&c.t!=='ok')||cs.find(c=>c.v!==null);
   const hasRk=navItems().some(n=>n.k==='rklap');
-  const hlc=hl?`<div class="sh-hl"><button type="button" class="sh-hl-y" onclick="go('${hl.k}')"><span class="sh-hl-k">Ringkasan hari ini</span><b>${esc(hl.l)}</b><span class="sh-hl-s"><span>${esc(hl.s||'')}</span><span class="sh-hl-v">${hl.v}</span></span></button><button type="button" class="sh-hl-b" onclick="go('${hl.k}')" aria-label="Buka"><span>${ico('task')}</span><small>Buka</small></button>${hasRk?`<button type="button" class="sh-hl-b" onclick="go('rklap')" aria-label="Detail rekap"><span>${ico('list')}</span><small>Rekap</small></button>`:''}</div>`:'';
+  const hlc=homeNews();
   const card=c=>`<button type="button" class="hm-card${c.t?' hm-'+c.t:''}" onclick="go('${c.k}')" aria-label="${esc(c.l)}${c.v!==null?': '+c.v:''}"><div class="hm-top"><span class="hm-ic">${ico(c.i)}</span><span class="hm-l">${esc(c.l)}</span></div>${c.v!==null?`<div class="hm-v">${c.v}</div>`:''}${c.s?`<div class="hm-s">${esc(c.s)}</div>`:''}${c.p!==undefined?`<div class="prog sm" style="margin:10px 0 0"><i style="width:${c.p}%"></i></div>`:''}<div class="hm-ft"><span>${c.v!==null?'Lihat data':'Buka menu'}</span><span aria-hidden="true">›</span></div></button>`;
   const stat=cs.filter(c=>c.v!==null);
   return hlc+grid+(stat.length?`<h3 class="sh-h">Ringkasan</h3><div class="pf-w">${homePerf(cs)}</div>`:(!grid&&!hlc?'<div class="card mu" style="margin-top:12px">Belum ada ringkasan untuk role ini.</div>':''));
@@ -9882,6 +9900,16 @@ if('serviceWorker' in navigator){fetch('/sw.js',{method:'HEAD'}).then(function(r
 .pf-l{font-size:.68rem;line-height:1.2;color:var(--mu);text-align:center;overflow-wrap:anywhere}
 .pf-i:focus-visible{outline:2px solid var(--pr);outline-offset:3px;border-radius:10px}
 @media(prefers-reduced-motion:reduce){.pf-col i{transition:none}}
+/* header kanan: ikon dihilangkan (akses pindah ke sidebar) */
+#nusul,#nbell,#ninbox,#nakun,#nout{display:none!important}
+#sbft{flex:none;display:flex;flex-direction:column;gap:4px;padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--sbln,var(--bd))}
+#sbft .nv.out{color:var(--er)}
+.sh-nw .sh-hl-y{cursor:default;gap:4px;padding:12px 14px}
+.sh-nw-n{font-style:normal;background:var(--er);color:#fff;border-radius:99px;padding:1px 7px;font-size:.58rem;margin-left:4px}
+.sh-nw-d{font-size:.68rem;color:var(--mu);font-weight:600}
+.sh-nw-t{font-size:.84rem;color:var(--tx);line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:pre-line;font-weight:400}
+.sh-nw-e{font-size:.85rem;color:var(--mu);font-weight:500}
+.sh-nw-m{margin-top:4px;padding:0;border:0;background:transparent;font:inherit;font-size:.8rem;font-weight:700;color:var(--pr);cursor:pointer}
 .hm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin:14px 0}
 .hm-card{--hc:var(--pr);display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:4px;padding:16px 16px 12px;font:inherit;color:var(--tx);cursor:pointer;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,.65);border-radius:20px;box-shadow:0 4px 18px rgba(0,0,0,.08);transition:transform .2s,box-shadow .2s}
 .hm-card:hover{transform:translateY(-3px);box-shadow:0 14px 28px -14px rgba(30,86,224,.45)}
