@@ -9788,16 +9788,12 @@ if('serviceWorker' in navigator){fetch('/sw.js',{method:'HEAD'}).then(function(r
 @media(max-width:860px){#upd-btn{left:50%;right:auto;bottom:auto;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%)}#upd-btn:hover,#upd-btn:focus-visible{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){#upd-btn .upd-dot{animation:none}#upd-btn{transition:none}}
 
-/* ===== Header (.hero): glassmorphism transparan seperti E-MONEY ===== */
-.hero{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,.65);border-radius:20px;box-shadow:0 4px 18px rgba(0,0,0,.08);color:var(--tx)}
-.hero::before{display:none}
-.hero h2{color:var(--tx)}
-.hero #rchip{background:var(--pr);color:#fff;border:1px solid transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
-.hero #tbtn,.hero #nusul,.hero #nbell,.hero #ninbox,.hero #nakun,.hero #nout,.hero #nmenu{background:rgba(255,255,255,.7);color:var(--pr);border:1px solid rgba(255,255,255,.85)}
-.hero #nusul.on,.hero #ninbox.on{background:var(--pr);color:#fff}
-.hero #nbell .nb2,.hero #ninbox .nb2{border-color:#fff}
-@media(max-width:860px),(max-width:1024px) and (orientation:portrait){.hero{border-radius:20px}}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.hero{background:rgba(255,255,255,.92)}}
+/* ===== Header (.hero): warna gradasi seperti semula, ukuran ringkas mengikuti chip & ikon ===== */
+.hero{padding:10px 14px;border-radius:20px;margin:4px 0 12px;gap:10px}
+.hero-tx{display:flex;flex-direction:column;justify-content:center}
+.hero-rc{gap:8px}
+.hero .pwa-btn{margin:10px 0 0}
+@media(max-width:860px),(max-width:1024px) and (orientation:portrait){.hero{padding:10px 12px;border-radius:20px;margin:4px 0 12px}}
 
 /* ===== Beranda: kartu statistik glass ===== */
 .hm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin:14px 0}
