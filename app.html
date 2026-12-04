@@ -977,7 +977,6 @@ button,.btn,.btn:hover,.btn:active,.btn.pri,.btn.pri:hover,.btn.ghost,.btn.ghost
 .about .ab-key .fi{color:var(--pr);flex:none}
 .about .ab-un{min-width:0;overflow:hidden;white-space:nowrap;font-weight:600}
 .about .ab-hint{margin-top:6px;font-size:.72rem}
-.about .ab-lo{display:inline-flex;align-items:center;gap:8px;margin-top:22px;min-width:150px;justify-content:center;color:var(--er,#dc2626);border:1px solid color-mix(in srgb,var(--er,#dc2626) 35%,var(--bd));background:transparent}
 
 /* Font Awesome 6.5.0 - dasar ukuran ikon */
 i.fi{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;font-size:16px;line-height:1;flex:none;font-style:normal}
@@ -2969,8 +2968,7 @@ function vAbout(){
     `<div class="ab-r">${roles}</div>`+
     (anak?`<div class="ab-w mu">Wali dari <b>${esc(anak.n||'-')}</b>${anak.k?` — kelas ${esc(anak.k)}`:''}</div>`:'')+
     `<button type="button" class="ab-key" onclick="akunM()" aria-label="Ubah username dan kata sandi" title="Ubah username &amp; kata sandi"><i class="fa-solid fa-key fi" aria-hidden="true"></i><span class="ab-un ab-fit">${esc(u.u||'-')}</span></button>`+
-    `<div class="ab-hint mu">Ketuk untuk ubah username &amp; kata sandi</div>`+
-    `<button type="button" class="btn ab-lo" onclick="logout()">${ico('out')} Keluar</button></div>`;
+    `<div class="ab-hint mu">Ketuk untuk ubah username &amp; kata sandi</div></div>`;
 }
 /* kecilkan font nama & username di About Me sampai muat satu baris (min 11px); bila masih panjang, baru dibungkus */
 function abFit(){
@@ -5009,7 +5007,12 @@ function lnCard(o){
   const flush=()=>{
     if(seg.length>1){const P=seg.map(q=>[X(q[0]),Y(q[1])]),d=lnSmooth(P);path+=`<path class="ln-a" d="${d} L${P[P.length-1][0].toFixed(1)} ${base} L${P[0][0].toFixed(1)} ${base} Z" fill="url(#${gid})"/>`;
       /* garis per interval bulan: biru bila naik, hijau bila sama, merah bila turun (terbalik bila inv: nilai kecil = lebih baik) */
-      lnSmooth(P,true).forEach((pd,k)=>{const dv=seg[k+1][1]-seg[k][1],bad=o.inv?dv>0:dv<0,cl=dv===0?' eq':bad?' dn':'';path+=`<path class="ln-p${cl}" d="${pd}"/>`;});}
+      const up=[],ev=[],dw=[];
+      lnSmooth(P,true).forEach((pd,k)=>{const dv=seg[k+1][1]-seg[k][1],bad=o.inv?dv>0:dv<0;
+        if(dv===0)ev.push(`<path class="ln-p eq" style="stroke:var(--ok,#16a34a)" d="${pd}"/>`);
+        else if(bad)dw.push(`<path class="ln-p dn" style="stroke:var(--er,#dc2626)" d="${pd}"/>`);
+        else up.push(`<path class="ln-p" style="stroke:var(--pr)" d="${pd}"/>`);});
+      path+=up.join('')+ev.join('')+dw.join('');}
     else if(seg.length===1)path+=`<circle class="ln-iso" cx="${X(seg[0][0]).toFixed(1)}" cy="${Y(seg[0][1]).toFixed(1)}" r="3.5" fill="${o.col(seg[0][1])}"/>`;
     seg=[];};
   vals.forEach((v,i)=>{if(v===null)flush();else seg.push([i,v]);});flush();
@@ -10195,7 +10198,8 @@ if('serviceWorker' in navigator){fetch('/sw.js',{method:'HEAD'}).then(function(r
 .sh-qi{position:relative;width:52px;height:52px;border-radius:50%;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.15rem;box-shadow:0 6px 14px -8px var(--pr2);transition:transform .15s}
 .sh-q:active .sh-qi{transform:scale(.92)}
 .sh-ql{font-size:.68rem;font-weight:500;line-height:1.2;text-align:center;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.sh-qb{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--er);color:#fff;font:700 .6rem/17px inherit;font-style:normal;text-align:center;border:2px solid var(--card);box-sizing:content-box}
+.sh-qb{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--er);color:#fff;font-family:inherit;font-weight:700;font-size:.64rem;line-height:17px;font-style:normal;text-align:center;white-space:nowrap;display:block;border:2px solid var(--card);box-sizing:content-box}
+.sh-qb[hidden]{display:none}
 .sh-qg:not(.open) .sh-x{display:none}
 .sh-qg.open .sh-more .sh-qi{background:var(--spl);color:var(--pr)}
 .sh-h{font-size:.95rem;font-weight:700;color:var(--pr);margin:4px 2px 8px}
