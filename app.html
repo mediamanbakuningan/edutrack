@@ -2407,9 +2407,10 @@ function mbnMore(f){
   const b=document.querySelector('#mbn .mbn-fab');if(b)b.setAttribute('aria-expanded',o?'true':'false');
 }
 function mbnGo(k){mbnMore(false);go(k);}
+const MBN_ENABLED=false; // false = navigasi bawah mode HP dinonaktifkan (menu lewat tombol sidebar di atas)
 function mbnRender(){
   const el=$('mbn'),sh=$('mbn-sheet');if(!el||!sh)return;
-  const on=!!S.user;
+  const on=MBN_ENABLED&&!!S.user;
   document.body.classList.toggle('has-mbn',on);
   el.hidden=!on;
   if(!on){document.body.classList.remove('mbn-open');el.innerHTML='';sh.innerHTML='';return;}
@@ -4896,6 +4897,44 @@ function vAdmin(){
   return({dbd:vHome,rklap:vDbd,pengaturan:aCfg,absen:aAbsen,jadwal:aJadwal,usulan:aUsulan,tugas:aTugas,user:aUser,kop:aKop,tpl:aTpl,log:aLog,nilai:vNilai,nilaimgr:aNilaiMgr,siswa:aNilaiSw,pengkur:aPengKur,tahfidz:vTahfidz,perangkat:vPerangkat,soal:vSoal,pengmateri:vPengMateri,ujian:vUjian,absmapel:vAbsMapel,abseskul:vAbsEkskul,izinver:vIzinAdmin,izinset:vIzinAdmin,bksesi:vBKSesi,bksp:vBKSP,saraduadm:vSarAduanAdmin,sarpinjamadm:vSarPinjamAdmin,sarinven:vSarInven,kespelanggaran:vKesLanggarAdmin,kesprest:vKesPrest,kespoin:vKesPoin,keskegiatan:vKesKeg}[S.tab]||vHome)();
 }
 
+/* ===== Beranda: diagram batang performa pengguna ===== */
+let HPF=null,HPFB=false,HPFM='';
+function hpfLoad(){
+  if(HPFB)return;HPFB=true;HPFM=YM();
+  rpc('guruPeringkat',{bulan:HPFM}).then(r=>{
+    const rows=(r&&r.info&&r.info.rows)||[];
+    HPF={row:rows.find(x=>String(x.id)===String(S.user.id))||null};HPFB=false;
+    if(S.user&&S.tab==='dbd')render(true);
+  }).catch(()=>{HPF={row:null};HPFB=false;});
+}
+function pfChart(title,sub,items,pct){
+  if(!items.length)return'';
+  const mx=pct?100:Math.max(1,...items.map(b=>Number(b.v)||0));
+  const cls=b=>pct?(b.v>=80?'ok':b.v>=60?'wa':'er'):(b.t||'');
+  return`<div class="pf-c"><div class="pf-h"><b>${esc(title)}</b>${sub?`<span class="mu">${esc(sub)}</span>`:''}</div><div class="pf-b">`+
+    items.map(b=>{const v=Number(b.v)||0,h=v>0?Math.max(4,Math.min(100,Math.round(v/mx*100))):0;
+      return`<button type="button" class="pf-i pf-${cls(b)}" onclick="go('${b.k}')" aria-label="${esc(b.l)}: ${v}${pct?'%':''}"><span class="pf-v">${v}${pct?'%':''}</span><span class="pf-col"><i style="height:${h}%"></i></span><span class="pf-l">${esc(b.l)}</span></button>`;}).join('')+
+    `</div></div>`;
+}
+function homePerf(cs){
+  const u=S.user,stat=cs.filter(c=>c.v!==null);
+  const pctI=[],cntI=[];
+  if(u.r==='GURU'){
+    const x=gs(S.vp,u.id);
+    pctI.push({l:'Tugas terkirim',v:x.tot?Math.round(x.n/x.tot*100):0,k:'dash'});
+    if(HPF===null&&!HPFB)hpfLoad();
+    const row=HPF&&HPF.row;
+    if(row&&row.comp)Object.keys(AGR_LBL).forEach(c=>{
+      if(c==='lap')return;
+      const q=row.comp[c];if(q&&q.p!==null&&q.p!==undefined)pctI.push({l:AGR_LBL[c],v:Math.round(q.p),k:'dash'});
+    });
+    stat.forEach(c=>{if(c.p===undefined)cntI.push({l:c.l,v:c.v,k:c.k,t:c.t});});
+    const sk=row&&row.skor!==null&&row.skor!==undefined?' · Skor '+row.skor:'';
+    return pfChart('Performa Anda','Capaian kewajiban (%)'+sk,pctI,true)+pfChart('Perlu ditindaklanjuti','Jumlah',cntI.filter(b=>b.k!=='inbox'||b.v>0),false);
+  }
+  stat.forEach(c=>{if(c.p!==undefined)pctI.push({l:c.l,v:c.p,k:c.k});else cntI.push({l:c.l,v:c.v,k:c.k,t:c.t});});
+  return pfChart('Performa Anda','Capaian (%)',pctI,true)+pfChart('Antrean tugas Anda','Jumlah menunggu',cntI,false);
+}
 /* ===== Beranda: kartu statistik sesuai role (gaya E-MONEY) ===== */
 function homeCards(){
   const u=S.user,r=u.r,N=x=>Number(x)||0,out=[];
@@ -4943,7 +4982,7 @@ function vHome(){
   const hlc=hl?`<div class="sh-hl"><button type="button" class="sh-hl-y" onclick="go('${hl.k}')"><span class="sh-hl-k">Ringkasan hari ini</span><b>${esc(hl.l)}</b><span class="sh-hl-s"><span>${esc(hl.s||'')}</span><span class="sh-hl-v">${hl.v}</span></span></button><button type="button" class="sh-hl-b" onclick="go('${hl.k}')" aria-label="Buka"><span>${ico('task')}</span><small>Buka</small></button>${hasRk?`<button type="button" class="sh-hl-b" onclick="go('rklap')" aria-label="Detail rekap"><span>${ico('list')}</span><small>Rekap</small></button>`:''}</div>`:'';
   const card=c=>`<button type="button" class="hm-card${c.t?' hm-'+c.t:''}" onclick="go('${c.k}')" aria-label="${esc(c.l)}${c.v!==null?': '+c.v:''}"><div class="hm-top"><span class="hm-ic">${ico(c.i)}</span><span class="hm-l">${esc(c.l)}</span></div>${c.v!==null?`<div class="hm-v">${c.v}</div>`:''}${c.s?`<div class="hm-s">${esc(c.s)}</div>`:''}${c.p!==undefined?`<div class="prog sm" style="margin:10px 0 0"><i style="width:${c.p}%"></i></div>`:''}<div class="hm-ft"><span>${c.v!==null?'Lihat data':'Buka menu'}</span><span aria-hidden="true">›</span></div></button>`;
   const stat=cs.filter(c=>c.v!==null);
-  return hlc+grid+(stat.length?`<h3 class="sh-h">Ringkasan</h3><div class="hm-grid">${stat.map(card).join('')}</div>`:(!grid&&!hlc?'<div class="card mu" style="margin-top:12px">Belum ada ringkasan untuk role ini.</div>':''));
+  return hlc+grid+(stat.length?`<h3 class="sh-h">Ringkasan</h3><div class="pf-w">${homePerf(cs)}</div>`:(!grid&&!hlc?'<div class="card mu" style="margin-top:12px">Belum ada ringkasan untuk role ini.</div>':''));
 }
 
 /* ===== Dashboard: rekap laporan, rekap perangkat ajar, rekap soal (+ analisis kinerja untuk Admin Operator) ===== */
@@ -9830,6 +9869,19 @@ if('serviceWorker' in navigator){fetch('/sw.js',{method:'HEAD'}).then(function(r
 @media(max-width:860px),(max-width:1024px) and (orientation:portrait){.hero{padding:10px 12px;border-radius:20px;margin:4px 0 12px}}
 
 /* ===== Beranda: kartu statistik glass ===== */
+/* diagram batang performa (Beranda) */
+.pf-w{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin:6px 0 14px}
+.pf-c{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px 14px 12px;box-shadow:0 8px 20px -14px rgba(20,50,120,.35)}
+.pf-h{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}.pf-h b{font-size:.95rem}.pf-h .mu{font-size:.76rem}
+.pf-b{display:flex;align-items:stretch;gap:6px;justify-content:space-around}
+.pf-i{--bc:var(--pr);flex:1 1 0;min-width:0;max-width:84px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:transparent;font:inherit;color:var(--tx);cursor:pointer}
+.pf-i.pf-ok{--bc:var(--ok,#16a34a)}.pf-i.pf-wa{--bc:var(--wa,#d97706)}.pf-i.pf-er{--bc:var(--er,#dc2626)}
+.pf-v{font-weight:700;font-size:.85rem;line-height:1}
+.pf-col{position:relative;width:100%;max-width:44px;height:130px;display:flex;align-items:flex-end;border-radius:10px;background:var(--t1,rgba(0,0,0,.06));overflow:hidden}
+.pf-col i{display:block;width:100%;border-radius:10px 10px 0 0;background:var(--bc);transition:height .5s cubic-bezier(.16,1,.3,1)}
+.pf-l{font-size:.68rem;line-height:1.2;color:var(--mu);text-align:center;overflow-wrap:anywhere}
+.pf-i:focus-visible{outline:2px solid var(--pr);outline-offset:3px;border-radius:10px}
+@media(prefers-reduced-motion:reduce){.pf-col i{transition:none}}
 .hm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin:14px 0}
 .hm-card{--hc:var(--pr);display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:4px;padding:16px 16px 12px;font:inherit;color:var(--tx);cursor:pointer;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,.65);border-radius:20px;box-shadow:0 4px 18px rgba(0,0,0,.08);transition:transform .2s,box-shadow .2s}
 .hm-card:hover{transform:translateY(-3px);box-shadow:0 14px 28px -14px rgba(30,86,224,.45)}
