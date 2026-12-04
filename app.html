@@ -2551,7 +2551,7 @@ function renderSb(){
     if(ib){const g=S.user.r==='GURU',uu=items.find(x=>x.k==='usulan'),adm=!g&&!!uu,n=g?U.filter(x=>x.p===S.vp).length:0;ib.hidden=!(g||adm);ib.classList.toggle('on',g?S.view==='inbox':!!(uu&&uu.on));ib.setAttribute('onclick',g?"go('inbox')":"go('usulan')");ib.innerHTML=ico('inbox')+(n?`<span class="nb2">${n>99?'99+':n}</span>`:'');ib.setAttribute('aria-label','Saran masuk'+(n?`, ${n} usulan`:''));if(adm&&nu)nu.hidden=true;}
     if(nu)nu.setAttribute('aria-label',S.user.r==='GURU'?'Kirim kritik, saran & usulan':'Kritik, saran & usulan masuk');
     const nm=$('nmenu');if(nm&&!nm.firstChild)nm.innerHTML=ico('menu');
-    const na=$('nakun');if(na&&!na.firstChild)na.innerHTML=ico('me');
+    const na=$('nakun');if(na&&!na.firstChild){na.innerHTML=ico('me');heroAv();}
     const no=$('nout');if(no&&!no.firstChild)no.innerHTML=ico('out');
 }
 function switchRole(r){
@@ -4924,8 +4924,20 @@ function homeCards(){
 function vHome(){
   if(S.user.mc)return vGuru();
   const cs=homeCards();
+  const nav=navItems().filter(n=>n.k!=='dbd'&&n.k!=='usulan'&&n.k!=='inbox');
+  const lb=n=>(typeof MBL!=='undefined'&&MBL[n.k])||n.l;
+  const bdg=n=>n.b?`<i class="sh-qb">${n.b>99?'99+':n.b}</i>`:'';
+  const tile=(n,x)=>`<button type="button" class="sh-q${x?' sh-x':''}" onclick="go('${n.k}')" aria-label="${esc(n.l)}"><span class="sh-qi">${ico(n.i)}${bdg(n)}</span><span class="sh-ql">${esc(lb(n))}</span></button>`;
+  const many=nav.length>8,shown=many?nav.slice(0,7):nav,rest=many?nav.slice(7):[];
+  const more=many?`<button type="button" class="sh-q sh-more" onclick="this.closest('.sh-qg').classList.toggle('open')" aria-label="Menu lainnya"><span class="sh-qi"><i class="fa-solid fa-grip fi" aria-hidden="true"></i></span><span class="sh-ql">More</span></button>`:'';
+  const grid=nav.length?`<div class="sh-qg">${shown.map(n=>tile(n,0)).join('')}${rest.map(n=>tile(n,1)).join('')}${more}</div>`:'';
+  /* kartu sorotan (gaya kartu "Jadwal Pelajaran" pada contoh) */
+  const hl=cs.find(c=>c.v!==null&&c.t&&c.t!=='ok')||cs.find(c=>c.v!==null);
+  const hasRk=navItems().some(n=>n.k==='rklap');
+  const hlc=hl?`<div class="sh-hl"><button type="button" class="sh-hl-y" onclick="go('${hl.k}')"><span class="sh-hl-k">Ringkasan hari ini</span><b>${esc(hl.l)}</b><span class="sh-hl-s"><span>${esc(hl.s||'')}</span><span class="sh-hl-v">${hl.v}</span></span></button><button type="button" class="sh-hl-b" onclick="go('${hl.k}')" aria-label="Buka"><span>${ico('task')}</span><small>Buka</small></button>${hasRk?`<button type="button" class="sh-hl-b" onclick="go('rklap')" aria-label="Detail rekap"><span>${ico('list')}</span><small>Rekap</small></button>`:''}</div>`:'';
   const card=c=>`<button type="button" class="hm-card${c.t?' hm-'+c.t:''}" onclick="go('${c.k}')" aria-label="${esc(c.l)}${c.v!==null?': '+c.v:''}"><div class="hm-top"><span class="hm-ic">${ico(c.i)}</span><span class="hm-l">${esc(c.l)}</span></div>${c.v!==null?`<div class="hm-v">${c.v}</div>`:''}${c.s?`<div class="hm-s">${esc(c.s)}</div>`:''}${c.p!==undefined?`<div class="prog sm" style="margin:10px 0 0"><i style="width:${c.p}%"></i></div>`:''}<div class="hm-ft"><span>${c.v!==null?'Lihat data':'Buka menu'}</span><span aria-hidden="true">›</span></div></button>`;
-  return`<div class="bt" style="flex-wrap:wrap;margin:12px 0 0"><h2>Beranda</h2></div>`+(cs.length?`<div class="hm-grid">${cs.map(card).join('')}</div>`:'<div class="card mu" style="margin-top:12px">Belum ada ringkasan untuk role ini.</div>');
+  const stat=cs.filter(c=>c.v!==null);
+  return hlc+grid+(stat.length?`<h3 class="sh-h">Ringkasan</h3><div class="hm-grid">${stat.map(card).join('')}</div>`:(!grid&&!hlc?'<div class="card mu" style="margin-top:12px">Belum ada ringkasan untuk role ini.</div>':''));
 }
 
 /* ===== Dashboard: rekap laporan, rekap perangkat ajar, rekap soal (+ analisis kinerja untuk Admin Operator) ===== */
@@ -9468,9 +9480,10 @@ function dashaiNorm(o){
 let HQI=-1;
 function heroRole(){
   const rs=roleSw(),r=S.user.r,multi=rs.length>1;
-  return `<div class="hero-rc"><div id="rchip" class="${multi?'multi':''}"><span class="rc-d" aria-hidden="true"></span><span class="rc-t">${esc(ROLE_L[r]||r)}</span>`+(multi
+  const nm=r==='WALIMURID'&&WD&&WD.sw?'Wali '+WD.sw.n:S.user.n;
+  return `<div class="hero-rc"><div class="hero-wl"><span class="wl-s">Selamat datang,</span><span class="wl-n">${esc(nm)}</span><div id="rchip" class="${multi?'multi':''}"><span class="rc-d" aria-hidden="true"></span><span class="rc-t">${esc(ROLE_L[r]||r)}</span>`+(multi
     ?`<select id="rsw" aria-label="Masuk sebagai" title="Masuk sebagai" onchange="switchRole(this.value)">${rs.map(x=>`<option value="${x}" ${x===r?'selected':''}>${esc(ROLE_L[x]||x)}</option>`).join('')}</select>`
-    :'')+`</div></div>`;
+    :'')+`</div></div></div>`;
 }
 function heroIns(){
   const a=$('app');if(!a||!S.user||S.user.mc)return;
@@ -9478,6 +9491,11 @@ function heroIns(){
     a.insertAdjacentHTML('afterbegin',
     `<div class="hero"><div class="hero-tx">${heroRole()}`+
     `<button type="button" class="pwa-btn" onclick="installApp()"><i class="fa-solid fa-download fi" aria-hidden="true"></i>Install Aplikasi</button></div></div>`);
+}
+/* avatar header: foto profil bila ada, jika tidak inisial nama */
+function heroAv(){
+  const na=document.getElementById('nakun');if(!na||!S.user)return;
+  na.innerHTML=S.user.foto?`<img src="${esc(S.user.foto)}" alt="">`:`<span class="sh-ini">${esc(inisial(S.user.n))}</span>`;
 }
 
 const logoSvg=(c)=>CFG.logo?`<span class="lg ${c||''}" aria-hidden="true"><img src="${esc(CFG.logo)}" alt=""></span>`:`<span class="lg ${c||''}" aria-hidden="true"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="url(#etg)"/><rect x="9" y="22" width="5.5" height="9" rx="2.2" fill="#fff" opacity=".6"/><rect x="17.2" y="16" width="5.5" height="15" rx="2.2" fill="#fff" opacity=".8"/><rect x="25.5" y="9" width="5.5" height="22" rx="2.2" fill="#fff"/></svg></span>`;
@@ -9691,7 +9709,7 @@ function render(keep){
         :vGuru())
       :S.user.r==='WALIMURID'?vWali()
       :vAdmin());
-    heroIns();
+    heroIns();heroAv();
     if(S.user.r!=='GURU'&&S.user.r!=='WALIMURID'&&S.tab==='rklap'&&dbdCur()==='lap')rows();
   }
   renderSb();
@@ -9900,5 +9918,70 @@ if('serviceWorker' in navigator){fetch('/sw.js',{method:'HEAD'}).then(function(r
   window.addEventListener('online',function(){check(true);});
 })();
 </script>
+
+<style id="sibudi-css">
+/* ===== Tema header, beranda & bottom navigation (gaya SiBudi: ungu + kuning) ===== */
+:root{--sp:#8a2fa0;--sp2:#6f2382;--sy:#f0c84a;--spl:#f4e8f8}
+
+/* ---- Header ---- */
+.hero{background:#fff!important;color:var(--tx);border:0;border-radius:20px;box-shadow:0 2px 14px -6px rgba(90,30,110,.28);padding:10px 14px;margin:4px 0 12px}
+.hero::before{display:none!important}
+.hero-tx{flex:1;min-width:0}
+.hero .hero-rc{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;justify-content:flex-start}
+.hero .hero-rc::after{display:none}
+.hero-wl{order:1;flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.25}
+.hero .wl-s{font-size:.7rem;color:var(--mu)}
+.hero .wl-n{font-size:1rem;font-weight:700;color:var(--sp);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero .hero-wl #rchip{order:0;margin:3px 0 0;height:20px;max-width:100%;font-size:.62rem;background:var(--spl);color:var(--sp);border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 8px}
+.hero .hero-wl #rchip .rc-d{background:var(--sp)}
+.hero .hero-wl #rchip.multi{padding-right:26px}
+.hero .hero-wl #rchip.multi::after{right:10px;width:5px;height:5px;border-color:var(--sp)}
+.hero .hero-rc #nakun{order:0;width:44px;height:44px;flex:none;padding:0;overflow:hidden;border-radius:50%;background:var(--spl);color:var(--sp);border:2px solid var(--sp);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.hero #nakun img{width:100%;height:100%;object-fit:cover;display:block}
+.hero #nakun .sh-ini{font-weight:700;font-size:.95rem;color:var(--sp)}
+.hero .hero-rc #nbell,.hero .hero-rc #tbtn,.hero .hero-rc #nusul,.hero .hero-rc #ninbox,.hero .hero-rc #nout,.hero .hero-rc #nmenu{order:4;margin-left:0;background:transparent;color:var(--sp);border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.hero .hero-rc #nbell{margin-left:auto}
+.hero #nusul.on,.hero #ninbox.on{background:var(--spl);color:var(--sp)}
+.hero #nbell .nb2,.hero #ninbox .nb2{border-color:#fff}
+.hero .pwa-btn{background:var(--sp);color:#fff;border:0}
+
+/* ---- Beranda ---- */
+.sh-hl{display:flex;align-items:stretch;gap:8px;background:var(--sp);border-radius:16px;padding:8px;margin:0 0 16px;box-shadow:0 8px 20px -12px rgba(90,30,110,.7)}
+.sh-hl-y{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:inherit;background:var(--sy);color:#2b1534;border:0;border-radius:12px;padding:8px 12px;cursor:pointer}
+.sh-hl-k{font-size:.6rem;font-weight:600;opacity:.75}
+.sh-hl-y b{font-size:.95rem;line-height:1.2;overflow-wrap:anywhere}
+.sh-hl-s{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;font-size:.66rem;font-weight:600}
+.sh-hl-v{font-size:1.05rem;font-weight:800}
+.sh-hl-b{flex:none;width:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;border:0;color:#fff;font:inherit;cursor:pointer;padding:0}
+.sh-hl-b span{width:30px;height:30px;border-radius:8px;background:#fff;color:var(--sp);display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.sh-hl-b small{font-size:.58rem}
+.sh-qg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 6px;margin:0 0 18px}
+.sh-q{display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent;border:0;font:inherit;color:var(--tx);cursor:pointer;padding:0;min-width:0}
+.sh-qi{position:relative;width:52px;height:52px;border-radius:50%;background:var(--sp);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.15rem;box-shadow:0 6px 14px -8px rgba(90,30,110,.8);transition:transform .15s}
+.sh-q:active .sh-qi{transform:scale(.92)}
+.sh-ql{font-size:.68rem;font-weight:500;line-height:1.2;text-align:center;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sh-qb{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--er);color:#fff;font:700 .6rem/17px inherit;font-style:normal;text-align:center;border:2px solid #fff;box-sizing:content-box}
+.sh-qg:not(.open) .sh-x{display:none}
+.sh-qg.open .sh-more .sh-qi{background:var(--sy);color:var(--sp)}
+.sh-h{font-size:.95rem;font-weight:700;color:var(--sp);margin:4px 2px 8px}
+.hm-card{--hc:var(--sp);background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid #efe3f3;box-shadow:0 6px 16px -10px rgba(90,30,110,.35)}
+.hm-ok{--hc:var(--ok)}.hm-wa{--hc:var(--wa)}.hm-er{--hc:var(--er)}
+.hm-card:hover{box-shadow:0 14px 26px -14px rgba(138,47,160,.5)}
+@media(min-width:561px){.sh-qg{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}
+
+/* ---- Bottom navigation (mobile) ---- */
+@media(max-width:860px),(max-width:1024px) and (orientation:portrait){
+  #mbn{background:var(--sp);border-top:0;border-radius:22px 22px 0 0;box-shadow:0 -8px 24px -12px rgba(60,10,80,.55)}
+  .mbn-i{color:rgba(255,255,255,.72)}
+  .mbn-i.on,body.mbn-open .mbn-fab{color:#fff}
+  .mbn-i.on::after{content:"";position:absolute;bottom:3px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--sy)}
+  .mbn-cb{background:var(--sy);color:var(--sp);border:0;width:62px;height:62px;top:-28px;left:9px;box-shadow:0 8px 18px -8px rgba(0,0,0,.55)}
+  .mbn-c.on .mbn-cb{box-shadow:0 0 0 3px rgba(255,255,255,.55),0 8px 18px -8px rgba(0,0,0,.55)}
+  .mbn-b{background:var(--er);box-shadow:0 0 0 2px var(--sp)}
+  .mbn-i:focus-visible,.mbn-c:focus-visible .mbn-cb{outline-color:#fff}
+  .mbn-s .ic{background:var(--spl);color:var(--sp)}
+  .mbn-s.on{border-color:var(--sp)}
+}
+</style>
 </body>
 </html>
