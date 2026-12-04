@@ -9936,7 +9936,11 @@ if('serviceWorker' in navigator){fetch('/sw.js',{method:'HEAD'}).then(function(r
   var found=false,busy=false,last=0;
   function h(s){var x=5381,i=s.length;while(i)x=(x*33)^s.charCodeAt(--i);return(x>>>0).toString(36)+'.'+s.length;}
   function sig(d){var o='';d.querySelectorAll('script:not([src]),style:not(#cfg-css)').forEach(function(n){o+=n.textContent;});return h(o);}
-  var base=sig(document);
+  /* base dihitung SETELAH seluruh dokumen selesai dibaca; bila dihitung di sini, blok <style>/<script>
+     di bawah skrip ini belum ada, sehingga selalu berbeda dari salinan server (popup muncul terus). */
+  var base=null;
+  function initBase(){if(base===null)base=sig(document);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initBase);else initBase();
   try{var _u=new URL(location.href);if(_u.searchParams.has('_u')){_u.searchParams.delete('_u');history.replaceState(null,'',_u.pathname+_u.search+_u.hash);}}catch(e){}
   function lget(k){try{return localStorage.getItem(k);}catch(e){return null;}}
   function lset(k,v){try{localStorage.setItem(k,v);}catch(e){}}
@@ -9957,7 +9961,9 @@ if('serviceWorker' in navigator){fetch('/sw.js',{method:'HEAD'}).then(function(r
     fetch(bust(location.pathname+location.search),{cache:'no-store'})
       .then(function(r){return r.ok?r.text():Promise.reject();})
       .then(function(t){
-        var changed=sig(new DOMParser().parseFromString(t,'text/html'))!==base;
+        initBase();
+        var ss=sig(new DOMParser().parseFromString(t,'text/html'));
+        var changed=ss!==base&&ss!==lget('er-upd-sig');
         return ext().then(function(e){
           var old=lget('er-upd-ext');
           if(old===null)lset('er-upd-ext',e);else if(old!==e)changed=true;
@@ -9981,7 +9987,8 @@ if('serviceWorker' in navigator){fetch('/sw.js',{method:'HEAD'}).then(function(r
     if(!confirm('Muat ulang aplikasi untuk menerapkan pembaruan?\n\nPastikan data yang sedang Anda isi sudah disimpan.'))return;
     busy=true;BTN.disabled=true;TXT.textContent='Memperbarui…';
     /* 1) Pastikan server terjangkau SEBELUM menyentuh cache, agar aplikasi tidak rusak saat offline. */
-    fresh(3).then(function(){
+    fresh(3).then(function(t){
+      try{lset('er-upd-sig',sig(new DOMParser().parseFromString(t,'text/html')));}catch(e){}
       /* 2) Buang service worker & seluruh cache lama (berapa pun versi yang terlewat). */
       var t=[];
       try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)t.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}));}catch(e){}
@@ -10102,6 +10109,103 @@ if('serviceWorker' in navigator){fetch('/sw.js',{method:'HEAD'}).then(function(r
   .mbn-cb .mbn-b{background:#fff;color:var(--sec);box-shadow:none}
 }
 </style>
+<style id="glass-cards">
+/* ===== Glassmorphism untuk semua card ===== */
+:root{
+  --gc-bg:rgba(255,255,255,.46);
+  --gc-bg-in:rgba(255,255,255,.34);
+  --gc-bd:rgba(255,255,255,.72);
+  --gc-blur:blur(18px) saturate(170%);
+  --gc-sh:0 14px 34px -18px rgba(22,58,156,.38),0 2px 8px rgba(22,58,156,.06);
+  --gc-hi:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(30,86,224,.10);
+  --gc-sheen:linear-gradient(155deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 38%,rgba(255,255,255,0) 64%,rgba(255,255,255,.16) 100%);
+}
+/* Cahaya latar agar blur terlihat juga di halaman login */
+body:not(.has-sb)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(520px 420px at 12% 8%,rgba(47,107,255,.22),transparent 70%),radial-gradient(480px 460px at 92% 22%,rgba(0,200,170,.16),transparent 70%),radial-gradient(560px 480px at 70% 98%,rgba(255,138,91,.14),transparent 70%)}
 
+/* Card utama */
+.card,.stat,.stat.ok,.stat.wa,.stat.er,.mcard,.hsc,.spk-c,.ru-c,.spk-bar,.acc,.login,.svp-c,
+.nt-i,.nt-a,.jdm .jr,.ru-room,.hm-card,.tw{
+  background:var(--gc-sheen),var(--gc-bg);
+  -webkit-backdrop-filter:var(--gc-blur);backdrop-filter:var(--gc-blur);
+  border-color:var(--gc-bd);
+  box-shadow:var(--gc-sh),var(--gc-hi);
+}
+.card.sum{background:linear-gradient(135deg,color-mix(in srgb,var(--pr) 14%,transparent),transparent 62%),var(--gc-sheen),var(--gc-bg)}
+.hsc{border:1.5px solid var(--gc-bd)!important;box-shadow:var(--gc-sh),var(--gc-hi)}
+.hsc.on{border-color:var(--pr)!important;box-shadow:0 2px 14px color-mix(in srgb,var(--pr) 22%,transparent),var(--gc-hi)}
+.hsc .hsc-u{border-top-color:rgba(148,163,184,.35)}
+.spk-bar.off{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.spk-c.sel,.rr-c.sel{border-color:var(--pri,var(--pr))}
+.spk-c.st-tutup,.ru-c.st-tutup,.rr-c.st-tutup{box-shadow:var(--gc-sh),inset 0 0 0 1px rgba(252,165,165,.8)}
+
+/* Card di dalam card / tabel: kaca tipis tanpa blur ganda (lebih ringan) */
+.card .tw,.card .mcard,.card .stat,.card .hsc,.card .spk-c,.card .ru-c,.card .nt-a,.card .nt-i,.card .jdm .jr,.acc .tw,.acc .mcard,.acc .card,.tw .mcard{
+  background:var(--gc-bg-in);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+.card .tw,.acc .tw{background:transparent;box-shadow:none;border-color:transparent}
+.tw th{background:rgba(232,240,255,.55)}
+.jdg th{background:rgba(232,240,255,.55)}
+.jdg td.fl,.jdm .jr.fl{background:color-mix(in srgb,var(--c) 34%,rgba(255,255,255,.4))}
+
+/* Card yang berada di dalam modal (modal sudah kaca) */
+.ov .mc .card,.ov .mc .stat,.ov .mc .mcard,.ov .mc .hsc,.ov .mc .acc,.ov .mc .spk-c,.ov .mc .ru-c{
+  background:var(--gc-bg-in);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:var(--gc-bd);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+
+/* Input & tombol ghost di dalam card ikut transparan */
+.card .in,.mcard .in,.acc .in{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.8)}
+.card .in:focus,.mcard .in:focus,.acc .in:focus{background:rgba(255,255,255,.8)}
+.card .btn.ghost,.mcard .btn.ghost,.acc .btn.ghost{background:rgba(255,255,255,.5);border-color:var(--gc-bd)}
+
+@media(max-width:760px){:root{--gc-blur:blur(12px) saturate(160%)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .card,.stat,.mcard,.hsc,.spk-c,.ru-c,.spk-bar,.acc,.login,.svp-c,.nt-i,.nt-a,.jdm .jr,.ru-room,.hm-card,.tw{background:rgba(255,255,255,.9)}
+}
+@media(prefers-reduced-transparency:reduce){
+  .card,.stat,.mcard,.hsc,.spk-c,.ru-c,.spk-bar,.acc,.login,.svp-c,.nt-i,.nt-a,.jdm .jr,.ru-room,.hm-card,.tw{
+    background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+</style>
+
+<style id="hero-avatar">
+/* Foto profil di header: tampil lagi & membuka About Me */
+.hero .hero-rc #nakun{display:flex!important;align-items:center;justify-content:center;cursor:pointer;
+  width:46px;height:46px;border:2px solid rgba(255,255,255,.85);
+  box-shadow:0 6px 16px -6px rgba(10,30,100,.55),inset 0 1px 0 rgba(255,255,255,.5);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:transform .15s,box-shadow .15s}
+.hero .hero-rc #nakun:hover{box-shadow:0 8px 20px -6px rgba(10,30,100,.65),0 0 0 3px rgba(255,255,255,.28)}
+.hero .hero-rc #nakun:active{transform:scale(.94)}
+.hero .hero-rc #nakun:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.hero #nakun img{border-radius:50%}
+/* Nama: selalu satu baris; ukuran font mengecil otomatis lewat JS, ellipsis hanya sebagai cadangan terakhir */
+.hero .wl-n{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:520px){.hero .hero-rc #nakun{width:42px;height:42px}}
+</style>
+<script>
+/* Kecilkan nama di header sampai muat satu baris (minimum 10px) */
+(function(){
+  var MIN=10,raf=0,lastW=0;
+  function fit(){
+    raf=0;
+    var els=document.querySelectorAll('.hero .wl-n');
+    for(var i=0;i<els.length;i++){
+      var el=els[i];
+      el.style.fontSize='';
+      var fs=parseFloat(getComputedStyle(el).fontSize)||16;
+      while(el.scrollWidth>el.clientWidth+0.5&&fs>MIN){fs-=0.5;el.style.fontSize=fs+'px';}
+    }
+  }
+  function sched(){if(!raf)raf=requestAnimationFrame(fit);}
+  window.addEventListener('resize',sched);
+  window.addEventListener('orientationchange',sched);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sched);
+  var app=document.getElementById('app');
+  if(app){
+    try{new MutationObserver(sched).observe(app,{childList:true});}catch(e){}
+    try{new ResizeObserver(function(){var w=app.clientWidth;if(w!==lastW){lastW=w;sched();}}).observe(app);}catch(e){}
+  }
+  sched();
+})();
+</script>
 </body>
 </html>
