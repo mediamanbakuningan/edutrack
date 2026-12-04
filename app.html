@@ -2182,6 +2182,8 @@ const ICO={
   out:'fa-right-from-bracket',
   clip:'fa-paperclip',
   book:'fa-book',
+  slip:'fa-file-invoice-dollar',
+  lib:'fa-book-open-reader',
   help:'fa-circle-question',
   box:'fa-box',
   checksq:'fa-square-check',
@@ -2263,7 +2265,7 @@ function navItems(){
   return tabsFor(u.r).map(t=>Object.assign({on:S.tab===t.k},t));
 }
 const inisial=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(w=>(w[0]||'').toUpperCase()).join('')||'?';
-let CFG={nama:'EduTrack',tag:'Sistem Administrasi Madrasah',sek:'',logo:'',q:[],wr:'',ws:'',wm:'0',ru:'1'},NT=[],NTA=[],CGD=null;
+let CFG={nama:'EduTrack',tag:'Sistem Administrasi Madrasah',sek:'',logo:'',q:[],wr:'',ws:'',wm:'0',ru:'1',lsh:'',lpd:''},NT=[],NTA=[],CGD=null;
 function brandHtml(n){
   n=String(n||'');
   const m=/^(.*[a-z])([A-Z][a-z]*)$/.exec(n);
@@ -2313,8 +2315,11 @@ function ntOpen(){
   modal('Notifikasi',body,[{t:'Tutup',c:'ghost',f:()=>closeM()}]);
   if(NT.length){try{localStorage.setItem(ntSeenKey(),NT.reduce((m,x)=>x.t>m?x.t:m,''));}catch(_){}ntBell();}
 }
+/* ===== Akses Cepat: tautan ke aplikasi lain (Slip Honor & Perpus Digital), diatur di Pengaturan aplikasi ===== */
+const qlUrl=k=>{const v=String((CFG&&CFG[k])||'').trim();return /^https?:\/\/\S+$/i.test(v)?v:'';};
+function qlOpen(k){const u=qlUrl(k);if(!u)return toast('Tautan belum diatur di Pengaturan aplikasi','er');window.open(u,'_blank','noopener,noreferrer');}
 function cfgInit(){
-  if(!CGD)CGD={nama:CFG.nama,tag:CFG.tag,sek:CFG.sek,logo:CFG.logo,wr:CFG.wr||'',ws:CFG.ws||'',wm:cfgMod('wm',false)?'1':'0',ru:cfgMod('ru',true)?'1':'0',q:(CFG.q||[]).map(x=>({t:x.t,l:x.l||''}))};
+  if(!CGD)CGD={nama:CFG.nama,tag:CFG.tag,sek:CFG.sek,logo:CFG.logo,wr:CFG.wr||'',ws:CFG.ws||'',wm:cfgMod('wm',false)?'1':'0',ru:cfgMod('ru',true)?'1':'0',lsh:CFG.lsh||'',lpd:CFG.lpd||'',q:(CFG.q||[]).map(x=>({t:x.t,l:x.l||''}))};
   return CGD;
 }
 function cfgIn(k,v){cfgInit()[k]=v;cfgPv();}
@@ -2355,7 +2360,9 @@ function cfgLogo(inp){
 function cfgSave(){
   const d=cfgInit();
   if(!String(d.nama||'').trim())return toast('Nama aplikasi wajib diisi','er');
-  rpc('saveCfg',{cfg:{nama:String(d.nama).trim(),tag:d.tag,sek:d.sek,logo:d.logo,wr:d.wr,ws:d.ws,wm:d.wm,ru:d.ru,q:d.q.filter(x=>String(x.t||'').trim())}})
+  d.lsh=String(d.lsh||'').trim();d.lpd=String(d.lpd||'').trim();
+  if((d.lsh&&!/^https?:\/\/\S+$/i.test(d.lsh))||(d.lpd&&!/^https?:\/\/\S+$/i.test(d.lpd)))return toast('Tautan harus diawali http:// atau https://','er');
+  rpc('saveCfg',{cfg:{nama:String(d.nama).trim(),tag:d.tag,sek:d.sek,logo:d.logo,wr:d.wr,ws:d.ws,wm:d.wm,ru:d.ru,lsh:d.lsh,lpd:d.lpd,q:d.q.filter(x=>String(x.t||'').trim())}})
     .then(()=>{toast('Pengaturan tersimpan','ok');CGD=null;render(true);}).catch(e=>toast(e.message,'er'));
 }
 function ntEdit(id){
@@ -2389,6 +2396,9 @@ function aCfg(){
   `<div class="card mt"><h3>Modul halaman login</h3><p class="mu">Atur tab yang tampil di halaman masuk. Modul yang dinonaktifkan hanya disembunyikan, data dan kodenya tidak dihapus.</p>`+
     `<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:12px"><input type="checkbox" ${d.wm==='1'?'checked':''} onchange="cfgIn('wm',this.checked?'1':'0')"> Modul Wali Murid</label>`+
     `<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:10px"><input type="checkbox" ${d.ru==='1'?'checked':''} onchange="cfgIn('ru',this.checked?'1':'0')"> Modul Ruang Ujian</label></div>`+
+  `<div class="card mt"><h3>Tautan Akses Cepat</h3><p class="mu">Tautan aplikasi lain yang tampil di Akses Cepat untuk semua role. Kosongkan untuk menyembunyikan ikonnya.</p>`+
+    `<label for="cf-lsh">Link Slip Honor</label><input id="cf-lsh" class="in" type="url" inputmode="url" maxlength="500" placeholder="https://..." value="${esc(d.lsh)}" oninput="cfgIn('lsh',this.value)">`+
+    `<label for="cf-lpd">Link Perpus Digital</label><input id="cf-lpd" class="in" type="url" inputmode="url" maxlength="500" placeholder="https://..." value="${esc(d.lpd)}" oninput="cfgIn('lpd',this.value)"></div>`+
   aNtCard();
 }
 function aNtCard(){
@@ -5120,7 +5130,7 @@ function vHomeMob(){
   const ntN=NT.filter(x=>x.t>ntSeen()).length+ntPending().length;
   const ex=(l,i,oc,b,bc,cl)=>`<button type="button" class="sh-q sh-x${cl?' '+cl:''}" onclick="${oc}" aria-label="${esc(l)}"><span class="sh-qi">${ico(i)}${b!==undefined?`<i class="sh-qb${bc?' '+bc:''}"${b?'':' hidden'}>${b>99?'99+':b}</i>`:''}</span><span class="sh-ql">${esc(l)}</span></button>`;
   const uInb=by['usulan'],usl=U.filter(x=>x.p===S.vp).length;
-  const extra=ex('Notifikasi','bell','ntOpen()',ntN,'sh-ntb')+(uInb?ex('Usulan masuk','inbox',"go('usulan')",usl):'')+ex('About Me','me',"go('aboutme')")+ex('Keluar','out','logout()',undefined,'','sh-out');
+  const extra=ex('Notifikasi','bell','ntOpen()',ntN,'sh-ntb')+(uInb?ex('Usulan masuk','inbox',"go('usulan')",usl):'')+(qlUrl('lsh')?ex('Slip Honor','slip',"qlOpen('lsh')"):'')+(qlUrl('lpd')?ex('Perpus Digital','lib',"qlOpen('lpd')"):'')+ex('About Me','me',"go('aboutme')")+ex('Keluar','out','logout()',undefined,'','sh-out');
   const more=`<button type="button" class="sh-q sh-more" onclick="this.closest('.sh-qg').classList.toggle('open')" aria-label="Menu lainnya"><span class="sh-qi"><i class="fa-solid fa-grip fi" aria-hidden="true"></i><i class="sh-qb sh-ntb"${ntN?'':' hidden'}>${ntN>99?'99+':ntN}</i></span><span class="sh-ql">More</span></button>`;
   return `<div class="sh-qg sh-mw">${main.map(n=>tile(n,0)).join('')}${rest.map(n=>tile(n,1)).join('')}${extra}${more}</div>`;
 }
@@ -5140,7 +5150,8 @@ function vHome(){
   const mt=(l,i,oc,b,bc)=>`<button type="button" class="sh-q sh-mo" onclick="${oc}" aria-label="${esc(l)}"><span class="sh-qi">${ico(i)}${b!==undefined?`<i class="sh-qb${bc?' '+bc:''}"${b?'':' hidden'}>${b>99?'99+':b}</i>`:''}</span><span class="sh-ql">${esc(l)}</span></button>`;
   const mob=mt('Notifikasi','bell','ntOpen()',ntN,'sh-ntb')+(isG?mt('Ajukan usulan','send',"go('usulan')")+mt('Usulan masuk','inbox',"go('inbox')",inN):(uInb?mt('Usulan masuk','inbox',"go('usulan')"):''));
   /* akhir Akses Cepat (mode HP): About Me selalu terlihat, Keluar baru terlihat setelah klik More */
-  const tail=mt('About Me','me',"go('aboutme')").replace('sh-q sh-mo','sh-q sh-mo sh-me')+mt('Keluar','out',"logout()").replace('sh-q sh-mo','sh-q sh-mo sh-x sh-out');
+  const ql=(l,i,k)=>qlUrl(k)?`<button type="button" class="sh-q" onclick="qlOpen('${k}')" aria-label="${esc(l)}"><span class="sh-qi">${ico(i)}</span><span class="sh-ql">${esc(l)}</span></button>`:'';
+  const tail=ql('Slip Honor','slip','lsh')+ql('Perpus Digital','lib','lpd')+mt('About Me','me',"go('aboutme')").replace('sh-q sh-mo','sh-q sh-mo sh-me')+mt('Keluar','out',"logout()").replace('sh-q sh-mo','sh-q sh-mo sh-x sh-out');
   const grid=nav.length?`<div class="sh-qg">${mob}${shown.map(n=>tile(n,0)).join('')}${rest.map(n=>tile(n,1)).join('')}${tail}${more}</div>`:'';
   /* kartu sorotan (gaya kartu "Jadwal Pelajaran" pada contoh) */
   const hl=cs.find(c=>c.v!==null&&c.t&&c.t!=='ok')||cs.find(c=>c.v!==null);
