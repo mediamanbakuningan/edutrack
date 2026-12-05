@@ -758,6 +758,9 @@ body.has-bnav #toasts{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 .nt-a{border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--card)}
 .nt-a.new{border-color:var(--pr);box-shadow:0 0 0 2px color-mix(in srgb,var(--pr) 18%,transparent)}
 .nt-b{margin-top:6px;overflow-wrap:anywhere}
+.nt-ah{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.nt-ah b{min-width:0;overflow-wrap:anywhere;padding-top:6px}
+.nt-ar{flex:none;min-width:32px;min-height:32px;padding:6px}
 .cfg-pv{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:var(--sbbg);color:var(--sbtx);border:1px solid var(--bd)}
 .cfg-pv .brand{color:var(--sbtx)}
 .cfg-pv .mu{color:var(--sbtx2);display:block;margin-top:2px;font-size:.72rem;line-height:1.25}
@@ -2165,6 +2168,8 @@ const ICO={
   up:'fa-chevron-up',
   down:'fa-chevron-down',
   back:'fa-arrow-left',
+  refresh:'fa-rotate-right',
+  archive:'fa-box-archive',
   task:'fa-clipboard-check',
   ai:'fa-wand-magic-sparkles',
   dash:'fa-table-cells-large',
@@ -2307,9 +2312,24 @@ function applyCfg(c){
 const ntSeenKey=()=>'er-nt-'+(S.user?S.user.id:'');
 function ntSeen(){try{return localStorage.getItem(ntSeenKey())||'';}catch(_){return '';}}
 const ntPending=()=>navItems().filter(n=>n.b>0);
+/* Arsip pengumuman: per pengguna (disimpan per akun di perangkat ini). Angka notifikasi = pengumuman yang belum diarsipkan + tugas perlu tindakan */
+const ntArcKey=()=>'er-nta-'+(S.user?S.user.id:'');
+function ntArcGet(){try{const a=JSON.parse(localStorage.getItem(ntArcKey())||'[]');return Array.isArray(a)?a:[];}catch(_){return [];}}
+const ntKey=x=>String(x.id!==undefined&&x.id!==null&&x.id!==''?x.id:x.t+'|'+x.j);
+const ntAct=()=>{const a=ntArcGet();return NT.filter(x=>a.indexOf(ntKey(x))<0);};
+const ntCard=(x,sn)=>`<div class="nt-a ${x.t>sn?'new':''}"><div class="nt-ah"><b>${esc(x.j)}</b><button type="button" class="btn ghost ic nt-ar" onclick="ntArsip('${esc(ntKey(x))}',this)" aria-label="Arsipkan pengumuman" title="Arsipkan pengumuman">${ico('archive')}</button></div><div class="mu">${esc(String(x.t).slice(0,16))}${x.o?' · '+esc(x.o):''}</div><div class="nt-b">${esc(x.i).replace(/\n/g,'<br>')}</div></div>`;
+function ntArsip(id,el){
+  const a=ntArcGet();id=String(id);
+  if(a.indexOf(id)<0)a.push(id);
+  try{localStorage.setItem(ntArcKey(),JSON.stringify(a));}catch(_){}
+  const c=el&&el.closest?el.closest('.nt-a'):null;
+  if(c){const w=c.parentNode;c.remove();if(w&&!w.querySelector('.nt-a')){const e=document.createElement('p');e.className='mu';e.textContent='Belum ada pengumuman.';w.appendChild(e);}}
+  ntBell();
+  toast('Pengumuman diarsipkan','ok');
+}
 function ntBell(){
   const b=$('nbell');if(!b||!S.user)return;
-  const sn=ntSeen(),n=NT.filter(x=>x.t>sn).length+ntPending().length;
+  const n=ntAct().length+ntPending().length;
   b.innerHTML=ico('bell')+(n?`<span class="nb2">${n>99?'99+':n}</span>`:'');
   b.setAttribute('aria-label','Notifikasi'+(n?`, ${n} baru`:''));
   document.querySelectorAll('.sh-ntb').forEach(e=>{e.textContent=n>99?'99+':n;e.hidden=!n;});
@@ -2317,7 +2337,7 @@ function ntBell(){
 function ntOpen(){
   const pend=ntPending(),sn=ntSeen();
   const body=(pend.length?`<h4>Perlu tindakan</h4>`+pend.map(n=>`<button type="button" class="nt-i" onclick="closeM();go('${n.k}')"><span>${esc(n.l)}</span><span class="nb">${n.b}</span></button>`).join(''):'')
-    +`<h4>Pengumuman</h4>`+(NT.length?NT.map(x=>`<div class="nt-a ${x.t>sn?'new':''}"><b>${esc(x.j)}</b><div class="mu">${esc(String(x.t).slice(0,16))}${x.o?' · '+esc(x.o):''}</div><div class="nt-b">${esc(x.i).replace(/\n/g,'<br>')}</div></div>`).join(''):'<p class="mu">Belum ada pengumuman.</p>');
+    +`<h4>Pengumuman</h4>`+(ntAct().length?ntAct().map(x=>ntCard(x,sn)).join(''):'<p class="mu">Belum ada pengumuman.</p>');
   modal('Notifikasi',body,[{t:'Tutup',c:'ghost',f:()=>closeM()}]);
   if(NT.length){try{localStorage.setItem(ntSeenKey(),NT.reduce((m,x)=>x.t>m?x.t:m,''));}catch(_){}ntBell();}
 }
@@ -2972,6 +2992,7 @@ function fotoPilih(inp){
 function fotoHapus(){run('fotoSimpan',{foto:''},'Foto profil dihapus');}
 /* ===== About Me: profil user ===== */
 /* isian otomatis About Me: diambil dari data yang sudah ada di aplikasi (hanya-baca) */
+const kbLabel=k=>{const j=jjKelas(k);return 'Kelas '+k+(j?' '+(j==='W'?'Wustho':'Ulya'):'');};
 function abData(u){
   const f=[],add=(l,v)=>{if(v!==undefined&&v!==null&&v!=='')f.push([l,v]);},bln=YM();
   const tags=a=>a.map(e=>`<span class="tag">${esc(e)}</span>`).join(' ');
@@ -2989,13 +3010,11 @@ function abData(u){
     return f;
   }
   const me=G.find(x=>x.id===u.id)||{};
-  if(hasR(u,'WALIKELAS'))add('Kelas binaan',esc(me.wk||'-'));
+  if(hasR(u,'WALIKELAS'))add('Kelas binaan',me.wk?esc(kbLabel(me.wk)):'-');
   const mp=(MP||[]).filter(m=>(m.gs||[]).indexOf(u.id)>=0);
-  if(mp.length)add('Mata pelajaran diampu',mp.map(m=>{const k=Array.isArray(m.kl)?m.kl.join(', '):String(m.kl||'');return esc(m.n)+(k?' <span class="mu">('+esc(k)+')</span>':'');}).join('<br>'));
+  if(mp.length)add('Mata pelajaran diampu',mp.map(m=>esc(m.n)).join('<br>'));
   if(hasR(u,'GURU')){
     add('Hari terjadwal',esc(jdL(JD[u.id])));
-    const tg=(T||[]).filter(t=>t.a&&(t.g||[]).indexOf(u.id)>=0).length;
-    add('Tugas aktif',String(tg));
     const x=gs(S.vp,u.id);
     if(x.tot)add('Laporan '+(per().l||'bulan ini'),x.n+' dari '+x.tot+' tugas terkirim');
     const ab=Object.keys(AB||{}).filter(k=>{const a=k.split('|');return a[1]===u.id&&String(a[0]).slice(0,7)===bln;});
@@ -3016,6 +3035,7 @@ function vAbout(){
     (canFoto&&u.foto?`<button type="button" class="ab-del" onclick="fotoHapus()">Hapus foto</button>`:'')+
     `<div class="ab-n ab-fit">${esc(u.n||'-')}</div>`+
     `<div class="ab-r">${roles}</div>`+
+    (()=>{if(u.r==='WALIMURID'||!hasR(u,'GURU'))return'';const tg=(T||[]).filter(t=>t.a&&(t.g||[]).indexOf(u.id)>=0);return tg.length?`<div class="ab-r ab-tg" aria-label="Tugas aktif">${tg.map(t=>`<span class="badge b-in">${esc(t.n)}</span>`).join(' ')}</div>`:'';})()+
     (anak?`<div class="ab-w mu">Wali dari <b>${esc(anak.n||'-')}</b>${anak.k?` — kelas ${esc(anak.k)}`:''}</div>`:'')+
     `<button type="button" class="ab-key" onclick="akunM()" aria-label="Ubah username dan kata sandi" title="Ubah username &amp; kata sandi"><i class="fa-solid fa-key fi" aria-hidden="true"></i><span class="ab-un ab-fit">${esc(u.u||'-')}</span></button>`+
     `<div class="ab-hint mu">Ketuk untuk ubah username &amp; kata sandi</div>`+
@@ -4982,7 +5002,7 @@ function vAdmin(){
 }
 
 /* ===== Beranda: pengumuman terbaru ===== */
-function ntSorted(){return NT.slice().sort((a,b)=>String(b.t).localeCompare(String(a.t)));}
+function ntSorted(){return ntAct().sort((a,b)=>String(b.t).localeCompare(String(a.t)));}
 function homeNews(){
   const nt=ntSorted();
   if(!nt.length)return`<div class="sh-hl sh-nw"><div class="sh-hl-y"><span class="sh-hl-k">Pengumuman terbaru</span><span class="sh-nw-e">Belum ada pengumuman.</span></div></div>`;
@@ -4992,7 +5012,7 @@ function homeNews(){
 }
 function annOpen(){
   const nt=ntSorted(),sn=ntSeen();
-  modal('Pengumuman',nt.length?nt.map(x=>`<div class="nt-a ${x.t>sn?'new':''}"><b>${esc(x.j)}</b><div class="mu">${esc(String(x.t).slice(0,16))}${x.o?' · '+esc(x.o):''}</div><div class="nt-b">${esc(x.i).replace(/\n/g,'<br>')}</div></div>`).join(''):'<p class="mu">Belum ada pengumuman.</p>',[{t:'Tutup',c:'ghost',f:()=>closeM()}]);
+  modal('Pengumuman',nt.length?nt.map(x=>ntCard(x,sn)).join(''):'<p class="mu">Belum ada pengumuman.</p>',[{t:'Tutup',c:'ghost',f:()=>closeM()}]);
   if(nt.length){try{localStorage.setItem(ntSeenKey(),nt.reduce((m,x)=>x.t>m?x.t:m,''));}catch(_){}ntBell();}
 }
 /* ===== Diagram garis per bulan: Guru (perbandingan performa) & Wali Murid (perkembangan anak) ===== */
@@ -5259,7 +5279,7 @@ function vHomeMob(){
   const lb=n=>(typeof MBL!=='undefined'&&MBL[n.k])||n.l;
   const bdg=n=>n.b?`<i class="sh-qb">${n.b>99?'99+':n.b}</i>`:'';
   const tile=(n,x)=>`<button type="button" class="sh-q${x?' sh-x':''}" onclick="go('${n.k}')" aria-label="${esc(n.l)}"><span class="sh-qi">${ico(n.i)}${bdg(n)}</span><span class="sh-ql">${esc(lb(n))}</span></button>`;
-  const ntN=NT.filter(x=>x.t>ntSeen()).length+ntPending().length;
+  const ntN=ntAct().length+ntPending().length;
   const ex=(l,i,oc,b,bc,cl)=>`<button type="button" class="sh-q sh-x${cl?' '+cl:''}" onclick="${oc}" aria-label="${esc(l)}"><span class="sh-qi">${ico(i)}${b!==undefined?`<i class="sh-qb${bc?' '+bc:''}"${b?'':' hidden'}>${b>99?'99+':b}</i>`:''}</span><span class="sh-ql">${esc(l)}</span></button>`;
   const uInb=by['usulan'],usl=U.filter(x=>x.p===S.vp).length;
   const extra=ex('Notifikasi','bell','ntOpen()',ntN,'sh-ntb')+(uInb?ex('Usulan masuk','inbox',"go('usulan')",usl):'')+(qlUrl('lpd')?ex('Perpus Digital','lib',"qlOpen('lpd')"):'')+ex('About Me','me',"go('aboutme')")+ex('Keluar','out','logout()',undefined,'','sh-out');
@@ -5278,7 +5298,7 @@ function vHome(){
   const more=`<button type="button" class="sh-q sh-more${many?'':' sh-mo'}" onclick="this.closest('.sh-qg').classList.toggle('open')" aria-label="Menu lainnya"><span class="sh-qi"><i class="fa-solid fa-grip fi" aria-hidden="true"></i></span><span class="sh-ql">More</span></button>`;
   /* Mode HP: Notifikasi, Ajukan usulan, Usulan masuk & About Me pindah ke Akses Cepat (ikon header disembunyikan) */
   const isG=S.user.r==='GURU',allNav=navItems(),uInb=allNav.find(x=>x.k==='usulan'),inN=isG?U.filter(x=>x.p===S.vp).length:0;
-  const ntN=NT.filter(x=>x.t>ntSeen()).length+ntPending().length;
+  const ntN=ntAct().length+ntPending().length;
   const mt=(l,i,oc,b,bc)=>`<button type="button" class="sh-q sh-mo" onclick="${oc}" aria-label="${esc(l)}"><span class="sh-qi">${ico(i)}${b!==undefined?`<i class="sh-qb${bc?' '+bc:''}"${b?'':' hidden'}>${b>99?'99+':b}</i>`:''}</span><span class="sh-ql">${esc(l)}</span></button>`;
   const mob=mt('Notifikasi','bell','ntOpen()',ntN,'sh-ntb')+(isG?mt('Ajukan usulan','send',"go('usulan')")+mt('Usulan masuk','inbox',"go('inbox')",inN):(uInb?mt('Usulan masuk','inbox',"go('usulan')"):''));
   /* akhir Akses Cepat (mode HP): About Me selalu terlihat, Keluar baru terlihat setelah klik More */
@@ -5290,7 +5310,7 @@ function vHome(){
   const hasRk=navItems().some(n=>n.k==='rklap');
   const card=c=>`<button type="button" class="hm-card${c.t?' hm-'+c.t:''}" onclick="go('${c.k}')" aria-label="${esc(c.l)}${c.v!==null?': '+c.v:''}"><div class="hm-top"><span class="hm-ic">${ico(c.i)}</span><span class="hm-l">${esc(c.l)}</span></div>${c.v!==null?`<div class="hm-v">${c.v}</div>`:''}${c.s?`<div class="hm-s">${esc(c.s)}</div>`:''}${c.p!==undefined?`<div class="prog sm" style="margin:10px 0 0"><i style="width:${c.p}%"></i></div>`:''}<div class="hm-ft"><span>${c.v!==null?'Lihat data':'Buka menu'}</span><span aria-hidden="true">›</span></div></button>`;
   const showChart=S.user.r==='GURU';
-  return (grid?`<h3 class="sh-h">Quick Menu</h3>`:'')+grid+(showChart?`<h3 class="sh-h">Progress Graph</h3><div class="pf-w pf-2">${homePerf(cs)}</div>`:(!grid?'<div class="card mu" style="margin-top:12px">Belum ada ringkasan untuk role ini.</div>':''));
+  return (grid?`<h3 class="sh-h">Quick Menu</h3>`:'')+grid+(showChart?`<details class="pg-d"${window.__pgOpen?' open':''} ontoggle="window.__pgOpen=this.open"><summary class="sh-h pg-s"><span>Progress Graph</span><i class="pg-c" aria-hidden="true"></i></summary><div class="pf-w pf-2">${homePerf(cs)}</div></details>`:(!grid?'<div class="card mu" style="margin-top:12px">Belum ada ringkasan untuk role ini.</div>':''));
 }
 
 /* ===== Dashboard: rekap laporan, rekap perangkat ajar, rekap soal (+ analisis kinerja untuk Admin Operator) ===== */
@@ -5347,7 +5367,7 @@ function vRekapLap(){
   const sel=RLP.ps.length?`<select class="in" style="width:auto" aria-label="Pilih bulan" onchange="rlPick(this.value)">${RLP.ps.map(p=>`<option value="${esc(p.k)}" ${p.k===RLP.per?'selected':''}>${esc(p.l)}</option>`).join('')}</select>`:'';
   const stats=`<div class="stats">${[['Total guru',gr.length,''],['Lengkap',c('LENGKAP'),'ok'],['Sebagian',c('SEBAGIAN'),'wa'],['Belum isi',c('BELUM'),'er']].map(([l,v,k])=>`<div class="stat ${k}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
   const list=gr.length?`<div class="mcl">${gr.map(x=>`<div class="mcard"><div class="mc-h"><div><b>${esc(x.n)}</b><div class="mc-sub">${x.c}/${x.tot} tugas terkirim</div></div>${bd(x.s)}</div>${x.tot?`<div class="prog sm" style="margin:10px 0 0"><i style="width:${Math.round(x.c/x.tot*100)}%"></i></div>`:''}<div class="mc-f"><span class="mu">${RLP.pl?esc(RLP.pl):''}</span><span class="acts"><button class="btn ghost sm" onclick="rlDet('${esc(x.id)}')">Detail</button></span></div></div>`).join('')}</div>`:'<div class="card mu">Belum ada guru terdaftar.</div>';
-  return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Rekap laporan</h2></div><div class="row">${sel}<button class="btn ghost" onclick="RLP=null;rlLoad(S.rlp);render(true)">Muat ulang</button></div></div>`+stats+list;
+  return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Rekap laporan</h2></div><div class="row">${sel}<button type="button" class="btn ghost ic" onclick="RLP=null;rlLoad(S.rlp);render(true)" aria-label="Muat ulang" title="Muat ulang">${ico('refresh')}</button></div></div>`+stats+list;
 }
 
 function rlDet(id){
@@ -5406,7 +5426,7 @@ function rkBody(k){
 function rkView(k){
   const pa=k==='pa',D=rkData(k);
   if(D===null&&!(pa?PRKB:SRKB))setTimeout(()=>{if(rkData(k)===null)rkLoad(k);},0);
-  const head=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>${pa?'Rekap perangkat ajar':'Rekap soal'}</h2></div><div class="row"><button class="btn ghost" onclick="rkReload('${k}')">Muat ulang</button>${canDbdPdf()?`<button class="btn ghost" onclick="rkPdf('${k}')">${pa?'Unduh rekap perangkat ajar':'Unduh rekap soal'}</button>`:''}</div></div>`;
+  const head=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>${pa?'Rekap perangkat ajar':'Rekap soal'}</h2></div><div class="row"><button type="button" class="btn ghost ic" onclick="rkReload('${k}')" aria-label="Muat ulang" title="Muat ulang">${ico('refresh')}</button>${canDbdPdf()?`<button class="btn ghost" onclick="rkPdf('${k}')">${pa?'Unduh rekap perangkat ajar':'Unduh rekap soal'}</button>`:''}</div></div>`;
   if(D===null)return head+`<div class="card mu">${lbar('Memuat rekap…')}</div>`;
   const gr=D.gr,c=s=>gr.filter(x=>x.s===s).length,tanpa=c('TANPA');
   const sts=[['Total guru',gr.length,''],['Lengkap',c('LENGKAP'),'ok'],['Sebagian',c('SEBAGIAN'),'wa'],['Belum ada',c('BELUM'),'er']]
@@ -6972,7 +6992,7 @@ function hsPageHTML(){
   const tak=(H.tak||[]).length?`<p class="mu" style="color:var(--er)">${H.tak.length} jawaban dengan NISN yang tidak dikenali tidak ikut dihitung: ${esc(H.tak.map(t=>t.nisn||'(kosong)').join(', '))}.</p>`:'';
   const tn=H.tanpaNisn?`<p class="mu">${H.tanpaNisn} siswa pada kelas paket ini belum memiliki NISN di data siswa, sehingga tidak dapat dicocokkan.</p>`:'';
   const sel=(id,lab,opts,fn)=>`<select id="${id}" class="in" style="width:auto" aria-label="${lab}" onchange="${fn}"><option value="">${lab}</option>${opts}</select>`;
-  return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Hasil Ujian: ${esc(H.nm)}</h2></div><div class="row"><button type="button" class="btn ghost ib" onclick="spkHasilTutup()" title="Kembali" aria-label="Kembali">${ico('back')}</button><button type="button" class="btn ghost" onclick="spkHasilMuat()">Muat ulang jawaban</button><button type="button" class="btn pri" onclick="spkHasilSimpan()">Simpan ke Nilai</button></div></div>`+
+  return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Hasil Ujian: ${esc(H.nm)}</h2></div><div class="row"><button type="button" class="btn ghost ib" onclick="spkHasilTutup()" title="Kembali" aria-label="Kembali">${ico('back')}</button><button type="button" class="btn ghost ic" onclick="spkHasilMuat()" aria-label="Muat ulang jawaban" title="Muat ulang jawaban">${ico('refresh')}</button><button type="button" class="btn pri" onclick="spkHasilSimpan()">Simpan ke Nilai</button></div></div>`+
     `<div class="card"><div style="margin-bottom:8px">${info}</div>${tak}${tn}`+
     (H.ur.length?`<label class="hs-sw"><input type="checkbox" ${HSL.isi?'checked':''} onchange="hsIsi(this.checked)"><span class="hs-sw-l"><b>Isi skor kosong dengan skor maksimal</b><small class="mu">Semua uraian yang skornya masih kosong diisi skor maksimal. Skor yang sudah Anda isi tidak diubah.</small></span></label>`:'')+
     `<div class="row" style="margin:8px 0;flex-wrap:wrap">`+
@@ -7416,7 +7436,7 @@ function aUser(){
 function uDet(id){
   const g=G.find(x=>x.id===id);if(!g)return;
   modal('Detail user',
-    kv('Nama',esc(g.n))+kv('Username','<b>'+esc(g.u)+'</b>')+kv('Peran',roleBadge(rsOf(g).join(','))||'-')+(hasR(g,'WALIKELAS')?kv('Kelas binaan',esc(g.wk||'-')):'')+kv('Tugas aktif',hasR(g,'GURU')?String(units(g.id).length):'—')+kv('Status sandi',sdBadge(g)),
+    kv('Nama',esc(g.n))+kv('Username','<b>'+esc(g.u)+'</b>')+kv('Peran',roleBadge(rsOf(g).join(','))||'-')+(hasR(g,'WALIKELAS')?kv('Kelas binaan',g.wk?esc(kbLabel(g.wk)):'-'):'')+kv('Tugas aktif',hasR(g,'GURU')?String(units(g.id).length):'—')+kv('Status sandi',sdBadge(g)),
     [{t:'Tutup',c:'ghost',f:()=>closeM()}]);
 }
 function uModal(id){
@@ -9911,7 +9931,7 @@ function wJadwal(){
 /* Akses Cepat Wali Murid (mode HP): menu anak, Notifikasi, tautan aplikasi lain, About Me; Keluar muncul setelah klik More */
 function wQuick(){
   const items=navItems().filter(n=>n.k!=='dash');
-  const ntN=NT.filter(x=>x.t>ntSeen()).length+ntPending().length;
+  const ntN=ntAct().length+ntPending().length;
   const q=(l,i,oc,b,cl)=>`<button type="button" class="sh-q${cl?' '+cl:''}" onclick="${oc}" aria-label="${esc(l)}"><span class="sh-qi">${ico(i)}${b!==undefined?`<i class="sh-qb${b===ntN?' sh-ntb':''}"${b?'':' hidden'}>${b>99?'99+':b}</i>`:''}</span><span class="sh-ql">${esc(l)}</span></button>`;
   const more=`<button type="button" class="sh-q sh-more" onclick="this.closest('.sh-qg').classList.toggle('open')" aria-label="Menu lainnya"><span class="sh-qi"><i class="fa-solid fa-grip fi" aria-hidden="true"></i></span><span class="sh-ql">More</span></button>`;
   return `<h3 class="sh-h sh-mo">Quick Menu</h3><div class="sh-qg sh-mw">`+items.map(n=>q(n.l,n.i,`go('${n.k}')`)).join('')
@@ -10352,6 +10372,15 @@ if('serviceWorker' in navigator){fetch('/sw.js',{method:'HEAD'}).then(function(r
 .sh-qg:not(.open) .sh-x{display:none}
 .sh-qg.open .sh-more .sh-qi{background:var(--spl);color:var(--pr)}
 .sh-h{font-size:.95rem;font-weight:700;color:var(--pr);margin:4px 2px 8px}
+.pg-d{margin:0 0 6px}
+.pg-s{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;user-select:none;padding:8px 12px;margin:4px 0 8px;background:var(--card);border:1px solid var(--bd);border-radius:12px}
+.pg-s::-webkit-details-marker{display:none}
+.pg-s:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.pg-c{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s;flex:none}
+.pg-d[open] .pg-c{transform:rotate(-135deg) translate(-2px,0)}
+.about .ab-tg{margin-top:6px}
+.b-in{background:color-mix(in srgb,var(--pr) 12%,var(--card));color:var(--pr)}
+
 .sh-mo{display:none}
 .sh-qg.sh-mw{display:none;margin:12px 0 4px}
 .sh-out .sh-qi{background:var(--er,#dc2626);box-shadow:0 6px 14px -8px var(--er,#dc2626)}
