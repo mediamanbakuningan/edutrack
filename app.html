@@ -357,6 +357,8 @@ ul{margin:4px 0 4px 18px}li{margin:2px 0}
 .tap:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
 .mc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;min-width:0}
 .mc-h>div{min-width:0}
+.mc-bd{flex:none}
+.mc-bd .badge{white-space:nowrap}
 .mc-h b{overflow-wrap:anywhere}
 .mc-sub{color:var(--mu);font-size:.8rem;margin-top:2px;overflow-wrap:anywhere}
 .mc-f{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
@@ -758,6 +760,12 @@ body.has-bnav #toasts{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 .nt-a{border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--card)}
 .nt-a.new{border-color:var(--pr);box-shadow:0 0 0 2px color-mix(in srgb,var(--pr) 18%,transparent)}
 .nt-b{margin-top:6px;overflow-wrap:anywhere}
+.wa-g{display:grid;gap:8px;margin:6px 0 12px}
+.wa-o{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);cursor:pointer;font-weight:400}
+.wa-o:has(input:checked){border-color:var(--pr);box-shadow:0 0 0 2px color-mix(in srgb,var(--pr) 16%,transparent)}
+.wa-o input{flex:none;margin:0}
+.wa-o span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wa-o small{font-size:.74rem}
 .nt-ah{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .nt-ah b{min-width:0;overflow-wrap:anywhere;padding-top:6px}
 .nt-ar{flex:none;min-width:32px;min-height:32px;padding:6px}
@@ -2345,7 +2353,7 @@ function ntOpen(){
 const qlUrl=k=>{const v=String((CFG&&CFG[k])||'').trim();return /^https?:\/\/\S+$/i.test(v)?v:'';};
 function qlOpen(k){const u=qlUrl(k);if(!u)return toast('Tautan belum diatur di Pengaturan aplikasi','er');window.open(u,'_blank','noopener,noreferrer');}
 function cfgInit(){
-  if(!CGD)CGD={nama:CFG.nama,tag:CFG.tag,sek:CFG.sek,logo:CFG.logo,wr:CFG.wr||'',ws:CFG.ws||'',wm:cfgMod('wm',false)?'1':'0',ru:cfgMod('ru',true)?'1':'0',lsh:CFG.lsh||'',lpd:CFG.lpd||'',q:(CFG.q||[]).map(x=>({t:x.t,l:x.l||''}))};
+  if(!CGD)CGD={nama:CFG.nama,tag:CFG.tag,sek:CFG.sek,logo:CFG.logo,wr:CFG.wr||'',ws:CFG.ws||'',wm:cfgMod('wm',false)?'1':'0',ru:cfgMod('ru',true)?'1':'0',lsh:CFG.lsh||'',lpd:CFG.lpd||'',wtu:CFG.wtu||'',wkr:CFG.wkr||'',wwu:CFG.wwu||'',wul:CFG.wul||'',q:(CFG.q||[]).map(x=>({t:x.t,l:x.l||''}))};
   return CGD;
 }
 function cfgIn(k,v){cfgInit()[k]=v;cfgPv();}
@@ -2388,7 +2396,12 @@ function cfgSave(){
   if(!String(d.nama||'').trim())return toast('Nama aplikasi wajib diisi','er');
   d.lsh=String(d.lsh||'').trim();d.lpd=String(d.lpd||'').trim();
   if((d.lsh&&!/^https?:\/\/\S+$/i.test(d.lsh))||(d.lpd&&!/^https?:\/\/\S+$/i.test(d.lpd)))return toast('Tautan harus diawali http:// atau https://','er');
-  rpc('saveCfg',{cfg:{nama:String(d.nama).trim(),tag:d.tag,sek:d.sek,logo:d.logo,wr:d.wr,ws:d.ws,wm:d.wm,ru:d.ru,lsh:d.lsh,lpd:d.lpd,q:d.q.filter(x=>String(x.t||'').trim())}})
+  for(const k of ['wtu','wkr','wwu','wul']){
+    const n=waNorm(d[k]);
+    if(n&&!/^62\d{8,13}$/.test(n))return toast('Nomor WhatsApp '+WA_T[{wtu:'tu',wkr:'kur',wwu:'wus',wul:'uly'}[k]].l+' tidak valid (contoh: 081234567890)','er');
+    d[k]=n;
+  }
+  rpc('saveCfg',{cfg:{nama:String(d.nama).trim(),tag:d.tag,sek:d.sek,logo:d.logo,wr:d.wr,ws:d.ws,wm:d.wm,ru:d.ru,lsh:d.lsh,lpd:d.lpd,wtu:d.wtu,wkr:d.wkr,wwu:d.wwu,wul:d.wul,q:d.q.filter(x=>String(x.t||'').trim())}})
     .then(()=>{toast('Pengaturan tersimpan','ok');CGD=null;render(true);}).catch(e=>toast(e.message,'er'));
 }
 function ntEdit(id){
@@ -2425,6 +2438,8 @@ function aCfg(){
   `<div class="card mt"><h3>Tautan Quick Menu</h3><p class="mu">Tautan aplikasi lain yang tampil di Quick Menu untuk semua role. Kosongkan untuk menyembunyikan ikonnya.</p>`+
     `<label for="cf-lsh">Link Slip Honor</label><input id="cf-lsh" class="in" type="url" inputmode="url" maxlength="500" placeholder="https://..." value="${esc(d.lsh)}" oninput="cfgIn('lsh',this.value)">`+
     `<label for="cf-lpd">Link Perpus Digital</label><input id="cf-lpd" class="in" type="url" inputmode="url" maxlength="500" placeholder="https://..." value="${esc(d.lpd)}" oninput="cfgIn('lpd',this.value)"></div>`+
+  `<div class="card mt"><h3>Nomor WhatsApp pengajuan izin</h3><p class="mu">Dipakai tombol bagikan WhatsApp pada alur izin guru: guru → Admin Tata Usaha/Kurikulum, lalu Admin Tata Usaha/Kurikulum → Wakil Direktur Wustho/Ulya. Tulis dengan awalan 08 atau 62 (contoh: 081234567890). Kosongkan bila tidak dipakai.</p>`+
+    [['wtu','Admin Tata Usaha'],['wkr','Admin Kurikulum'],['wwu','Wakil Direktur Wustho'],['wul','Wakil Direktur Ulya']].map(x=>`<label for="cf-${x[0]}">${x[1]}</label><input id="cf-${x[0]}" class="in" type="tel" inputmode="tel" maxlength="20" placeholder="08xxxxxxxxxx" value="${esc(d[x[0]])}" oninput="cfgIn('${x[0]}',this.value)">`).join('')+`</div>`+
   aNtCard();
 }
 function aNtCard(){
@@ -5117,10 +5132,8 @@ function lnCard(o){
 }
 /* diagram multi-garis: satu indikator = satu garis berwarna. o={id,title,sub,rngFn,rng,ms,series:[{k,l,col,dash,vals}],max,unit,loading,cls} */
 /* card diagram dapat dibuka/ditutup (diciutkan); pilihan diingat di perangkat */
-let PFC={};try{PFC=JSON.parse(localStorage.getItem('er-pfc')||'{}')||{};}catch(_){PFC={};}
-function pfTog(id){PFC[id]=!PFC[id];try{localStorage.setItem('er-pfc',JSON.stringify(PFC));}catch(_){}render(true);}
-const pfHead=(id,title,sub)=>`<button type="button" class="pf-h pf-tg${PFC[id]?' off':''}" onclick="pfTog('${id}')" aria-expanded="${PFC[id]?'false':'true'}" title="${PFC[id]?'Buka':'Ciutkan'} diagram"><span class="pf-ht"><b>${esc(title)}</b><span class="mu">${esc(sub)}</span></span><span class="pf-ch" aria-hidden="true">${ico('down')}</span></button>`;
-const pfBody=(id,x)=>`<div class="pf-bd"${PFC[id]?' hidden':''}>${x}</div>`;
+const pfHead=(id,title,sub)=>`<div class="pf-h"><b>${esc(title)}</b><span class="mu">${esc(sub)}</span></div>`;
+const pfBody=(id,x)=>`<div class="pf-bd">${x}</div>`;
 let LNHID={};
 function lnTog(id,k){const h=LNHID[id]||(LNHID[id]={});h[k]=!h[k];render(true);}
 function lnMulti(o){
@@ -5310,7 +5323,7 @@ function vHome(){
   const hasRk=navItems().some(n=>n.k==='rklap');
   const card=c=>`<button type="button" class="hm-card${c.t?' hm-'+c.t:''}" onclick="go('${c.k}')" aria-label="${esc(c.l)}${c.v!==null?': '+c.v:''}"><div class="hm-top"><span class="hm-ic">${ico(c.i)}</span><span class="hm-l">${esc(c.l)}</span></div>${c.v!==null?`<div class="hm-v">${c.v}</div>`:''}${c.s?`<div class="hm-s">${esc(c.s)}</div>`:''}${c.p!==undefined?`<div class="prog sm" style="margin:10px 0 0"><i style="width:${c.p}%"></i></div>`:''}<div class="hm-ft"><span>${c.v!==null?'Lihat data':'Buka menu'}</span><span aria-hidden="true">›</span></div></button>`;
   const showChart=S.user.r==='GURU';
-  return (grid?`<h3 class="sh-h">Quick Menu</h3>`:'')+grid+(showChart?`<details class="pg-d"${window.__pgOpen?' open':''} ontoggle="window.__pgOpen=this.open"><summary class="sh-h pg-s"><span>Progress Graph</span><i class="pg-c" aria-hidden="true"></i></summary><div class="pf-w pf-2">${homePerf(cs)}</div></details>`:(!grid?'<div class="card mu" style="margin-top:12px">Belum ada ringkasan untuk role ini.</div>':''));
+  return (grid?`<h3 class="sh-h">Quick Menu</h3>`:'')+grid+(showChart?`<h3 class="sh-h">Progress Graph</h3><div class="pf-w pf-2">${homePerf(cs)}</div>`:(!grid?'<div class="card mu" style="margin-top:12px">Belum ada ringkasan untuk role ini.</div>':''));
 }
 
 /* ===== Dashboard: rekap laporan, rekap perangkat ajar, rekap soal (+ analisis kinerja untuk Admin Operator) ===== */
@@ -7847,8 +7860,8 @@ function vIzin(){
     (IZ.length?`<div class="mcl">${IZ.map(izinCardGuru).join('')}</div>`:`<div class="card mu">Belum ada pengajuan izin. Klik "+ Ajukan izin" untuk membuat pengajuan pertama.</div>`);
 }
 function izinCardGuru(x){
-  return`<div class="mcard"><div class="mc-h"><div><b>${esc(x.jn)}</b> <span class="tag">${esc(tglS(x.ms))} – ${esc(tglS(x.ss))}</span><div class="mc-sub">${x.h||'-'} hari · diajukan ${esc(timeShow(x.u))}</div><div class="mbody mt">${esc(x.al)}</div>${x.a&&x.a.length?`<div class="mt">${umView(x.a)}</div>`:''}${x.vo?`<div class="mc-sub mt">Diverifikasi: ${esc(x.vo)}${x.va?' · '+esc(timeShow(x.va)):''}</div>`:''}${x.so?`<div class="mc-sub">Persetujuan: ${esc(x.so)}${x.sa?' · '+esc(timeShow(x.sa)):''}</div>`:''}${x.ct?`<div class="mc-sub" style="color:var(--wa)">Catatan: ${esc(x.ct)}</div>`:''}</div><div>${izinBadge(x.st)}</div></div>`+
-    (x.st==='MENUNGGU'?`<div class="mc-f" style="justify-content:flex-end"><button class="btn ghost sm" style="color:var(--er)" onclick="izinBatal('${esc(x.id)}')">Batalkan pengajuan</button></div>`:'')+`</div>`;
+  return`<div class="mcard"><div class="mc-h"><div><b>${esc(x.jn)}</b> <span class="tag">${esc(tglS(x.ms))} – ${esc(tglS(x.ss))}</span><div class="mc-sub">${x.h||'-'} hari · diajukan ${esc(timeShow(x.u))}</div><div class="mbody mt">${esc(x.al)}</div>${x.a&&x.a.length?`<div class="mt">${umView(x.a)}</div>`:''}${x.vo?`<div class="mc-sub mt">Diverifikasi: ${esc(x.vo)}${x.va?' · '+esc(timeShow(x.va)):''}</div>`:''}${x.so?`<div class="mc-sub">Persetujuan: ${esc(x.so)}${x.sa?' · '+esc(timeShow(x.sa)):''}</div>`:''}${x.ct?`<div class="mc-sub" style="color:var(--wa)">Catatan: ${esc(x.ct)}</div>`:''}</div><div class="mc-bd">${izinBadge(x.st)}</div></div>`+
+    (x.st==='MENUNGGU'?`<div class="mc-f" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" onclick="waGuru('${esc(x.id)}')">Bagikan ke WhatsApp</button><button class="btn ghost sm" style="color:var(--er)" onclick="izinBatal('${esc(x.id)}')">Batalkan pengajuan</button></div>`:'')+`</div>`;
 }
 function izinBaruM(){
   umOpen('izin');
@@ -7867,8 +7880,43 @@ function izinSimpan(){
   if(ss<ms)return toast('Tanggal selesai tidak boleh sebelum tanggal mulai','er');
   if(izinLama(ms,ss)>IZN_MAX)return toast('Rentang pengajuan maksimal '+IZN_MAX+' hari','er');
   if(al.length<10)return toast('Tulis alasan minimal 10 karakter','er');
-  rpc('izinAjukan',{jenis:j,mulai:ms,selesai:ss,alasan:al,pend:UMF.map(f=>f.id)}).then(()=>{umClear();closeM();toast('Pengajuan izin terkirim — menunggu verifikasi Admin Kurikulum/Tata Usaha','ok');render();}).catch(e=>toast(e.message,'er'));
+  rpc('izinAjukan',{jenis:j,mulai:ms,selesai:ss,alasan:al,pend:UMF.map(f=>f.id)}).then(()=>{umClear();closeM();toast('Pengajuan izin terkirim — menunggu verifikasi Admin Kurikulum/Tata Usaha','ok');render();waShareM('aju',{gn:S.user.n,jn:j,ms:ms,ss:ss,h:izinLama(ms,ss),al:al});}).catch(e=>toast(e.message,'er'));
 }
+/* ===== Bagikan pengajuan izin ke WhatsApp (manual, pesan resmi terisi otomatis) ===== */
+const WA_T={tu:{k:'wtu',l:'Admin Tata Usaha',y:'Bapak/Ibu Admin Tata Usaha'},kur:{k:'wkr',l:'Admin Kurikulum',y:'Bapak/Ibu Admin Kurikulum'},wus:{k:'wwu',l:'Wakil Direktur Wustho',y:'Bapak/Ibu Wakil Direktur Wustho'},uly:{k:'wul',l:'Wakil Direktur Ulya',y:'Bapak/Ibu Wakil Direktur Ulya'}};
+const waNorm=v=>{let d=String(v||'').replace(/\D/g,'');if(!d)return'';if(d.startsWith('0'))d='62'+d.slice(1);else if(d.startsWith('8'))d='62'+d;return d;};
+const waNum=t=>waNorm(CFG[WA_T[t].k]);
+let WAX=null;
+function waMsg(kind,x,t){
+  const A=WA_T[t],app=CFG.nama||'EduTrack',sek=String(CFG.sek||'').trim(),me=S.user.n||'',h=x.h||izinLama(x.ms,x.ss);
+  const rinci=['Nama guru : '+x.gn,'Jenis pengajuan : '+x.jn,'Tanggal : '+tglS(x.ms)+' s.d. '+tglS(x.ss)+' ('+h+' hari)','Alasan : '+x.al];
+  const L=kind==='aju'
+    ?["Assalamu'alaikum Warahmatullahi Wabarakatuh.","",'Yth. '+A.y,sek||null,"","Dengan hormat,","Saya yang bertanda tangan di bawah ini:",'Nama : '+x.gn,'Jabatan : Guru',"",'mengajukan *'+x.jn+'* dengan rincian sebagai berikut:'].concat(rinci.slice(2),["",'Pengajuan ini telah saya input melalui aplikasi '+app+'. Mohon kiranya Bapak/Ibu berkenan memverifikasi pengajuan tersebut.',"","Demikian permohonan ini saya sampaikan. Atas perhatian dan kebijaksanaan Bapak/Ibu, saya ucapkan terima kasih.","","Wassalamu'alaikum Warahmatullahi Wabarakatuh.","","Hormat saya,",me])
+    :["Assalamu'alaikum Warahmatullahi Wabarakatuh.","",'Yth. '+A.y,sek||null,"","Dengan hormat,",'Bersama ini kami sampaikan bahwa pengajuan izin berikut telah diverifikasi'+(x.vo?' oleh '+x.vo+(x.vr?' ('+x.vr+')':''):'')+':',""].concat(rinci,[x.ct?'Catatan verifikasi : '+x.ct:null,"",'Mohon kiranya Bapak/Ibu berkenan memberikan persetujuan melalui aplikasi '+app+'.',"","Demikian kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.","","Wassalamu'alaikum Warahmatullahi Wabarakatuh.","","Hormat kami,",me]);
+  return L.filter(v=>v!==null).join('\n');
+}
+function waShareM(kind,x){
+  const ts=kind==='aju'?['tu','kur']:['wus','uly'];
+  WAX={kind,x,ts};
+  const rad=ts.map((t,i)=>{const n=waNum(t);return `<label class="wa-o"><input type="radio" name="wa-t" value="${t}"${i?'':' checked'} onchange="waRefresh()"><span><b>${esc(WA_T[t].l)}</b><small class="mu">${n?'+'+esc(n):'Nomor belum diatur di Pengaturan aplikasi'}</small></span></label>`;}).join('');
+  modal(kind==='aju'?'Bagikan pengajuan ke WhatsApp':'Teruskan ke Wakil Direktur',
+    `<p class="mu" style="margin:0 0 10px">${kind==='aju'?'Pengajuan sudah tersimpan. Kirim secara manual lewat WhatsApp ke salah satu admin berikut agar segera diverifikasi.':'Verifikasi sudah tersimpan. Teruskan secara manual lewat WhatsApp ke salah satu Wakil Direktur berikut untuk persetujuan.'}</p>`+
+    `<label>Tujuan (pilih salah satu)</label><div class="wa-g">${rad}</div>`+
+    `<label for="wa-msg">Pesan (terisi otomatis, boleh disunting)</label><textarea id="wa-msg" class="in" rows="13">${esc(waMsg(kind,x,ts[0]))}</textarea>`,
+    [{t:'Nanti saja',c:'ghost',f:()=>closeM()},{t:'Buka WhatsApp',c:'pri',f:waKirim}]);
+}
+function waSel(){const r=document.querySelector('input[name="wa-t"]:checked');return r?r.value:(WAX?WAX.ts[0]:'');}
+function waRefresh(){if(!WAX)return;const e=$('wa-msg');if(e)e.value=waMsg(WAX.kind,WAX.x,waSel());}
+function waKirim(){
+  if(!WAX)return;
+  const t=waSel(),txt=($('wa-msg')||{value:''}).value.trim();
+  if(!txt)return toast('Pesan tidak boleh kosong','er');
+  const n=waNum(t);
+  if(!n)toast('Nomor '+WA_T[t].l+' belum diatur di Pengaturan aplikasi. Pilih kontaknya langsung di WhatsApp.','er');
+  window.open('https://wa.me/'+n+'?text='+encodeURIComponent(txt),'_blank','noopener,noreferrer');
+}
+function waGuru(id){const x=IZ.find(t=>t.id===id);if(x)waShareM('aju',Object.assign({},x,{gn:S.user.n}));}
+function waVer(id){const x=(IZL||[]).find(t=>t.id===id);if(x)waShareM('ver',x);}
 function izinBatal(id){
   confirmM('Batalkan pengajuan','Pengajuan izin ini akan dihapus permanen. Lanjutkan?',
     ()=>rpc('izinBatal',{id}).then(()=>{toast('Pengajuan dibatalkan','ok');render();}).catch(e=>toast(e.message,'er')));
@@ -7896,16 +7944,16 @@ function izinListHTML(list,mode,tab){
   const btns=x=>can(x)?(mode==='verif'
       ?`<button class="btn pri sm" onclick="izinAksiM('${esc(x.id)}',true,'verif')">Verifikasi</button> <button class="btn dng sm" onclick="izinAksiM('${esc(x.id)}',false,'verif')">Tolak</button>`
       :`<button class="btn pri sm" onclick="izinAksiM('${esc(x.id)}',true,'setuju')">Setujui</button> <button class="btn dng sm" onclick="izinAksiM('${esc(x.id)}',false,'setuju')">Tolak</button>`)
-    :`<button class="btn ghost sm" onclick="izinDetStaf('${esc(x.id)}')">Detail</button>`;
+    :`<button class="btn ghost sm" onclick="izinDetStaf('${esc(x.id)}')">Detail</button>`+(mode==='verif'&&x.st==='DIVERIFIKASI'?` <button class="btn ghost sm" onclick="waVer('${esc(x.id)}')">Bagikan ke WA</button>`:'');
   if(isMob()){
-    return`<div class="mcl">${list.map(x=>`<div class="mcard">${mzone(`izinDetStaf('${esc(x.id)}')`,izinCardBody(x))}${can(x)?`<div class="mc-f" style="justify-content:flex-end">${btns(x)}</div>`:''}</div>`).join('')}</div>`;
+    return`<div class="mcl">${list.map(x=>`<div class="mcard">${mzone(`izinDetStaf('${esc(x.id)}')`,izinCardBody(x))}${can(x)?`<div class="mc-f" style="justify-content:flex-end">${btns(x)}</div>`:(mode==='verif'&&x.st==='DIVERIFIKASI'?`<div class="mc-f" style="justify-content:flex-end"><button class="btn ghost sm" onclick="waVer('${esc(x.id)}')">Bagikan ke WA</button></div>`:'')}</div>`).join('')}</div>`;
   }
   return`<div class="card tw"><table><thead><tr><th>Guru<th>Jenis<th>Rentang<th class="ctr">Hari<th>Alasan<th>Status<th>Aksi</thead><tbody>`+
     list.map(x=>`<tr><td><b>${esc(x.gn)}</b><td><span class="tag">${esc(x.jn)}</span><td class="nw">${esc(tglS(x.ms))} – ${esc(tglS(x.ss))}<td class="ctr">${x.h||'-'}<td>${esc(trunc(x.al,70))}${umChip(x.a)}<td>${izinBadge(x.st)}<td class="nw">${btns(x)}</tr>`).join('')+
     `</tbody></table></div>`;
 }
 function izinCardBody(x){
-  return`<div class="mc-h"><div><b>${esc(x.gn)}</b> <span class="tag">${esc(x.jn)}</span><div class="mc-sub">${esc(tglS(x.ms))} – ${esc(tglS(x.ss))} · ${x.h||'-'} hari${x.vo?' · verifikasi: '+esc(x.vo):''}${x.so?' · disetujui: '+esc(x.so):''}</div><div class="mc-sub">${esc(trunc(x.al,80))}${umChip(x.a)}</div></div><div>${izinBadge(x.st)}</div></div>`;
+  return`<div class="mc-h"><div><b>${esc(x.gn)}</b> <span class="tag">${esc(x.jn)}</span><div class="mc-sub">${esc(tglS(x.ms))} – ${esc(tglS(x.ss))} · ${x.h||'-'} hari${x.vo?' · verifikasi: '+esc(x.vo):''}${x.so?' · disetujui: '+esc(x.so):''}</div><div class="mc-sub">${esc(trunc(x.al,80))}${umChip(x.a)}</div></div><div class="mc-bd">${izinBadge(x.st)}</div></div>`;
 }
 function izinDetStaf(id){
   const x=(IZL||[]).find(t=>t.id===id);if(!x)return;
@@ -7937,11 +7985,13 @@ function izinAksiM(id,ok,mode){
 function izinAksiGo(id,ok,ver){
   const ct=$('iz-ct')?$('iz-ct').value.trim():'';
   if(!ok&&!ct)return toast('Tulis alasan penolakan','er');
+  const x0=(IZL||[]).find(t=>t.id===id);
   rpc(ver?'izinVerif':'izinSetujui',{id,ok,catatan:ct}).then(r=>{
     const inf=(r&&r.info)||{};
     closeM();
     toast(inf.st==='DISETUJUI'?'Disetujui — absensi guru otomatis tercatat ('+((inf.absensi||0))+' perubahan)':inf.st==='DIVERIFIKASI'?'Terverifikasi — menunggu persetujuan Pimpinan':'Pengajuan ditolak','ok');
     IZL=null;izinLoad();
+    if(ver&&ok&&x0)waShareM('ver',Object.assign({},x0,{vo:S.user.n,vr:ROLE_L[S.user.r]||'',ct:ct}));
   }).catch(e=>toast(e.message,'er'));
 }
 const BK_SJ=['Pribadi','Kelompok','Klasikal','Karier'];
@@ -10372,12 +10422,6 @@ if('serviceWorker' in navigator){fetch('/sw.js',{method:'HEAD'}).then(function(r
 .sh-qg:not(.open) .sh-x{display:none}
 .sh-qg.open .sh-more .sh-qi{background:var(--spl);color:var(--pr)}
 .sh-h{font-size:.95rem;font-weight:700;color:var(--pr);margin:4px 2px 8px}
-.pg-d{margin:0 0 6px}
-.pg-s{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;user-select:none;padding:8px 12px;margin:4px 0 8px;background:var(--card);border:1px solid var(--bd);border-radius:12px}
-.pg-s::-webkit-details-marker{display:none}
-.pg-s:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
-.pg-c{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s;flex:none}
-.pg-d[open] .pg-c{transform:rotate(-135deg) translate(-2px,0)}
 .about .ab-tg{margin-top:6px}
 .b-in{background:color-mix(in srgb,var(--pr) 12%,var(--card));color:var(--pr)}
 
