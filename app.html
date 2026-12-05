@@ -977,6 +977,12 @@ button,.btn,.btn:hover,.btn:active,.btn.pri,.btn.pri:hover,.btn.ghost,.btn.ghost
 .about .ab-key .fi{color:var(--pr);flex:none}
 .about .ab-un{min-width:0;overflow:hidden;white-space:nowrap;font-weight:600}
 .about .ab-hint{margin-top:6px;font-size:.72rem}
+.about .ab-ds{width:100%;max-width:440px;margin-top:18px;padding-top:12px;border-top:1px solid var(--bd);text-align:left}
+.about .ab-dt{font-weight:700;font-size:.9rem;color:var(--pr);margin-bottom:4px}
+.about .ab-df{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:9px 0;border-bottom:1px solid var(--bd);font-size:.84rem}
+.about .ab-df:last-child{border-bottom:0}
+.about .ab-df>span{flex:none;color:var(--mu)}
+.about .ab-df>div{min-width:0;text-align:right;font-weight:600;overflow-wrap:anywhere}
 
 /* Font Awesome 6.5.0 - dasar ukuran ikon */
 i.fi{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;font-size:16px;line-height:1;flex:none;font-style:normal}
@@ -2396,7 +2402,7 @@ function aCfg(){
   `<div class="card mt"><h3>Modul halaman login</h3><p class="mu">Atur tab yang tampil di halaman masuk. Modul yang dinonaktifkan hanya disembunyikan, data dan kodenya tidak dihapus.</p>`+
     `<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:12px"><input type="checkbox" ${d.wm==='1'?'checked':''} onchange="cfgIn('wm',this.checked?'1':'0')"> Modul Wali Murid</label>`+
     `<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:10px"><input type="checkbox" ${d.ru==='1'?'checked':''} onchange="cfgIn('ru',this.checked?'1':'0')"> Modul Ruang Ujian</label></div>`+
-  `<div class="card mt"><h3>Tautan Akses Cepat</h3><p class="mu">Tautan aplikasi lain yang tampil di Akses Cepat untuk semua role. Kosongkan untuk menyembunyikan ikonnya.</p>`+
+  `<div class="card mt"><h3>Tautan Quick Menu</h3><p class="mu">Tautan aplikasi lain yang tampil di Quick Menu untuk semua role. Kosongkan untuk menyembunyikan ikonnya.</p>`+
     `<label for="cf-lsh">Link Slip Honor</label><input id="cf-lsh" class="in" type="url" inputmode="url" maxlength="500" placeholder="https://..." value="${esc(d.lsh)}" oninput="cfgIn('lsh',this.value)">`+
     `<label for="cf-lpd">Link Perpus Digital</label><input id="cf-lpd" class="in" type="url" inputmode="url" maxlength="500" placeholder="https://..." value="${esc(d.lpd)}" oninput="cfgIn('lpd',this.value)"></div>`+
   aNtCard();
@@ -2965,6 +2971,40 @@ function fotoPilih(inp){
 }
 function fotoHapus(){run('fotoSimpan',{foto:''},'Foto profil dihapus');}
 /* ===== About Me: profil user ===== */
+/* isian otomatis About Me: diambil dari data yang sudah ada di aplikasi (hanya-baca) */
+function abData(u){
+  const f=[],add=(l,v)=>{if(v!==undefined&&v!==null&&v!=='')f.push([l,v]);},bln=YM();
+  const tags=a=>a.map(e=>`<span class="tag">${esc(e)}</span>`).join(' ');
+  if(u.r==='WALIMURID'){
+    const d=WD||{},sw=d.sw||{};
+    const abs=(d.am||[]).concat(d.ak||[],d.ax||[]).filter(x=>x&&String(x.t).slice(0,7)===bln);
+    const hd=abs.filter(x=>String(x.st).toLowerCase()==='hadir').length;
+    add('Nama siswa',esc(sw.n||'-'));add('Kelas',esc(sw.k||'-'));add('NISN',esc(sw.nisn||'-'));
+    add('Ekstrakurikuler',(d.ek||[]).length?tags(d.ek):'<span class="mu">Belum mengikuti</span>');
+    add('Kehadiran bulan ini',abs.length?hd+' dari '+abs.length+' pertemuan ('+Math.round(hd/abs.length*100)+'%)':'<span class="mu">Belum ada data</span>');
+    add('Total poin pelanggaran',String((d.ksl||[]).reduce((a,x)=>a+(+x.p||0),0)));
+    add('Prestasi dicatat',String((d.kpr||[]).length));
+    add('Sesi konseling',String((d.bks||[]).length));
+    add('Semester aktif',esc(NS||'-'));
+    return f;
+  }
+  const me=G.find(x=>x.id===u.id)||{};
+  if(hasR(u,'WALIKELAS'))add('Kelas binaan',esc(me.wk||'-'));
+  const mp=(MP||[]).filter(m=>(m.gs||[]).indexOf(u.id)>=0);
+  if(mp.length)add('Mata pelajaran diampu',mp.map(m=>{const k=Array.isArray(m.kl)?m.kl.join(', '):String(m.kl||'');return esc(m.n)+(k?' <span class="mu">('+esc(k)+')</span>':'');}).join('<br>'));
+  if(hasR(u,'GURU')){
+    add('Hari terjadwal',esc(jdL(JD[u.id])));
+    const tg=(T||[]).filter(t=>t.a&&(t.g||[]).indexOf(u.id)>=0).length;
+    add('Tugas aktif',String(tg));
+    const x=gs(S.vp,u.id);
+    if(x.tot)add('Laporan '+(per().l||'bulan ini'),x.n+' dari '+x.tot+' tugas terkirim');
+    const ab=Object.keys(AB||{}).filter(k=>{const a=k.split('|');return a[1]===u.id&&String(a[0]).slice(0,7)===bln;});
+    if(ab.length){const h=ab.filter(k=>String(AB[k]).toLowerCase()==='hadir').length;add('Kehadiran bulan ini',h+' dari '+ab.length+' hari tercatat');}
+  }
+  if(S.vp)add('Periode aktif',esc(per().l));
+  add('Semester aktif',esc(NS||'-'));
+  return f;
+}
 function vAbout(){
   const u=S.user,rs=rsOf(u).filter(r=>r!=='WALIKELAS'||rsOf(u).length>0);
   const anak=u.r==='WALIMURID'&&WD&&WD.sw?WD.sw:null;
@@ -2978,7 +3018,9 @@ function vAbout(){
     `<div class="ab-r">${roles}</div>`+
     (anak?`<div class="ab-w mu">Wali dari <b>${esc(anak.n||'-')}</b>${anak.k?` — kelas ${esc(anak.k)}`:''}</div>`:'')+
     `<button type="button" class="ab-key" onclick="akunM()" aria-label="Ubah username dan kata sandi" title="Ubah username &amp; kata sandi"><i class="fa-solid fa-key fi" aria-hidden="true"></i><span class="ab-un ab-fit">${esc(u.u||'-')}</span></button>`+
-    `<div class="ab-hint mu">Ketuk untuk ubah username &amp; kata sandi</div></div>`;
+    `<div class="ab-hint mu">Ketuk untuk ubah username &amp; kata sandi</div>`+
+    (()=>{const fl=abData(u);return fl.length?`<div class="ab-ds"><div class="ab-dt">Data saya</div>${fl.map(x=>`<div class="ab-df"><span>${esc(x[0])}</span><div>${x[1]}</div></div>`).join('')}</div>`:'';})()+
+    `</div>`;
 }
 /* kecilkan font nama & username di About Me sampai muat satu baris (min 11px); bila masih panjang, baru dibungkus */
 function abFit(){
@@ -5054,12 +5096,17 @@ function lnCard(o){
   return box(`${sum}<svg class="ln-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(alt)}"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--pr);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--pr);stop-opacity:0"/></linearGradient></defs>${g}${path}${xl}${pts}</svg>${cp}`);
 }
 /* diagram multi-garis: satu indikator = satu garis berwarna. o={id,title,sub,rngFn,rng,ms,series:[{k,l,col,dash,vals}],max,unit,loading,cls} */
+/* card diagram dapat dibuka/ditutup (diciutkan); pilihan diingat di perangkat */
+let PFC={};try{PFC=JSON.parse(localStorage.getItem('er-pfc')||'{}')||{};}catch(_){PFC={};}
+function pfTog(id){PFC[id]=!PFC[id];try{localStorage.setItem('er-pfc',JSON.stringify(PFC));}catch(_){}render(true);}
+const pfHead=(id,title,sub)=>`<button type="button" class="pf-h pf-tg${PFC[id]?' off':''}" onclick="pfTog('${id}')" aria-expanded="${PFC[id]?'false':'true'}" title="${PFC[id]?'Buka':'Ciutkan'} diagram"><span class="pf-ht"><b>${esc(title)}</b><span class="mu">${esc(sub)}</span></span><span class="pf-ch" aria-hidden="true">${ico('down')}</span></button>`;
+const pfBody=(id,x)=>`<div class="pf-bd"${PFC[id]?' hidden':''}>${x}</div>`;
 let LNHID={};
 function lnTog(id,k){const h=LNHID[id]||(LNHID[id]={});h[k]=!h[k];render(true);}
 function lnMulti(o){
   const hid=LNHID[o.id]||(LNHID[o.id]={}),U=o.unit==='%'?'%':'',fm=v=>String(Math.round(v*10)/10);
-  const head=`<div class="pf-h"><b>${esc(o.title)}</b><span class="mu">${esc(o.sub)}</span></div><div class="ln-f" style="grid-template-columns:1fr"><label class="ln-l"><span>Rentang waktu</span><select class="in" onchange="${o.rngFn}('r',this.value)" aria-label="Pilih rentang waktu">${[3,6,12].map(n=>`<option value="${n}"${n===o.rng?' selected':''}>${n} bulan terakhir</option>`).join('')}</select></label></div>`;
-  const box=x=>`<div class="pf-c ln-c${o.cls||''}">${head}${x}</div>`;
+  const head=`<div class="ln-f" style="grid-template-columns:1fr"><label class="ln-l"><span>Rentang waktu</span><select class="in" onchange="${o.rngFn}('r',this.value)" aria-label="Pilih rentang waktu">${[3,6,12].map(n=>`<option value="${n}"${n===o.rng?' selected':''}>${n} bulan terakhir</option>`).join('')}</select></label></div>`;
+  const box=x=>`<div class="pf-c ln-c${o.cls||''}">${pfHead(o.id,o.title,o.sub)}${pfBody(o.id,head+x)}</div>`;
   if(o.loading)return box(`<div class="mu ln-e">${lbar('Memuat data…')}</div>`);
   const all=o.series,ms=o.ms,n=ms.length,vis=all.filter(x=>!hid[x.k]);
   if(!all.some(x=>x.vals.some(v=>v!==null)))return box(`<div class="mu ln-e">Belum ada data pada rentang waktu ini.</div>`);
@@ -5128,14 +5175,14 @@ function hpfLine(){
   if(!sems.some(x=>x.k===HPHS))HPHS=sems[0].k;
   const sm=sems.find(x=>x.k===HPHS);
   hphLoad([HPHM].concat(sm.ms));
-  const card=(title,sub,sel,body)=>`<div class="pf-c ln-c"><div class="pf-h"><b>${esc(title)}</b><span class="mu">${esc(sub)}</span></div>${sel}${body}</div>`;
+  const card=(id,title,sub,sel,body)=>`<div class="pf-c ln-c">${pfHead(id,title,sub)}${pfBody(id,sel+body)}</div>`;
   const dd=(lb,fn,opts,cur)=>`<div class="ln-f" style="grid-template-columns:1fr"><label class="ln-l"><span>${lb}</span><select class="in" onchange="hphSet('${fn}',this.value)" aria-label="${lb}">${opts.map(o=>`<option value="${o[0]}"${o[0]===cur?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label></div>`;
   /* per periode (bulan) */
   const row=HPH[HPHM];
   const b1=row===undefined?`<div class="mu ln-e">${lbar('Memuat data…')}</div>`
     :!row?`<div class="mu ln-e">Belum ada data pada ${esc(bulanL(HPHM))}.</div>`
     :hpfBars(c=>hphVal(row,c),'Capaian per tugas/kewajiban, '+bulanL(HPHM));
-  const c1=card('Per periode (bulan)','Capaian tiap tugas/kewajiban pada bulan terpilih (%)',dd('Bulan','m',mo.map(m=>[m,bulanL(m)]),HPHM),b1);
+  const c1=card('hpm','Per periode (bulan)','Capaian tiap tugas/kewajiban pada bulan terpilih (%)',dd('Bulan','m',mo.map(m=>[m,bulanL(m)]),HPHM),b1);
   /* per semester: rata-rata capaian bulanan yang ada datanya */
   const rows=sm.ms.map(m=>HPH[m]);
   let b2;
@@ -5148,7 +5195,7 @@ function hpfLine(){
       b2=hpfBars(avg,'Rata-rata capaian per tugas/kewajiban, semester '+sm.l)+`<p class="mu" style="font-size:.72rem;margin:8px 0 0">Rata-rata dari ${ok.length} bulan yang ada datanya.</p>`;
     }
   }
-  const c2=card('Per semester','Rata-rata capaian tiap tugas/kewajiban pada semester terpilih (%)',dd('Semester','s',sems.map(x=>[x.k,x.l]),HPHS),b2);
+  const c2=card('hps','Per semester','Rata-rata capaian tiap tugas/kewajiban pada semester terpilih (%)',dd('Semester','s',sems.map(x=>[x.k,x.l]),HPHS),b2);
   return c1+c2;
 }
 /* Wali murid: perkembangan anak (absensi & poin pelanggaran per bulan) */
@@ -5243,7 +5290,7 @@ function vHome(){
   const hasRk=navItems().some(n=>n.k==='rklap');
   const card=c=>`<button type="button" class="hm-card${c.t?' hm-'+c.t:''}" onclick="go('${c.k}')" aria-label="${esc(c.l)}${c.v!==null?': '+c.v:''}"><div class="hm-top"><span class="hm-ic">${ico(c.i)}</span><span class="hm-l">${esc(c.l)}</span></div>${c.v!==null?`<div class="hm-v">${c.v}</div>`:''}${c.s?`<div class="hm-s">${esc(c.s)}</div>`:''}${c.p!==undefined?`<div class="prog sm" style="margin:10px 0 0"><i style="width:${c.p}%"></i></div>`:''}<div class="hm-ft"><span>${c.v!==null?'Lihat data':'Buka menu'}</span><span aria-hidden="true">›</span></div></button>`;
   const showChart=S.user.r==='GURU';
-  return (grid?`<h3 class="sh-h">Akses Cepat</h3>`:'')+grid+(showChart?`<h3 class="sh-h">Ringkasan</h3><div class="pf-w pf-2">${homePerf(cs)}</div>`:(!grid?'<div class="card mu" style="margin-top:12px">Belum ada ringkasan untuk role ini.</div>':''));
+  return (grid?`<h3 class="sh-h">Quick Menu</h3>`:'')+grid+(showChart?`<h3 class="sh-h">Progress Graph</h3><div class="pf-w pf-2">${homePerf(cs)}</div>`:(!grid?'<div class="card mu" style="margin-top:12px">Belum ada ringkasan untuk role ini.</div>':''));
 }
 
 /* ===== Dashboard: rekap laporan, rekap perangkat ajar, rekap soal (+ analisis kinerja untuk Admin Operator) ===== */
@@ -9867,7 +9914,7 @@ function wQuick(){
   const ntN=NT.filter(x=>x.t>ntSeen()).length+ntPending().length;
   const q=(l,i,oc,b,cl)=>`<button type="button" class="sh-q${cl?' '+cl:''}" onclick="${oc}" aria-label="${esc(l)}"><span class="sh-qi">${ico(i)}${b!==undefined?`<i class="sh-qb${b===ntN?' sh-ntb':''}"${b?'':' hidden'}>${b>99?'99+':b}</i>`:''}</span><span class="sh-ql">${esc(l)}</span></button>`;
   const more=`<button type="button" class="sh-q sh-more" onclick="this.closest('.sh-qg').classList.toggle('open')" aria-label="Menu lainnya"><span class="sh-qi"><i class="fa-solid fa-grip fi" aria-hidden="true"></i></span><span class="sh-ql">More</span></button>`;
-  return `<h3 class="sh-h sh-mo">Akses Cepat</h3><div class="sh-qg sh-mw">`+items.map(n=>q(n.l,n.i,`go('${n.k}')`)).join('')
+  return `<h3 class="sh-h sh-mo">Quick Menu</h3><div class="sh-qg sh-mw">`+items.map(n=>q(n.l,n.i,`go('${n.k}')`)).join('')
     +q('Notifikasi','bell','ntOpen()',ntN)
     +(qlUrl('lpd')?q('Perpus Digital','lib',"qlOpen('lpd')"):'')
     +q('About Me','me',"go('aboutme')")+q('Keluar','out','logout()',undefined,'sh-x sh-out')+more+`</div>`;
@@ -10028,15 +10075,17 @@ function dtabFocus(){
   });
 }
 
-/* ===== Tombol kembali bawaan HP = kembali di dalam aplikasi (bukan keluar) =====
+/* ===== Tombol kembali bawaan HP = kembali di dalam aplikasi; dari beranda muncul popup konfirmasi logout =====
    Satu entri riwayat cadangan dipasang setelah pengguna menyentuh layar (syarat Chrome). Tiap tekan Kembali:
-   tutup popup/menu -> naik satu tingkat halaman -> ke Dashboard -> baru keluar dari aplikasi. */
+   tutup popup/menu -> naik satu tingkat halaman -> ke Dashboard -> popup "Keluar dari akun?". */
 let NAVON=false;
 function navArm(){
   if(NAVON||!S.user)return;
   try{history.replaceState({app:0},'',location.href);history.pushState({app:1},'',location.href);NAVON=true;}catch(e){}
 }
 function appBack(){
+  const gp=document.querySelector('.glp.show');
+  if(gp){glClose(gp);return true;}
   const m=$('modal');
   if(m&&m.classList.contains('show')){closeM();return true;}
   if(document.body.classList.contains('mbn-open')){mbnMore(false);return true;}
@@ -10069,8 +10118,9 @@ window.addEventListener('popstate',e=>{
   if(!NAVON||!S.user||!e.state||e.state.app!==0)return;
   let ok=false;
   try{ok=appBack();}catch(x){ok=false;}
-  if(ok){try{history.pushState({app:1},'',location.href);}catch(x){}return;}
-  NAVON=false;history.back();
+  try{history.pushState({app:1},'',location.href);}catch(x){}
+  /* sudah di beranda & tidak ada yang bisa ditutup: Kembali = keluar, jadi tampilkan konfirmasi logout (bukan langsung keluar) */
+  if(!ok)logout();
 });
 ['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(S.user&&!NAVON)navArm();},{capture:true,passive:true}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();closeSb();mbnMore(false);}});
@@ -10128,6 +10178,14 @@ if('serviceWorker' in navigator){fetch('/sw.js',{method:'HEAD'}).then(function(r
 
 /* ===== Beranda: kartu statistik glass ===== */
 /* diagram batang performa (Beranda) */
+.pf-tg{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 0 10px;padding:0;border:0;background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.pf-tg .pf-ht{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pf-tg .pf-ht b{font-size:.95rem}.pf-tg .pf-ht .mu{font-size:.76rem}
+.pf-ch{flex:none;width:30px;height:30px;border-radius:50%;background:var(--bg);color:var(--pr);display:flex;align-items:center;justify-content:center;font-size:.8rem;transition:transform .2s}
+.pf-tg.off{margin-bottom:0}.pf-tg.off .pf-ch{transform:rotate(-90deg)}
+.pf-tg:focus-visible{outline:2px solid var(--pr);outline-offset:3px;border-radius:10px}
+.pf-bd[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.pf-ch{transition:none}}
 .pf-w.pf-2{grid-template-columns:minmax(0,1fr)}@media(min-width:861px){.pf-w.pf-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pf-w{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin:6px 0 14px}
 .pf-c{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px 14px 12px;box-shadow:0 8px 20px -14px rgba(20,50,120,.35)}
