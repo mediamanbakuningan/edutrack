@@ -10156,7 +10156,6 @@ function wThf(){
 let WKR=null,WKRB=false,WKAI=null;
 const WK_CL=[['b','Perkembangan belajar'],['s','Sikap'],['d','Kedisiplinan'],['a','Apresiasi'],['m','Motivasi']];
 const wkWali=()=>S.user.r==='GURU'||S.user.r==='WALIKELAS';
-const wkGab=c=>WK_CL.filter(t=>c[t[0]]).map(t=>t[1]+': '+c[t[0]]).join(' ');
 const wkAbIsi=x=>x.ab.s!==''||x.ab.i!==''||x.ab.a!=='';
 const wkCtIsi=x=>!!(x.ct.b||x.ct.s||x.ct.d||x.ct.a||x.ct.m);
 function wkrLoad(){
@@ -10181,8 +10180,8 @@ function vWkRdm(){
   const flt=`<div class="row" style="margin:12px 0 4px;gap:8px;flex-wrap:wrap"><select class="in" aria-label="Semester" onchange="S.wks=this.value;WKR=null;render(true)">${(d.sems||[]).map(s=>`<option value="${esc(s)}" ${s===d.sem?'selected':''}>Semester ${esc(s)}</option>`).join('')}</select>`+
     (wali?`<span class="tag">${esc(kbLabel(d.kelas))}</span>`:`<select class="in" aria-label="Kelas" onchange="S.wkk=this.value;WKR=null;render(true)">${kelasUnik().map(k=>`<option value="${esc(k)}" ${k===d.kelas?'selected':''}>${esc(kbLabel(k))}</option>`).join('')}</select>`)+
     `<button class="btn ghost" onclick="wkXlsx()">Unduh Excel</button></div><div class="mu" style="margin-bottom:8px">Periode ${esc(tglS(d.dari))} – ${esc(tglS(d.sampai))}${ed?'':' · Hanya dapat dilihat'}</div>`;
-  const st=(l,v)=>`<div class="stat ${r.siswa&&v>=r.siswa?'ok':'wa'}"><b>${v}/${r.siswa}</b><span>${l}</span></div>`;
-  const stats=`<div class="stats">${st('Absen terisi',r.absen)}${st('Catatan terisi',r.catatan)}${st('Sikap lengkap',r.sikap)}<div class="stat ok"><b>${r.prestasi}</b><span>Siswa berprestasi</span></div></div>`;
+  const st=(l,v,id)=>`<div ${id?`id="${id}" `:''}class="stat ${r.siswa&&v>=r.siswa?'ok':'wa'}"><b>${v}/${r.siswa}</b><span>${l}</span></div>`;
+  const stats=`<div class="stats">${st('Absen terisi',r.absen)}${st('Catatan terisi',r.catatan)}${st('Sikap lengkap',r.sikap,'wk-st-sikap')}<div class="stat ok"><b>${r.prestasi}</b><span>Siswa berprestasi</span></div></div>`;
   const tabs=`<div class="dnav dtabs" style="margin:12px 0">`+[['absen','Absen semester'],['catatan','Catatan wali kelas'],['sikap','Sikap sosial & spiritual'],['prestasi','Prestasi ('+(d.pr||[]).length+')']]
     .map(t=>`<button class="btn ${tab===t[0]?'pri':'ghost'}" onclick="S.wkt='${t[0]}';render(true)">${esc(t[1])}</button>`).join('')+`</div>`;
   let body;
@@ -10215,35 +10214,57 @@ function wkAbsenSimpan(){
 function wkTabCatatan(d,ed){
   const aksi=x=>ed?ib('',`wkCatM('${esc(x.id)}')`,'edit','Isi / ubah catatan'):`<button class="btn ghost sm" onclick="wkCatM('${esc(x.id)}')">Lihat</button>`;
   const tag=x=>x.drc?'<span class="tag">Draf AI</span>':wkCtIsi(x)?'<span class="tag">Terisi</span>':'<span class="mu">Belum</span>';
-  if(isMob())return `<div class="mcl">${d.siswa.map(x=>`<div class="mcard"><div class="mc-h"><div><b>${esc(x.n)}</b> ${tag(x)}${wkCtIsi(x)?`<div class="mc-sub">${esc(trunc(wkGab(x.ct),110))}</div>`:''}</div></div><div class="mc-f" style="justify-content:flex-end">${aksi(x)}</div></div>`).join('')}</div>`;
+  if(isMob())return `<div class="mcl">${d.siswa.map(x=>`<div class="mcard"><div class="mc-h"><div><b>${esc(x.n)}</b> ${tag(x)}${wkCtIsi(x)?`<div class="mc-sub">${esc(trunc(wkAlir(x.ct),110))}</div>`:''}</div></div><div class="mc-f" style="justify-content:flex-end">${aksi(x)}</div></div>`).join('')}</div>`;
   return `<div class="card tw"><table><thead><tr><th>No<th>Nama siswa<th>Catatan<th>Status<th>Aksi</thead><tbody>`+
-    d.siswa.map((x,i)=>`<tr><td>${i+1}<td><b>${esc(x.n)}</b><td>${wkCtIsi(x)?esc(trunc(wkGab(x.ct),120)):'<span class="mu">—</span>'}<td>${tag(x)}<td class="nw">${aksi(x)}</tr>`).join('')+`</tbody></table></div>`;
+    d.siswa.map((x,i)=>`<tr><td>${i+1}<td><b>${esc(x.n)}</b><td>${wkCtIsi(x)?esc(trunc(wkAlir(x.ct),120)):'<span class="mu">—</span>'}<td>${tag(x)}<td class="nw">${aksi(x)}</tr>`).join('')+`</tbody></table></div>`;
 }
 function wkCatM(id){
   const x=WKR.siswa.find(s=>s.id===id);if(!x)return;const ed=!!WKR.edit;
   modal('Catatan wali kelas — '+x.n,
-    WK_CL.map(t=>`<label for="wkc-${t[0]}">${esc(t[1])}</label><textarea id="wkc-${t[0]}" class="in" rows="2" maxlength="500" ${ed?'':'disabled'}>${esc(x.ct[t[0]])}</textarea>`).join('')+
-    `<div class="mu mt">Semua isian opsional, maksimal 500 karakter masing-masing.</div>`,
+    `<label for="wkc-c">Catatan wali kelas</label><textarea id="wkc-c" class="in" rows="6" maxlength="800" ${ed?'':'disabled'} placeholder="Tulis beberapa kalimat: perkembangan belajar, sikap, apresiasi, dan motivasi">${esc(wkAlir(x.ct))}</textarea>`+
+    `<div class="mu mt">Cukup beberapa kalimat dalam satu isian, maksimal 800 karakter.</div>`,
     ed?[CANCEL,{t:'Salin teks',c:'ghost',f:()=>wkSalin()},{t:'Simpan',c:'pri',f:()=>wkCatSimpan(id)}]:[{t:'Tutup',c:'ghost',f:()=>closeM()}]);
 }
-function wkCatVal(){const c={};WK_CL.forEach(t=>{const e=$('wkc-'+t[0]);c[t[0]]=e?e.value.trim():'';});return c;}
+const wkCatTeks=()=>{const e=$('wkc-c');return e?e.value.replace(/\s+/g,' ').trim():'';};
 function wkSalin(){
-  const t=wkGab(wkCatVal()).replace(/ (Perkembangan belajar|Sikap|Kedisiplinan|Apresiasi|Motivasi): /g,'\n$1: ');
+  const t=wkCatTeks();
   if(!t)return toast('Belum ada catatan untuk disalin','er');
   try{navigator.clipboard.writeText(t).then(()=>toast('Teks catatan disalin','ok'),()=>toast('Gagal menyalin teks','er'));}catch(e){toast('Gagal menyalin teks','er');}
 }
 function wkCatSimpan(id){
-  const x=WKR.siswa.find(s=>s.id===id);if(!x)return;const c=wkCatVal();
+  const x=WKR.siswa.find(s=>s.id===id);if(!x)return;const t=wkCatTeks(),c={b:t,s:'',d:'',a:'',m:''};
   rpc('wkSimpan',{bagian:'catatan',sem:WKR.sem,kelas:WKR.kelas,rows:[{id,b:c.b,s:c.s,d:c.d,a:c.a,m:c.m}]})
     .then(()=>{x.ct=c;x.drc=0;WKR.ringkas.catatan=WKR.siswa.filter(wkCtIsi).length;closeM();toast('Catatan wali kelas tersimpan','ok');render(true);}).catch(e=>toast(e.message,'er'));
 }
 function wkTabSikap(d,ed){
-  const pk=p=>p?`<span class="tag">${esc(p)}</span>`:'<span class="mu">Belum</span>';
-  const dr=x=>x.drs?' <span class="tag">Draf AI</span>':'';
-  const aksi=x=>ed?ib('',`wkSikapM('${esc(x.id)}')`,'edit','Isi / ubah sikap'):`<button class="btn ghost sm" onclick="wkSikapM('${esc(x.id)}')">Lihat</button>`;
-  if(isMob())return `<div class="mcl">${d.siswa.map(x=>`<div class="mcard"><div class="mc-h"><div><b>${esc(x.n)}</b>${dr(x)}<div class="mc-sub">Spiritual: ${pk(x.sk.sp.p)}</div><div class="mc-sub">Sosial: ${pk(x.sk.so.p)}</div></div></div><div class="mc-f" style="justify-content:flex-end">${aksi(x)}</div></div>`).join('')}</div>`;
-  return `<div class="card tw"><table><thead><tr><th>No<th>Nama siswa<th>Sikap spiritual<th>Sikap sosial<th>Aksi</thead><tbody>`+
-    d.siswa.map((x,i)=>`<tr><td>${i+1}<td><b>${esc(x.n)}</b>${dr(x)}<td>${pk(x.sk.sp.p)}<td>${pk(x.sk.so.p)}<td class="nw">${aksi(x)}</tr>`).join('')+`</tbody></table></div>`;
+  const P=d.predikat||[];
+  const aksi=x=>ed?ib('',`wkSikapM('${esc(x.id)}')`,'edit','Ubah deskripsi sikap'):`<button class="btn ghost sm" onclick="wkSikapM('${esc(x.id)}')">Lihat</button>`;
+  // Dropdown langsung di halaman; deskripsi tampil di bawahnya dan terisi otomatis saat predikat dipilih
+  const pick=(x,j,lbl)=>{
+    const v=x.sk[j];
+    const sel=ed?`<select class="in" style="min-width:150px" aria-label="${lbl} ${esc(x.n)}" onchange="wkSikapInline('${esc(x.id)}','${j}',this)"><option value="">— Pilih —</option>${P.map(p=>`<option ${v.p===p?'selected':''}>${esc(p)}</option>`).join('')}</select>`
+      :(v.p?`<span class="tag">${esc(v.p)}</span>`:'<span class="mu">Belum</span>');
+    return sel+`<div class="mu" style="font-size:.8rem;margin-top:4px;max-width:360px" id="wksd-${j}-${esc(x.id)}" title="${esc(v.d)}">${esc(trunc(v.d||'',150))}</div>`;
+  };
+  const note=ed?`<div class="mu" style="margin-bottom:10px">Pilih predikat langsung pada kolom; deskripsi terisi otomatis dan tersimpan seketika. Klik ikon pensil bila ingin mengubah isi deskripsi.</div>`:'';
+  if(isMob())return note+`<div class="mcl">${d.siswa.map(x=>`<div class="mcard"><div class="mc-h"><div><b>${esc(x.n)}</b></div></div><div class="mt"><label>Sikap spiritual</label>${pick(x,'sp','Sikap spiritual')}</div><div class="mt"><label>Sikap sosial</label>${pick(x,'so','Sikap sosial')}</div><div class="mc-f" style="justify-content:flex-end">${aksi(x)}</div></div>`).join('')}</div>`;
+  return note+`<div class="card tw"><table><thead><tr><th>No<th>Nama siswa<th>Sikap spiritual<th>Sikap sosial<th>Aksi</thead><tbody>`+
+    d.siswa.map((x,i)=>`<tr><td>${i+1}<td><b>${esc(x.n)}</b><td>${pick(x,'sp','Sikap spiritual')}<td>${pick(x,'so','Sikap sosial')}<td class="nw">${aksi(x)}</tr>`).join('')+`</tbody></table></div>`;
+}
+/* Pilih predikat langsung di tabel: deskripsi otomatis (kecuali sudah diubah manual) lalu tersimpan seketika; gagal -> dikembalikan */
+function wkSikapInline(id,j,el){
+  const x=WKR&&WKR.siswa.find(s=>s.id===id);if(!x)return;
+  const prev={p:x.sk[j].p,d:x.sk[j].d},pred=el.value;
+  const autoLama=prev.d&&prev.d===wkSikapDesk(j,prev.p,id);
+  const d=!pred?'':(!prev.d||autoLama)?wkSikapDesk(j,pred,id):prev.d;
+  x.sk[j]={p:pred,d:d};
+  const tampil=()=>{const e=$('wksd-'+j+'-'+id);if(e){e.textContent=trunc(x.sk[j].d||'',150);e.title=x.sk[j].d||'';}};
+  const stat=()=>{const r=WKR.ringkas;r.sikap=WKR.siswa.filter(y=>y.sk.sp.p&&y.sk.so.p).length;const st=$('wk-st-sikap');if(st){st.className='stat '+(r.siswa&&r.sikap>=r.siswa?'ok':'wa');st.innerHTML=`<b>${r.sikap}/${r.siswa}</b><span>Sikap lengkap</span>`;}};
+  tampil();stat();
+  const cur=WKR;
+  rpc('wkSimpan',{bagian:'sikap',sem:cur.sem,kelas:cur.kelas,rows:[{id,sp:x.sk.sp.p,spd:x.sk.sp.d,so:x.sk.so.p,sod:x.sk.so.d}]})
+    .then(()=>{x.drs=0;toast('Sikap '+x.n+' tersimpan','ok');})
+    .catch(e=>{x.sk[j]=prev;el.value=prev.p;tampil();stat();toast(e.message,'er');});
 }
 /* Deskripsi sikap otomatis: dipilih dari templat server (WKR.sikapT) menurut predikat. Varian dipilih tetap per siswa (hash id, sama dengan server). */
 const wkSikapHash=t=>{let h=0;t=String(t||'');for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h;};
@@ -10288,12 +10309,12 @@ function wkAiBar(ed){
   if(!ed)return '';
   const nd=WKR.siswa.filter(x=>x.drc).length;
   return `<div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 8px"><button class="btn ghost" ${WKAI?'disabled':''} onclick="wkAiIsi()">${WKAI?'AI menyusun… '+WKAI.n+'/'+WKAI.t:'Isi otomatis dengan AI'}</button>${nd?`<button class="btn pri" ${WKAI?'disabled':''} onclick="wkAiSimpan()">Simpan ${nd} draf AI</button>`:''}</div>`+
-    `<div class="mu" style="margin-bottom:10px">AI menyusun draf catatan wali kelas dari nilai, peringkat kelas, serta rekap absen semester (nama siswa tidak dikirim ke AI). Hanya isian yang masih kosong yang diisi. Rekap absen semester yang belum diisi dianggap hadir penuh. Sikap spiritual dan sosial dipilih manual di tab Sikap. Periksa dan sesuaikan sebelum menyimpan.</div>`;
+    `<div class="mu" style="margin-bottom:10px">AI menyusun satu catatan wali kelas singkat (beberapa kalimat) dari nilai, peringkat kelas, serta rekap absen semester (nama siswa tidak dikirim ke AI). Hanya siswa yang catatannya masih kosong yang diisi. Rekap absen semester yang belum diisi dianggap hadir penuh. Sikap spiritual dan sosial dipilih manual di tab Sikap. Periksa dan sesuaikan sebelum menyimpan.</div>`;
 }
 async function wkAiIsi(){
   if(WKAI)return;
   const cur=WKR;
-  const kosong=x=>!x.ct.b||!x.ct.s||!x.ct.d||!x.ct.m;
+  const kosong=x=>!wkCtIsi(x);
   const target=cur.siswa.filter(kosong);
   if(!target.length)return toast('Semua isian catatan sudah terisi','er');
   const ab={};cur.siswa.forEach(x=>{ab[x.id]={s:x.ab.s,i:x.ab.i,a:x.ab.a};});
@@ -10309,7 +10330,7 @@ async function wkAiIsi(){
       (inf.rows||[]).forEach(o=>{
         const x=cur.siswa.find(y=>y.id===o.id);if(!x)return;
         let c1=false;
-        [['b','b'],['s','s'],['d','d'],['a','a'],['m','m']].forEach(k=>{if(!x.ct[k[0]]&&o[k[1]]){x.ct[k[0]]=o[k[1]];c1=true;}});
+        if(!wkCtIsi(x)&&o.c){x.ct={b:o.c,s:'',d:'',a:'',m:''};c1=true;}
         if(c1){x.drc=1;isi++;}
       });
       WKAI.n=Math.min(target.length,i+per);render(true);
@@ -10383,7 +10404,7 @@ function wCat(){
   const sk=(l,v)=>v.p?kv(l,`<span class="tag">${esc(v.p)}</span>${v.d?`<div class="mbody mt">${esc(v.d)}</div>`:''}`):'';
   return head+list.map(x=>`<div class="card mt"><div class="bt" style="flex-wrap:wrap"><h3>Semester ${esc(x.sem)}</h3>${x.wk?`<span class="mu">Wali kelas: ${esc(x.wk)}</span>`:''}</div>`+
     abs(x.ab)+sk('Sikap spiritual',x.sk.sp)+sk('Sikap sosial',x.sk.so)+
-    WK_CL.filter(t=>x.ct[t[0]]).map(t=>kv(t[1],`<div class="mbody">${esc(x.ct[t[0]]).replace(/\n/g,'<br>')}</div>`)).join('')+`</div>`).join('');
+    (wkAlir(x.ct)?kv('Catatan wali kelas',`<div class="mbody">${esc(wkAlir(x.ct))}</div>`):'')+`</div>`).join('');
 }
 function wPrs(){
   const d=WD||{sw:{},kpr:[]};
