@@ -8812,6 +8812,8 @@ const nlLow=(v,kkm,sc)=>{if(kkm===null||kkm===undefined||v===''||v===undefined||
 /* Nilai akhir (skala 0-100): rata-rata tiap jenis penilaian diubah ke persen skalanya, lalu dibobot. Bobot diatur di Kelola penilaian > Jenis penilaian; NA_BOBOT = bobot bawaan bila belum diatur (jenis lain = 1). Jenis yang belum ada nilainya tidak ikut dihitung. */
 const NA_BOBOT={harian:2,psts:1,pas:1};
 const naB=j=>j.b>0?+j.b:(NA_BOBOT[j.k]>0?NA_BOBOT[j.k]:1);
+/* Bobot ditampilkan & diinput dalam PERSEN (total 100%). Data lama yang tersimpan sebagai bobot relatif (mis. 2:1:1) otomatis dinormalkan menjadi persen (50/25/25); selisih pembulatan dimasukkan ke jenis terakhir agar total tepat 100. */
+const naPcts=list=>{list=list||nj();const t=list.reduce((a,x)=>a+naB(x),0);if(!(t>0))return list.map(()=>0);let acc=0;return list.map((x,i)=>{if(i===list.length-1)return Math.round((100-acc)*100)/100;const p=Math.round(naB(x)/t*10000)/100;acc+=p;return p;});};
 function naCalc(sid,live){
   let sw=0,sb=0;
   nj().forEach(j=>{
@@ -8874,9 +8876,9 @@ function nilaiTable(m,ro){
     return`<input class="in nl${nlLow(v,kk,c.sc)?' kk-lo':''}" oninput="nlMark(this)" type="number" min="${c.sc.mn}" max="${c.sc.mx}" step="any" inputmode="decimal" ${mob?'':'style="width:68px;padding:6px;text-align:center"'} data-s="${s.id}" data-k="${c.k}" data-o="${esc(v)}" value="${esc(v)}" aria-label="${esc(s.n+' '+c.l+' '+c.i)}" ${ro?'disabled':''}>`;};
   const info=`<p class="mu mt">${sw.length} siswa · ${esc(m.n)}${mpGuru(m).length?' · pengampu: '+esc(mpGuruN(m,S.user.id)):''} · kelas ${esc(S.nk)}${jjKelas(S.nk)?' ('+(jjKelas(S.nk)==='W'?'Wustho':'Ulya')+')':''} · skala ${skT}${kk===null?'':' · KKM '+kk}. ${S.njv?'':'Semua jenis penilaian tampil. '}Kosongkan jika belum ada.</p>`+
     (kk===null?``:`<p class="mu">Angka <span class="kk-t">merah</span> = nilai di bawah KKM (${kk}).</p>`)+
-    `<p class="mu">Nilai Akhir (0–100) = rata-rata tiap jenis penilaian dibobot: ${nj().map(j=>esc(j.l)+' ×'+naB(j)).join(', ')}. Jenis yang belum terisi tidak ikut dihitung. Dihitung dari semua jenis penilaian, meski tampilan difilter.</p>`;
+    `<p class="mu">Nilai Akhir (0–100) = rata-rata tiap jenis penilaian dibobot persen: ${(()=>{const L=nj(),P=naPcts(L);return L.map((j,i)=>esc(j.l)+' '+P[i]+'%').join(', ');})()}. Jenis yang belum terisi tidak ikut dihitung (bobot jenis lain disesuaikan secara proporsional). Dihitung dari semua jenis penilaian, meski tampilan difilter.</p>`;
   const naCell=s=>{const v=naCalc(s.id);return`<b class="na-v${v!==null&&nlLow(v,kk,{mn:0,mx:100})?' kk-t':''}">${esc(naTxt(v))}</b>`;};
-  const pdfBtn=`<button class="btn ghost" onclick="nilaiPdf()">Unduh daftar nilai</button>`;
+  const pdfBtn=`<button class="btn ghost" onclick="nilaiPdf()">Unduh daftar nilai</button><button class="btn ghost" onclick="nilaiXlsx()">Unduh Excel</button>`;
   const kkBtn=(ro||kk===null)?'':`<button class="btn ghost" onclick="nilIsiKkm()" title="Mengisi semua kolom yang masih kosong dengan nilai KKM">Isi kolom kosong dengan KKM</button>`;
   if(isMob()){
     return(ro?'':`<div class="row" style="margin:12px 0"><button class="btn pri" onclick="saveNil()">Simpan nilai (massal)</button>${kkBtn}</div>`)+
@@ -8951,6 +8953,8 @@ function nilaiPdf(){
   if(!sw.length)return toast('Tidak ada siswa di kelas ini.','er');
   const cols=[];
   nj().forEach(j=>{if(S.njv&&j.k!==S.njv)return;for(let i=1;i<=j.n;i++)cols.push({k:j.k+'-'+i,h:j.n>1?j.l+' '+i:j.l});});
+  /* Nilai Akhir hanya dicetak bila SEMUA jenis penilaian ikut diunduh; bila hanya satu/sebagian jenis, kolomnya disembunyikan */
+  const adaNA=nj().every(j=>!S.njv||j.k===S.njv);
   const live={};
   document.querySelectorAll('input.nl').forEach(e=>live[e.dataset.s+'|'+e.dataset.k]=e.value.trim());
   const body=sw.map((s,i)=>{
@@ -8959,22 +8963,58 @@ function nilaiPdf(){
       const key=s.id+'|'+c.k,v=hasOwn(live,key)?live[key]:(NL[key]??'');
       r.push(v===''?'-':v);
     });
-    const lv={};cols.forEach(c=>{const key=s.id+'|'+c.k;lv[key]=hasOwn(live,key)?live[key]:(NL[key]??'');});
-    nj().forEach(j=>{for(let q=1;q<=j.n;q++){const key=s.id+'|'+j.k+'-'+q;if(!hasOwn(lv,key))lv[key]=hasOwn(live,key)?live[key]:(NL[key]??'');}});
-    r.push(naTxt(naCalc(s.id,lv)));
+    if(adaNA){
+      const lv={};cols.forEach(c=>{const key=s.id+'|'+c.k;lv[key]=hasOwn(live,key)?live[key]:(NL[key]??'');});
+      nj().forEach(j=>{for(let q=1;q<=j.n;q++){const key=s.id+'|'+j.k+'-'+q;if(!hasOwn(lv,key))lv[key]=hasOwn(live,key)?live[key]:(NL[key]??'');}});
+      r.push(naTxt(naCalc(s.id,lv)));
+    }
     return r;
   });
-  const land=cols.length+1>8,W=land?277:190;
-  const per=Math.min(22,Math.max(11,(W-9-40)/(cols.length+1)));
+  const nc=cols.length+(adaNA?1:0);
+  const land=nc>8,W=land?277:190;
+  const per=Math.min(22,Math.max(11,(W-9-40)/nc));
   const safe=s=>String(s).replace(/[\\\/:*?"<>|]+/g,'-').trim();
-  const ctr=[0].concat(cols.map((c,ci)=>2+ci),[2+cols.length]);
+  const ctr=[0].concat(cols.map((c,ci)=>2+ci),adaNA?[2+cols.length]:[]);
   savePdf({land:land,title:'Daftar Nilai Siswa',
     sub:m.n+' \u00b7 Kelas '+S.nk+' \u00b7 Semester '+(NS||'-'),
     ctr:ctr,
-    head:['No','Siswa'].concat(cols.map(c=>c.h),['Nilai Akhir']),body:body,
-    widths:[9,40].concat(cols.map(()=>per),[per]),
+    head:['No','Siswa'].concat(cols.map(c=>c.h),adaNA?['Nilai Akhir']:[]),body:body,
+    widths:[9,40].concat(cols.map(()=>per),adaNA?[per]:[]),
     name:'nilai-'+safe(S.nk)+'-'+safe(m.n)+'.pdf'});
   toast('PDF nilai diunduh','ok');
+}
+
+/* Unduh daftar nilai (Excel): aturan kolom sama dengan PDF; Nilai Akhir hanya bila semua jenis penilaian ikut diunduh */
+function nilaiXlsx(){
+  if(needX())return;
+  const m=MP.find(x=>x.id===S.nm);
+  if(!m||!S.nk)return toast('Pilih kelas dan mata pelajaran terlebih dahulu','er');
+  const sw=SW.filter(s=>s.k===S.nk);
+  if(!sw.length)return toast('Tidak ada siswa di kelas ini.','er');
+  const cols=[];
+  nj().forEach(j=>{if(S.njv&&j.k!==S.njv)return;for(let i=1;i<=j.n;i++)cols.push({k:j.k+'-'+i,h:j.n>1?j.l+' '+i:j.l});});
+  const adaNA=nj().every(j=>!S.njv||j.k===S.njv);
+  const live={};
+  document.querySelectorAll('input.nl').forEach(e=>live[e.dataset.s+'|'+e.dataset.k]=e.value.trim());
+  const get=(sid,k)=>{const key=sid+'|'+k;return hasOwn(live,key)?live[key]:(NL[key]??'');};
+  const num=v=>{if(v===''||v===null||v===undefined)return'';const x=+String(v).replace(',','.');return isNaN(x)?String(v):x;};
+  const rows=sw.map((s,i)=>{
+    const r=[i+1,s.n];
+    cols.forEach(c=>r.push(num(get(s.id,c.k))));
+    if(adaNA){
+      const lv={};
+      nj().forEach(j=>{for(let q=1;q<=j.n;q++){const k=j.k+'-'+q;lv[s.id+'|'+k]=get(s.id,k);}});
+      const v=naCalc(s.id,lv);r.push(v===null?'':v);
+    }
+    return r;
+  });
+  const head=['No','Siswa'].concat(cols.map(c=>c.h),adaNA?['Nilai Akhir']:[]);
+  const ws=XLSX.utils.aoa_to_sheet([['Daftar Nilai Siswa'],[m.n+' \u00b7 Kelas '+S.nk+' \u00b7 Semester '+(NS||'-')],[],head].concat(rows));
+  ws['!cols']=[{wch:5},{wch:32}].concat(head.slice(2).map(h=>({wch:Math.max(9,h.length+2)})));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Nilai');
+  const safe=x=>String(x).replace(/[\\\/:*?"<>|]+/g,'-').trim();
+  XLSX.writeFile(wb,'nilai-'+safe(S.nk)+'-'+safe(m.n)+'.xlsx');
+  toast('Excel nilai diunduh','ok');
 }
 
 const NT_TABS=[['mp','Mata pelajaran'],['jd','Jadwal mapel'],['jn','Jenis penilaian']];
@@ -9492,7 +9532,7 @@ function jdSave(){
   if(msg.length)confirmM(jdWarnOn()&&JDNC>0?'Ada jadwal bentrok':'Peringatan jadwal',msg.join(' ')+' Tetap simpan?',go);else go();
 }
 const jnSk=j=>{const t=/^(\d+)-(\d+)$/.exec(String(j&&j.s||'').trim());return t?[+t[1],+t[2]]:[0,100];};
-const jnRow=j=>{const sk=jnSk(j);return`<div class="jnr" data-k="${esc(j.k||'')}"><label class="jn-f jn-fn"><span>Nama jenis</span><input class="in jn-l" value="${esc(j.l||'')}" placeholder="Nama jenis, mis. Nilai Harian" aria-label="Nama jenis penilaian"></label><label class="jn-f"><span>Jumlah</span><input class="in jn-n" type="number" min="1" max="20" value="${j.n||1}" aria-label="Jumlah penilaian"></label><label class="jn-f"><span>Skala min</span><input class="in jn-smn" type="number" min="0" value="${sk[0]}" aria-label="Skala minimum"></label><label class="jn-f"><span>Skala maks</span><input class="in jn-smx" type="number" min="1" value="${sk[1]}" aria-label="Skala maksimum"></label><label class="jn-f"><span>Bobot nilai akhir</span><input class="in jn-b" type="number" min="0.1" max="100" step="any" value="${naB(j)}" aria-label="Bobot nilai akhir"></label><button type="button" class="btn ghost ib del" onclick="this.closest('.jnr').remove()" aria-label="Hapus jenis" title="Hapus jenis">${ico('trash')}</button></div>`;};
+const jnRow=(j,i,arr)=>{const sk=jnSk(j),pc=(arr&&j.k)?naPcts(arr)[i]:'';return`<div class="jnr" data-k="${esc(j.k||'')}"><label class="jn-f jn-fn"><span>Nama jenis</span><input class="in jn-l" value="${esc(j.l||'')}" placeholder="Nama jenis, mis. Nilai Harian" aria-label="Nama jenis penilaian"></label><label class="jn-f"><span>Jumlah</span><input class="in jn-n" type="number" min="1" max="20" value="${j.n||1}" aria-label="Jumlah penilaian"></label><label class="jn-f"><span>Skala min</span><input class="in jn-smn" type="number" min="0" value="${sk[0]}" aria-label="Skala minimum"></label><label class="jn-f"><span>Skala maks</span><input class="in jn-smx" type="number" min="1" value="${sk[1]}" aria-label="Skala maksimum"></label><label class="jn-f"><span>Bobot nilai akhir (%)</span><input class="in jn-b" type="number" min="0.1" max="100" step="any" value="${pc}" placeholder="%" aria-label="Bobot nilai akhir dalam persen"></label><button type="button" class="btn ghost ib del" onclick="this.closest('.jnr').remove();jnTot()" aria-label="Hapus jenis" title="Hapus jenis">${ico('trash')}</button></div>`;};
 const jjNama=jj=>jj==='U'?'Ulya':'Wustho',jjKls=jj=>jj==='U'?'4–6':'1–3';
 const jnRead=()=>[...document.querySelectorAll('#jn-list .jnr')].map(r=>({k:r.dataset.k,l:r.querySelector('.jn-l').value.trim(),n:parseInt(r.querySelector('.jn-n').value,10),mn:parseInt(r.querySelector('.jn-smn').value,10),mx:parseInt(r.querySelector('.jn-smx').value,10),b:parseFloat(String(r.querySelector('.jn-b').value).replace(',','.'))}));
 function aNilaiJn(){
@@ -9501,20 +9541,26 @@ function aNilaiJn(){
   const tabs=['W','U'].map(x=>`<button class="btn ${jj===x?'pri':'ghost'}" onclick="jnSw('${x}')">${jjNama(x)} (kelas ${jjKls(x)})</button>`).join('');
   return`<div class="row" style="margin:8px 0;flex-wrap:wrap" role="group" aria-label="Jenjang">${tabs}</div>`+
   `<div class="card"><div class="bt" style="flex-wrap:wrap"><div><h3>Jenis penilaian · ${jjNama(jj)}</h3><p class="mu" style="margin:4px 0 0">Berlaku untuk semua mapel pada kelas ${jjKls(jj)}. Jenjang ${jjNama(lain)} diatur terpisah.</p></div><div class="row"><button class="btn ghost" onclick="jnSalin()">Salin dari ${jjNama(lain)}</button><button class="btn ghost" onclick="jnAdd()">+ Tambah jenis</button><button class="btn pri" onclick="saveJenis()">Simpan jenis penilaian ${jjNama(jj)}</button></div></div>`+
-  `<div id="jn-list" class="mt">${njJj(jj).map(jnRow).join('')}</div></div>`;
+  `<div id="jn-list" class="mt" oninput="jnTot()">${njJj(jj).map(jnRow).join('')}</div>`+
+  `<p id="jn-tot" class="mu" style="margin-top:10px">Total bobot: <b>100%</b> ✓</p><p class="mu">Bobot dalam persen dan totalnya harus 100%. Contoh: Nilai Harian 50%, PSTS 25%, PAS 25%.</p></div>`;
 }
-function jnAdd(){const c=$('jn-list');if(c)c.insertAdjacentHTML('beforeend',jnRow({k:'',l:'',n:1,s:'0-100'}));}
+function jnTot(){
+  const e=$('jn-tot');if(!e)return;
+  const t=Math.round(jnRead().reduce((a,j)=>a+(j.b>0?j.b:0),0)*100)/100,ok=Math.abs(t-100)<0.01;
+  e.innerHTML='Total bobot: <b class="'+(ok?'':'kk-t')+'">'+t+'%</b>'+(ok?' ✓':' — harus tepat 100%');
+}
+function jnAdd(){const c=$('jn-list');if(c)c.insertAdjacentHTML('beforeend',jnRow({k:'',l:'',n:1,s:'0-100'}));jnTot();}
 /* Ganti jenjang: beri peringatan bila isian di layar berbeda dari yang tersimpan */
 function jnSw(jj){
   if(jj===S.njj)return;
-  const cur=JSON.stringify(jnRead().map(j=>[j.l,j.n,j.mn+'-'+j.mx,j.b])),old=JSON.stringify(njJj(S.njj).map(j=>{const s=jnSk(j);return[j.l,j.n,s[0]+'-'+s[1],naB(j)];}));
+  const cur=JSON.stringify(jnRead().map(j=>[j.l,j.n,j.mn+'-'+j.mx,j.b])),old=JSON.stringify((L=>L.map((j,i)=>{const s=jnSk(j);return[j.l,j.n,s[0]+'-'+s[1],naPcts(L)[i]];}))(njJj(S.njj)));
   const go=()=>{S.njj=jj;render(true);};
   if(cur!==old)confirmM('Perubahan belum disimpan','Perubahan jenis penilaian '+jjNama(S.njj)+' belum disimpan dan akan hilang. Lanjutkan?',go);else go();
 }
 /* Salin daftar dari jenjang lain ke layar (belum tersimpan sampai klik Simpan) */
 function jnSalin(){
   const lain=S.njj==='W'?'U':'W',c=$('jn-list');if(!c)return;
-  c.innerHTML=njJj(lain).map(jnRow).join('');
+  c.innerHTML=njJj(lain).map(jnRow).join('');jnTot();
   toast('Daftar disalin dari '+jjNama(lain)+'. Klik Simpan untuk menerapkan ke '+jjNama(S.njj)+'.','ok');
 }
 function saveJenis(){
@@ -9523,7 +9569,9 @@ function saveJenis(){
   if(!jenis.length)return toast('Minimal satu jenis penilaian','er');
   if(jenis.some(j=>!j.l||!(j.n>=1&&j.n<=20)))return toast('Nama jenis wajib diisi dan jumlah 1–20','er');
   if(jenis.some(j=>!(j.mn>=0)||!(j.mx>j.mn)))return toast('Skala tidak valid: batas atas harus lebih besar dari batas bawah','er');
-  if(jenis.some(j=>!(j.b>0&&j.b<=100)))return toast('Bobot nilai akhir harus lebih dari 0 dan maksimal 100','er');
+  if(jenis.some(j=>!(j.b>0&&j.b<=100)))return toast('Bobot nilai akhir (%) harus lebih dari 0 dan maksimal 100','er');
+  const totB=Math.round(jenis.reduce((a,j)=>a+j.b,0)*100)/100;
+  if(Math.abs(totB-100)>=0.01)return toast('Total bobot nilai akhir harus tepat 100% (saat ini '+totB+'%)','er');
   jenis.forEach(j=>{j.s=j.mn+'-'+j.mx;delete j.mn;delete j.mx;});
   const shrink=njJj(jj).some(o=>{const j=jenis.find(x=>x.k===o.k);return !j||j.n<o.n;});
   const go=()=>rpc('saveJenisNilai',{jj,jenis}).then(()=>{toast('Jenis penilaian '+jjNama(jj)+' tersimpan (berlaku untuk semua mapel kelas '+jjKls(jj)+')','ok');render(true);}).catch(e=>toast(e.message,'er'));
