@@ -10288,7 +10288,7 @@ function wkAiBar(ed){
   if(!ed)return '';
   const nd=WKR.siswa.filter(x=>x.drc).length;
   return `<div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 8px"><button class="btn ghost" ${WKAI?'disabled':''} onclick="wkAiIsi()">${WKAI?'AI menyusun… '+WKAI.n+'/'+WKAI.t:'Isi otomatis dengan AI'}</button>${nd?`<button class="btn pri" ${WKAI?'disabled':''} onclick="wkAiSimpan()">Simpan ${nd} draf AI</button>`:''}</div>`+
-    `<div class="mu" style="margin-bottom:10px">AI menyusun draf catatan wali kelas dari nilai, peringkat kelas, serta rekap absen semester (nama siswa tidak dikirim ke AI). Hanya isian yang masih kosong yang diisi. Sikap spiritual dan sosial dipilih manual di tab Sikap. Periksa dan sesuaikan sebelum menyimpan.</div>`;
+    `<div class="mu" style="margin-bottom:10px">AI menyusun draf catatan wali kelas dari nilai, peringkat kelas, serta rekap absen semester (nama siswa tidak dikirim ke AI). Hanya isian yang masih kosong yang diisi. Rekap absen semester yang belum diisi dianggap hadir penuh. Sikap spiritual dan sosial dipilih manual di tab Sikap. Periksa dan sesuaikan sebelum menyimpan.</div>`;
 }
 async function wkAiIsi(){
   if(WKAI)return;
@@ -10314,7 +10314,7 @@ async function wkAiIsi(){
       });
       WKAI.n=Math.min(target.length,i+per);render(true);
     }
-    toast(isi?('Draf AI terisi untuk '+isi+' siswa'+(lewat?'; '+lewat+' dilewati karena belum ada nilai maupun absen':'')+'. Periksa lalu simpan.'):'Tidak ada draf baru: belum ada nilai atau rekap absen semester untuk siswa yang isiannya kosong','ok');
+    toast(isi?('Draf AI terisi untuk '+isi+' siswa'+'. Periksa lalu simpan.'):'Tidak ada draf baru yang dihasilkan. Coba lagi','ok');
   }catch(e){toast(e.message,'er');}
   finally{WKAI=null;if(WKR===cur)render(true);}
 }
@@ -10330,6 +10330,12 @@ function wkAiSimpan(){
     cur.ringkas.catatan=cur.siswa.filter(wkCtIsi).length;
     toast('Draf AI tersimpan untuk '+dr.length+' siswa','ok');if(WKR===cur)render(true);
   }).catch(e=>toast(e.message,'er'));
+}
+/* Menggabungkan komponen catatan (belajar, sikap, disiplin, apresiasi, motivasi) menjadi satu paragraf tanpa label.
+   Komponen kosong dilewati; tiap bagian diberi tanda baca penutup bila belum ada, lalu disambung dengan spasi. */
+function wkAlir(ct){
+  return WK_CL.map(t=>String(ct[t[0]]||'').replace(/\s+/g,' ').trim()).filter(Boolean)
+    .map(x=>/[.!?\u2026]["')\u201d]?$/.test(x)?x:x+'.').join(' ');
 }
 /* Unduh Excel: satu berkas, empat sheet sesuai empat tab (Absen, Catatan, Sikap, Prestasi). Memuat isian yang tampil di layar, termasuk draf yang belum disimpan. */
 function wkXlsx(){
@@ -10347,9 +10353,9 @@ function wkXlsx(){
   // 1. Absen semester
   XLSX.utils.book_append_sheet(wb,mk('Rekap Absen Semester',['No','Nama siswa','Sakit','Izin','Alpa','Jumlah'],
     d.siswa.map((x,i)=>{const s=num(x.ab.s),iz=num(x.ab.i),a=num(x.ab.a),ada=wkAbIsi(x);return [i+1,x.n,s,iz,a,ada?(+s||0)+(+iz||0)+(+a||0):''];}),[5,34,9,9,9,9]),'Absen semester');
-  // 2. Catatan wali kelas
-  XLSX.utils.book_append_sheet(wb,mk('Catatan Wali Kelas',['No','Nama siswa'].concat(WK_CL.map(t=>t[1])),
-    d.siswa.map((x,i)=>[i+1,x.n].concat(WK_CL.map(t=>x.ct[t[0]]||''))),[5,34,48,48,48,48,48]),'Catatan wali kelas');
+  // 2. Catatan wali kelas: semua komponen digabung menjadi satu paragraf yang mengalir
+  XLSX.utils.book_append_sheet(wb,mk('Catatan Wali Kelas',['No','Nama siswa','Catatan wali kelas'],
+    d.siswa.map((x,i)=>[i+1,x.n,wkAlir(x.ct)]),[5,34,110]),'Catatan wali kelas');
   // 3. Sikap spiritual & sosial
   XLSX.utils.book_append_sheet(wb,mk('Sikap Spiritual dan Sosial',['No','Nama siswa','Predikat spiritual','Deskripsi spiritual','Predikat sosial','Deskripsi sosial'],
     d.siswa.map((x,i)=>[i+1,x.n,x.sk.sp.p||'',x.sk.sp.d||'',x.sk.so.p||'',x.sk.so.d||'']),[5,34,18,60,18,60]),'Sikap sosial & spiritual');
