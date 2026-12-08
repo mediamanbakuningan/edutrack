@@ -2138,7 +2138,6 @@ function tabsFor(r){
   if(r==='ADMIN'||r==='ADMIN_KESISWAAN'||r==='PIMPINAN')o.push({k:'kesprest',l:'Prestasi siswa',i:'ksp',g:'Kesiswaan'},{k:'keskegiatan',l:'Kegiatan siswa',i:'keg',g:'Kesiswaan'});
   if(r==='ADMIN'||r==='ADMIN_SARPRAS'||r==='PIMPINAN')o.push({k:'saraduadm',l:'Pengaduan sarana',i:'sar',g:'Sarana prasarana',b:(r!=='PIMPINAN'&&SPN&&SPN.a)||0},{k:'sarpinjamadm',l:'Peminjaman sarana',i:'box',g:'Sarana prasarana',b:(r!=='PIMPINAN'&&SPN&&SPN.p)||0},{k:'sarinven',l:'Inventaris sarana',i:'list',g:'Sarana prasarana'});
   if(r==='ADMIN'||r==='KURIKULUM'||r==='PIMPINAN')o.push({k:'nilai',l:'Nilai siswa',i:'edit',g:NIL});
-  if(r==='ADMIN'||r==='KURIKULUM'||r==='PIMPINAN')o.push({k:'wkrdm',l:'Catatan wali kelas',i:'clip',g:NIL});
   if(r==='ADMIN'||r==='KURIKULUM'||r==='TU')o.push({k:'nilaimgr',l:'Kelola penilaian',i:'list',g:NIL});
   if(r==='KURIKULUM')o.push({k:'pengkur',l:'Pengaturan',i:'gear',g:SET});
   if(r==='TU')o.push({k:'siswa',l:'Daftar siswa',i:'users',g:SET});
@@ -2276,7 +2275,7 @@ function navItems(){
       {k:'sarpinjam',l:'Pinjam sarana',i:'sarbox',on:v==='sarpinjam'},
       {k:'absmapel',l:'Absensi mapel',i:'checksq',on:v==='absmapel'},
       {k:'abseskul',l:'Absensi ekskul',i:'users',on:v==='abseskul'},
-      ...(hasR(u,'WALIKELAS')?[{k:'kesprest',l:'Prestasi siswa',i:'ksp',on:v==='kesprest'},{k:'wkrdm',l:'Catatan wali kelas',i:'clip',on:v==='wkrdm'}]:[]),
+      ...(hasR(u,'WALIKELAS')?[{k:'kesprest',l:'Prestasi siswa',i:'ksp',on:v==='kesprest'}]:[]),
       {k:'nilai',l:'Penilaian siswa',i:'edit',on:v==='nilai'},
       {k:'tahfidz',l:'Tahfidz',i:'book',on:v==='tahfidz'},
       {k:'inbox',l:'Usulan masuk',i:'inbox',on:v==='inbox',b:n},
@@ -2642,6 +2641,7 @@ function switchRole(r){
 }
 function go(k){
   cancelPend();if(k!=='kop')KED=null;
+  if(k==='wkrdm'){k='nilai';S.nlt='wali';WKR=null;WKRB=false;S.wkt='';}else if(k==='nilai')S.nlt='';
   if(k==='perangkat')PAL=null;
     if(k==='soal'){SUL=null;SQS=null;}
   if(k==='ujian'){SPKL=null;SPKK='';S.up='';S.ujt='';S.fus='';S.fjj='';S.fpl='';S.fnl='';HSL=null;SIM=null;}
@@ -2649,7 +2649,6 @@ function go(k){
   if(k==='absmapel'){AML=null;AMR=null;AMK=null;S.amd='';}
   if(k==='abseskul'){AXS=null;AXL=null;AXR=null;}
   if(k==='tahfidz')thReset();
-  if(k==='wkrdm'){WKR=null;WKRB=false;S.wkt='';}
   if(k==='izin'||k==='izinver'||k==='izinset'){IZL=null;S.iztab='';}
   if(k==='keslanggar'||k==='kespelanggaran'||k==='kesprest'||k==='kespoin'||k==='keskegiatan'){KSPL=null;KPLS=null;KJLS=null;KJWK='';KEGLS=null;S.kltab='';S.kjed='';}
   if(k==='saradu'||k==='sarpinjam'||k==='saraduadm'||k==='sarpinjamadm'||k==='sarinven'){SALS=null;SPLS=null;SILS=null;S.sat='';S.spt='';}
@@ -7429,6 +7428,8 @@ function rebuildGuruCard(gid){
 }
 
 const rolePick=sel=>`<label>Hak akses (boleh lebih dari satu)</label><div class="row" style="gap:6px 16px" onchange="wkTog()">${ROLE_PICK.map(r=>`<label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:500"><input type="checkbox" class="u-rs" value="${r}" ${sel.indexOf(r)>=0?'checked':''}>${esc(ROLE_L[r])}</label>`).join('')}</div>`;
+const jkSel=v=>`<label for="u-jk">Jenis kelamin</label><select id="u-jk" class="in"><option value="">— Pilih —</option><option value="L" ${v==='L'?'selected':''}>Laki-laki</option><option value="P" ${v==='P'?'selected':''}>Perempuan</option></select>`;
+const jkLabel=v=>v==='L'?'Laki-laki':v==='P'?'Perempuan':'';
 const pickedRoles=()=>[...document.querySelectorAll('.u-rs:checked')].map(e=>e.value);
 const kelasUnik=()=>{const m={};SW.forEach(s=>{if(s.k)m[String(s.k).toLowerCase()]=s.k;});return Object.keys(m).map(l=>m[l]).sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));};
 const wkField=sel=>`<div id="u-wk-w" style="display:${sel?'':'none'}"><label for="u-wk">Kelas binaan (wali kelas)</label><select id="u-wk" class="in"><option value="">— Pilih kelas —</option>${kelasUnik().map(k=>`<option ${k===sel?'selected':''}>${esc(k)}</option>`).join('')}</select></div>`;
@@ -7452,7 +7453,7 @@ function aUser(){
 function uDet(id){
   const g=G.find(x=>x.id===id);if(!g)return;
   modal('Detail user',
-    kv('Nama',esc(g.n))+kv('Username','<b>'+esc(g.u)+'</b>')+kv('Peran',roleBadge(rsOf(g).join(','))||'-')+(hasR(g,'WALIKELAS')?kv('Kelas binaan',g.wk?esc(kbLabel(g.wk)):'-'):'')+kv('Tugas aktif',hasR(g,'GURU')?String(units(g.id).length):'—')+kv('Status sandi',sdBadge(g)),
+    kv('Nama',esc(g.n))+kv('Jenis kelamin',esc(jkLabel(g.jk))||'-')+kv('Username','<b>'+esc(g.u)+'</b>')+kv('Peran',roleBadge(rsOf(g).join(','))||'-')+(hasR(g,'WALIKELAS')?kv('Kelas binaan',g.wk?esc(kbLabel(g.wk)):'-'):'')+kv('Tugas aktif',hasR(g,'GURU')?String(units(g.id).length):'—')+kv('Status sandi',sdBadge(g)),
     [{t:'Tutup',c:'ghost',f:()=>closeM()}]);
 }
 function uModal(id){
@@ -7461,10 +7462,11 @@ function uModal(id){
   modal(isEdit?'Ubah user':'Tambah user',
     isEdit
       ?`<p class="mu">${roleBadge(rsOf(g).join(','))}</p>`+
-       `<label for="u-n">Nama lengkap dan gelar</label><input id="u-n" class="in" value="${esc(g.n)}">`+(hasR(g,'ADMIN')?'':rolePick(rsOf(g))+wkField(g.wk||''))+
+       `<label for="u-n">Nama lengkap dan gelar</label><input id="u-n" class="in" value="${esc(g.n)}">`+jkSel(g.jk||'')+(hasR(g,'ADMIN')?'':rolePick(rsOf(g))+wkField(g.wk||''))+
        `<label for="u-u">Username</label><input id="u-u" class="in" value="${esc(g.u)}" autocomplete="off">`+
        `<label for="u-p">Kata sandi (kosongkan jika tidak diubah)</label><input id="u-p" class="in" type="text" autocomplete="off" placeholder="Biarkan kosong = tidak diubah">`
       :`<label for="u-n">Nama lengkap dan gelar</label><input id="u-n" class="in" placeholder="Contoh: Muhammad Nur Pauzi, S.Pd.">`+
+       jkSel('')+
        rolePick(['GURU'])+
        wkField('')+
        `<label for="u-p">Kata sandi (opsional)</label><input id="u-p" class="in" type="text" autocomplete="off" placeholder="Default: 123456">`,
@@ -7479,7 +7481,7 @@ function uModal(id){
       if(rs.indexOf('WALIKELAS')>=0&&!wkOf())return toast('Pilih kelas binaan untuk role Wali kelas','er');
       if(p&&p.length<6)return toast('Kata sandi minimal 6 karakter','er');
       closeM();
-      rpc('saveUser',{id:'',n,rs,p,wk:wkOf()}).then(res=>{
+      rpc('saveUser',{id:'',n,rs,p,wk:wkOf(),jk:$('u-jk').value}).then(res=>{
         const info=(res&&res.info)||{};
         render();
         modal('Username dibuat otomatis',
@@ -7495,7 +7497,7 @@ function uModal(id){
       if(rs&&!rs.length)return toast('Pilih minimal satu hak akses','er');
       if(rs&&rs.indexOf('WALIKELAS')>=0&&rs.indexOf('GURU')<0)return toast('Role Wali kelas hanya bisa disematkan pada user dengan hak akses Guru','er');
       if(rs&&rs.indexOf('WALIKELAS')>=0&&!wkOf())return toast('Pilih kelas binaan untuk role Wali kelas','er');
-      closeM();run('saveUser',{id,n,u:uu,p,rs,wk:wkOf()},'Data user tersimpan');
+      closeM();run('saveUser',{id,n,u:uu,p,rs,wk:wkOf(),jk:$('u-jk').value},'Data user tersimpan');
     }
   }}]);
 }
@@ -8847,7 +8849,15 @@ function naUpd(el){
 function nlMark(el){const k=kkmOf(MP.find(x=>x.id===S.nm));el.classList.toggle('kk-lo',nlLow(el.value,k,skalaJ(el.dataset.k)));naUpd(el);}
 const mpAmpuTxt=m=>{const gs=mpGuru(m);if(!gs.length)return'';const ap=(m&&m.ap)||[];if(!ap.length)return gs.map(id=>gname(id)).join(', ');return gs.map(id=>{const ks=[];ap.filter(a=>a.g===id).forEach(a=>(a.k||[]).forEach(k=>{if(ks.indexOf(k)<0)ks.push(k);}));return gname(id)+(ks.length?' ('+ks.join(', ')+')':' (semua kelas)');}).join(' · ');};
 
+/* Tab di halaman Penilaian siswa: Nilai siswa | Catatan wali kelas */
+const wkTabOk=()=>S.user.r==='GURU'?!!waliKelasSaya():['ADMIN','KURIKULUM','PIMPINAN'].indexOf(S.user.r)>=0;
+const nilOnWali=()=>S.nlt==='wali'&&wkTabOk();
+function nilTab(t){S.nlt=t;render(true);}
 function vNilai(){
+  const bar=wkTabOk()?`<div class="dnav dtabs" style="margin:0 0 12px">`+[['','Nilai siswa'],['wali','Catatan wali kelas']].map(t=>`<button class="btn ${nilOnWali()===(t[0]==='wali')?'pri':'ghost'}" onclick="nilTab('${t[0]}')">${t[1]}</button>`).join('')+`</div>`:'';
+  return bar+(nilOnWali()?vWkRdm():vNilaiMapel());
+}
+function vNilaiMapel(){
   const gur=S.user.r==='GURU';
   const mpAll=MP.filter(m=>!gur||mpMine(m,S.user.id));
   if(S.nm&&!mpAll.some(m=>m.id===S.nm))S.nm='';
@@ -10170,7 +10180,7 @@ function vWkRdm(){
   const d=WKR,tab=S.wkt||'absen',ed=!!d.edit,r=d.ringkas||{siswa:0,absen:0,catatan:0,sikap:0,prestasi:0};
   const flt=`<div class="row" style="margin:12px 0 4px;gap:8px;flex-wrap:wrap"><select class="in" aria-label="Semester" onchange="S.wks=this.value;WKR=null;render(true)">${(d.sems||[]).map(s=>`<option value="${esc(s)}" ${s===d.sem?'selected':''}>Semester ${esc(s)}</option>`).join('')}</select>`+
     (wali?`<span class="tag">${esc(kbLabel(d.kelas))}</span>`:`<select class="in" aria-label="Kelas" onchange="S.wkk=this.value;WKR=null;render(true)">${kelasUnik().map(k=>`<option value="${esc(k)}" ${k===d.kelas?'selected':''}>${esc(kbLabel(k))}</option>`).join('')}</select>`)+
-    `</div><div class="mu" style="margin-bottom:8px">Periode ${esc(tglS(d.dari))} – ${esc(tglS(d.sampai))}${ed?'':' · Hanya dapat dilihat'}</div>`;
+    `<button class="btn ghost" onclick="wkXlsx()">Unduh Excel</button></div><div class="mu" style="margin-bottom:8px">Periode ${esc(tglS(d.dari))} – ${esc(tglS(d.sampai))}${ed?'':' · Hanya dapat dilihat'}</div>`;
   const st=(l,v)=>`<div class="stat ${r.siswa&&v>=r.siswa?'ok':'wa'}"><b>${v}/${r.siswa}</b><span>${l}</span></div>`;
   const stats=`<div class="stats">${st('Absen terisi',r.absen)}${st('Catatan terisi',r.catatan)}${st('Sikap lengkap',r.sikap)}<div class="stat ok"><b>${r.prestasi}</b><span>Siswa berprestasi</span></div></div>`;
   const tabs=`<div class="dnav dtabs" style="margin:12px 0">`+[['absen','Absen semester'],['catatan','Catatan wali kelas'],['sikap','Sikap sosial & spiritual'],['prestasi','Prestasi ('+(d.pr||[]).length+')']]
@@ -10178,7 +10188,7 @@ function vWkRdm(){
   let body;
   if(tab==='prestasi')body=wkTabPrestasi(d,ed);
   else if(!(d.siswa||[]).length)body=`<div class="card mu">Belum ada siswa di kelas ini.</div>`;
-  else body=tab==='catatan'?wkAiBar(ed)+wkTabCatatan(d,ed):tab==='sikap'?wkAiBar(ed)+wkTabSikap(d,ed):wkTabAbsen(d,ed);
+  else body=tab==='catatan'?wkAiBar(ed)+wkTabCatatan(d,ed):tab==='sikap'?wkTabSikap(d,ed):wkTabAbsen(d,ed);
   return head+flt+stats+tabs+body;
 }
 function wkTabAbsen(d,ed){
@@ -10235,14 +10245,29 @@ function wkTabSikap(d,ed){
   return `<div class="card tw"><table><thead><tr><th>No<th>Nama siswa<th>Sikap spiritual<th>Sikap sosial<th>Aksi</thead><tbody>`+
     d.siswa.map((x,i)=>`<tr><td>${i+1}<td><b>${esc(x.n)}</b>${dr(x)}<td>${pk(x.sk.sp.p)}<td>${pk(x.sk.so.p)}<td class="nw">${aksi(x)}</tr>`).join('')+`</tbody></table></div>`;
 }
+/* Deskripsi sikap otomatis: dipilih dari templat server (WKR.sikapT) menurut predikat. Varian dipilih tetap per siswa (hash id, sama dengan server). */
+const wkSikapHash=t=>{let h=0;t=String(t||'');for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h;};
+function wkSikapDesk(jenis,pred,sid){
+  const T=(WKR&&WKR.sikapT)||{},l=T[jenis]&&T[jenis][pred];
+  return l&&l.length?l[wkSikapHash(sid)%l.length]:'';
+}
 function wkSikapM(id){
   const x=WKR.siswa.find(s=>s.id===id);if(!x)return;const ed=!!WKR.edit,P=WKR.predikat||[];
-  const sel=(i,v)=>`<select id="${i}" class="in" ${ed?'':'disabled'}><option value="">— Pilih predikat —</option>${P.map(p=>`<option ${v===p?'selected':''}>${esc(p)}</option>`).join('')}</select>`;
-  const ta=(i,v)=>`<textarea id="${i}" class="in" rows="2" maxlength="500" ${ed?'':'disabled'} placeholder="Deskripsi capaian sikap (opsional)">${esc(v)}</textarea>`;
+  const sel=(i,v,j)=>`<select id="${i}" class="in" ${ed?'':'disabled'} onchange="wkSikapPilih('${j}','${esc(id)}')"><option value="">— Pilih predikat —</option>${P.map(p=>`<option ${v===p?'selected':''}>${esc(p)}</option>`).join('')}</select>`;
+  // data-auto = teks otomatis terakhir; bila deskripsi masih sama dengan itu, ia boleh diganti otomatis saat predikat diubah
+  const ta=(i,v,j,pred)=>{const au=v&&v===wkSikapDesk(j,pred,id)?v:'';return `<textarea id="${i}" class="in" rows="3" maxlength="500" data-auto="${esc(au)}" ${ed?'':'disabled'} placeholder="Deskripsi muncul otomatis setelah predikat dipilih; boleh diubah">${esc(v)}</textarea>`;};
+  const re=j=>ed?`<button type="button" class="btn ghost sm" style="margin-top:6px" onclick="wkSikapPilih('${j}','${esc(id)}',1)">Pakai deskripsi otomatis</button>`:'';
   modal('Sikap spiritual & sosial — '+x.n,
-    `<label for="wks-sp">Sikap spiritual</label>${sel('wks-sp',x.sk.sp.p)}${ta('wks-spd',x.sk.sp.d)}`+
-    `<label for="wks-so">Sikap sosial</label>${sel('wks-so',x.sk.so.p)}${ta('wks-sod',x.sk.so.d)}`,
+    `<label for="wks-sp">Sikap spiritual</label>${sel('wks-sp',x.sk.sp.p,'sp')}${ta('wks-spd',x.sk.sp.d,'sp',x.sk.sp.p)}${re('sp')}`+
+    `<label for="wks-so">Sikap sosial</label>${sel('wks-so',x.sk.so.p,'so')}${ta('wks-sod',x.sk.so.d,'so',x.sk.so.p)}${re('so')}`+
+    (ed?`<div class="mu mt">Pilih predikat, deskripsi terisi otomatis. Deskripsi yang sudah Anda ubah sendiri tidak ditimpa saat predikat diganti (kecuali memakai tombol "Pakai deskripsi otomatis").</div>`:''),
     ed?[CANCEL,{t:'Simpan',c:'pri',f:()=>wkSikapSimpan(id)}]:[{t:'Tutup',c:'ghost',f:()=>closeM()}]);
+}
+function wkSikapPilih(j,id,paksa){
+  const se=$(j==='sp'?'wks-sp':'wks-so'),ta=$(j==='sp'?'wks-spd':'wks-sod');if(!se||!ta)return;
+  const cur=ta.value.trim(),teks=wkSikapDesk(j,se.value,id);
+  if(paksa&&!se.value)return toast('Pilih predikat terlebih dahulu','er');
+  if(paksa||!cur||cur===ta.dataset.auto){ta.value=teks;ta.dataset.auto=teks;}
 }
 function wkSikapSimpan(id){
   const x=WKR.siswa.find(s=>s.id===id);if(!x)return;const g=i=>($(i)||{}).value||'';
@@ -10258,19 +10283,19 @@ function wkTabPrestasi(d,ed){
   return head+`<div class="mcl">${pr.map(x=>kesPrestCard(x,btns)).join('')}</div>`;
 }
 
-/* Isi otomatis catatan & sikap sosial dengan AI dari nilai dan rekap absen semester. Hasil berupa DRAF: baru tersimpan setelah wali kelas menekan Simpan. */
+/* Isi otomatis catatan dengan AI dari nilai, peringkat, dan rekap absen semester (sikap spiritual & sosial TIDAK diisi AI: predikat manual, deskripsi dari templat). Hasil berupa DRAF: baru tersimpan setelah wali kelas menekan Simpan. */
 function wkAiBar(ed){
   if(!ed)return '';
-  const nd=WKR.siswa.filter(x=>x.drc||x.drs).length;
+  const nd=WKR.siswa.filter(x=>x.drc).length;
   return `<div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 8px"><button class="btn ghost" ${WKAI?'disabled':''} onclick="wkAiIsi()">${WKAI?'AI menyusun… '+WKAI.n+'/'+WKAI.t:'Isi otomatis dengan AI'}</button>${nd?`<button class="btn pri" ${WKAI?'disabled':''} onclick="wkAiSimpan()">Simpan ${nd} draf AI</button>`:''}</div>`+
-    `<div class="mu" style="margin-bottom:10px">AI menyusun draf catatan wali kelas dan sikap sosial dari nilai serta rekap absen semester (nama siswa tidak dikirim ke AI). Hanya isian yang masih kosong yang diisi, dan sikap spiritual tetap diisi manual. Periksa dan sesuaikan sebelum menyimpan.</div>`;
+    `<div class="mu" style="margin-bottom:10px">AI menyusun draf catatan wali kelas dari nilai, peringkat kelas, serta rekap absen semester (nama siswa tidak dikirim ke AI). Hanya isian yang masih kosong yang diisi. Sikap spiritual dan sosial dipilih manual di tab Sikap. Periksa dan sesuaikan sebelum menyimpan.</div>`;
 }
 async function wkAiIsi(){
   if(WKAI)return;
   const cur=WKR;
-  const kosong=x=>!x.ct.b||!x.ct.s||!x.ct.d||!x.ct.m||!x.sk.so.p||!x.sk.so.d;
+  const kosong=x=>!x.ct.b||!x.ct.s||!x.ct.d||!x.ct.m;
   const target=cur.siswa.filter(kosong);
-  if(!target.length)return toast('Semua isian catatan dan sikap sosial sudah terisi','er');
+  if(!target.length)return toast('Semua isian catatan sudah terisi','er');
   const ab={};cur.siswa.forEach(x=>{ab[x.id]={s:x.ab.s,i:x.ab.i,a:x.ab.a};});
   const per=5;let isi=0,lewat=0;
   WKAI={n:0,t:target.length};render(true);
@@ -10283,12 +10308,9 @@ async function wkAiIsi(){
       const inf=r.info||{};lewat+=(inf.skip||[]).length;
       (inf.rows||[]).forEach(o=>{
         const x=cur.siswa.find(y=>y.id===o.id);if(!x)return;
-        let c1=false,c2=false;
+        let c1=false;
         [['b','b'],['s','s'],['d','d'],['a','a'],['m','m']].forEach(k=>{if(!x.ct[k[0]]&&o[k[1]]){x.ct[k[0]]=o[k[1]];c1=true;}});
-        if(!x.sk.so.p&&o.so){x.sk.so.p=o.so;c2=true;}
-        if(!x.sk.so.d&&o.sod){x.sk.so.d=o.sod;c2=true;}
-        if(c1)x.drc=1;if(c2)x.drs=1;
-        if(c1||c2)isi++;
+        if(c1){x.drc=1;isi++;}
       });
       WKAI.n=Math.min(target.length,i+per);render(true);
     }
@@ -10297,22 +10319,53 @@ async function wkAiIsi(){
   finally{WKAI=null;if(WKR===cur)render(true);}
 }
 function wkAiSimpan(){
-  const cur=WKR,dr=cur.siswa.filter(x=>x.drc||x.drs);
+  const cur=WKR,dr=cur.siswa.filter(x=>x.drc);
   if(!dr.length)return;
   const rc=dr.filter(x=>x.drc).map(x=>({id:x.id,b:x.ct.b,s:x.ct.s,d:x.ct.d,a:x.ct.a,m:x.ct.m}));
-  const rs=dr.filter(x=>x.drs).map(x=>({id:x.id,sp:x.sk.sp.p,spd:x.sk.sp.d,so:x.sk.so.p,sod:x.sk.so.d}));
   const jalan=async()=>{
     if(rc.length)await rpc('wkSimpan',{bagian:'catatan',sem:cur.sem,kelas:cur.kelas,rows:rc});
-    if(rs.length)await rpc('wkSimpan',{bagian:'sikap',sem:cur.sem,kelas:cur.kelas,rows:rs});
   };
   jalan().then(()=>{
-    dr.forEach(x=>{x.drc=0;x.drs=0;});
-    cur.ringkas.catatan=cur.siswa.filter(wkCtIsi).length;cur.ringkas.sikap=cur.siswa.filter(y=>y.sk.sp.p&&y.sk.so.p).length;
+    dr.forEach(x=>{x.drc=0;});
+    cur.ringkas.catatan=cur.siswa.filter(wkCtIsi).length;
     toast('Draf AI tersimpan untuk '+dr.length+' siswa','ok');if(WKR===cur)render(true);
   }).catch(e=>toast(e.message,'er'));
 }
+/* Unduh Excel: satu berkas, empat sheet sesuai empat tab (Absen, Catatan, Sikap, Prestasi). Memuat isian yang tampil di layar, termasuk draf yang belum disimpan. */
+function wkXlsx(){
+  if(needX())return;
+  const d=WKR;if(!d||!d.siswa)return toast('Data belum dimuat','er');
+  if(!d.siswa.length)return toast('Belum ada siswa di kelas ini','er');
+  const info=(t)=>[[t],['Kelas '+d.kelas+' \u00b7 Semester '+d.sem+' \u00b7 Periode '+tglS(d.dari)+' \u2013 '+tglS(d.sampai)],[]];
+  const num=v=>{if(v===''||v===null||v===undefined)return'';const x=+String(v);return isNaN(x)?String(v):x;};
+  const mk=(judul,head,rows,w)=>{
+    const ws=XLSX.utils.aoa_to_sheet(info(judul).concat([head],rows));
+    ws['!cols']=w.map(c=>({wch:c}));
+    return ws;
+  };
+  const wb=XLSX.utils.book_new();
+  // 1. Absen semester
+  XLSX.utils.book_append_sheet(wb,mk('Rekap Absen Semester',['No','Nama siswa','Sakit','Izin','Alpa','Jumlah'],
+    d.siswa.map((x,i)=>{const s=num(x.ab.s),iz=num(x.ab.i),a=num(x.ab.a),ada=wkAbIsi(x);return [i+1,x.n,s,iz,a,ada?(+s||0)+(+iz||0)+(+a||0):''];}),[5,34,9,9,9,9]),'Absen semester');
+  // 2. Catatan wali kelas
+  XLSX.utils.book_append_sheet(wb,mk('Catatan Wali Kelas',['No','Nama siswa'].concat(WK_CL.map(t=>t[1])),
+    d.siswa.map((x,i)=>[i+1,x.n].concat(WK_CL.map(t=>x.ct[t[0]]||''))),[5,34,48,48,48,48,48]),'Catatan wali kelas');
+  // 3. Sikap spiritual & sosial
+  XLSX.utils.book_append_sheet(wb,mk('Sikap Spiritual dan Sosial',['No','Nama siswa','Predikat spiritual','Deskripsi spiritual','Predikat sosial','Deskripsi sosial'],
+    d.siswa.map((x,i)=>[i+1,x.n,x.sk.sp.p||'',x.sk.sp.d||'',x.sk.so.p||'',x.sk.so.d||'']),[5,34,18,60,18,60]),'Sikap sosial & spiritual');
+  // 4. Prestasi
+  const pr=(d.pr||[]).slice().sort((a,b)=>String(a.sn).localeCompare(String(b.sn),'id')||String(a.t).localeCompare(String(b.t)));
+  const wsP=pr.length
+    ?mk('Prestasi Siswa',['No','Nama siswa','Kelas','Prestasi','Jenis','Tingkat','Juara','Tanggal','Keterangan','Pencatat'],
+        pr.map((x,i)=>[i+1,x.sn,x.k||'',x.jd||'',x.pj||'',x.tg||'',x.jr||'',x.t?tglS(x.t):'',x.ke||'',x.ol||'']),[5,30,9,36,14,14,16,16,40,24])
+    :mk('Prestasi Siswa',['Keterangan'],[['Belum ada prestasi siswa pada semester ini']],[48]);
+  XLSX.utils.book_append_sheet(wb,wsP,'Prestasi');
+  const safe=x=>String(x).replace(/[\\\/:*?"<>|]+/g,'-').trim();
+  XLSX.writeFile(wb,'catatan-wali-kelas-'+safe(d.kelas)+'-semester-'+safe(d.sem)+'.xlsx');
+  toast('Excel catatan wali kelas diunduh (4 sheet)','ok');
+}
 function kesPrestAfter(){
-  if((S.user.r==='GURU'?S.view:S.tab)==='wkrdm'){WKR=null;render(true);}
+  if((S.user.r==='GURU'?S.view:S.tab)==='nilai'&&nilOnWali()){WKR=null;render(true);}
   else{KPLS=null;kesPrestLoad();}
 }
 /* Portal wali murid: catatan wali kelas per semester */
