@@ -2138,6 +2138,7 @@ function tabsFor(r){
   if(r==='ADMIN'||r==='ADMIN_KESISWAAN'||r==='PIMPINAN')o.push({k:'kesprest',l:'Prestasi siswa',i:'ksp',g:'Kesiswaan'},{k:'keskegiatan',l:'Kegiatan siswa',i:'keg',g:'Kesiswaan'});
   if(r==='ADMIN'||r==='ADMIN_SARPRAS'||r==='PIMPINAN')o.push({k:'saraduadm',l:'Pengaduan sarana',i:'sar',g:'Sarana prasarana',b:(r!=='PIMPINAN'&&SPN&&SPN.a)||0},{k:'sarpinjamadm',l:'Peminjaman sarana',i:'box',g:'Sarana prasarana',b:(r!=='PIMPINAN'&&SPN&&SPN.p)||0},{k:'sarinven',l:'Inventaris sarana',i:'list',g:'Sarana prasarana'});
   if(r==='ADMIN'||r==='KURIKULUM'||r==='PIMPINAN')o.push({k:'nilai',l:'Nilai siswa',i:'edit',g:NIL});
+  if(r==='ADMIN'||r==='KURIKULUM'||r==='PIMPINAN')o.push({k:'wkrdm',l:'Catatan wali kelas',i:'clip',g:NIL});
   if(r==='ADMIN'||r==='KURIKULUM'||r==='TU')o.push({k:'nilaimgr',l:'Kelola penilaian',i:'list',g:NIL});
   if(r==='KURIKULUM')o.push({k:'pengkur',l:'Pengaturan',i:'gear',g:SET});
   if(r==='TU')o.push({k:'siswa',l:'Daftar siswa',i:'users',g:SET});
@@ -2255,6 +2256,7 @@ function navItems(){
       {k:'wabs',l:'Absensi',i:'chk',on:S.tab==='wabs'},
       {k:'wlvg',l:'Pelanggaran',i:'kes',on:S.tab==='wlvg'},
       {k:'wprs',l:'Prestasi',i:'ksp',on:S.tab==='wprs'},
+      {k:'wcat',l:'Catatan wali kelas',i:'clip',on:S.tab==='wcat'},
       {k:'wthf',l:'Tahfidz',i:'book',on:S.tab==='wthf'}
     ];
   }
@@ -2274,7 +2276,7 @@ function navItems(){
       {k:'sarpinjam',l:'Pinjam sarana',i:'sarbox',on:v==='sarpinjam'},
       {k:'absmapel',l:'Absensi mapel',i:'checksq',on:v==='absmapel'},
       {k:'abseskul',l:'Absensi ekskul',i:'users',on:v==='abseskul'},
-      ...(hasR(u,'WALIKELAS')?[{k:'kesprest',l:'Prestasi siswa',i:'ksp',on:v==='kesprest'}]:[]),
+      ...(hasR(u,'WALIKELAS')?[{k:'kesprest',l:'Prestasi siswa',i:'ksp',on:v==='kesprest'},{k:'wkrdm',l:'Catatan wali kelas',i:'clip',on:v==='wkrdm'}]:[]),
       {k:'nilai',l:'Penilaian siswa',i:'edit',on:v==='nilai'},
       {k:'tahfidz',l:'Tahfidz',i:'book',on:v==='tahfidz'},
       {k:'inbox',l:'Usulan masuk',i:'inbox',on:v==='inbox',b:n},
@@ -2467,7 +2469,7 @@ const MBN={
   ADMIN_KESISWAAN:{c:'kesprest',s:['dbd','keskegiatan']},
   WALIMURID:{c:'wabs',s:['dash','wnilai','wlvg']}
 };
-const MBL={wjdw:'Jadwal',dbd:'Beranda',rklap:'Rekap',dash:'Tugas',nilai:'Nilai',absen:'Absen Guru',absmapel:'Absen Mapel',abseskul:'Ekskul',izinver:'Izin',izinset:'Izin',bksesi:'Konseling',bksp:'Surat',jadwal:'Jadwal',rekapabs:'Rekap',kespelanggaran:'Pelanggaran',kespoin:'Poin',saraduadm:'Aduan',sarpinjamadm:'Pinjam',sarinven:'Inventaris',kesprest:'Prestasi',keskegiatan:'Kegiatan',wabs:'Absensi',wnilai:'Nilai',wlvg:'Pelanggaran'};
+const MBL={wjdw:'Jadwal',dbd:'Beranda',rklap:'Rekap',dash:'Tugas',nilai:'Nilai',absen:'Absen Guru',absmapel:'Absen Mapel',abseskul:'Ekskul',izinver:'Izin',izinset:'Izin',bksesi:'Konseling',bksp:'Surat',jadwal:'Jadwal',rekapabs:'Rekap',kespelanggaran:'Pelanggaran',kespoin:'Poin',wkrdm:'Catatan',saraduadm:'Aduan',sarpinjamadm:'Pinjam',sarinven:'Inventaris',kesprest:'Prestasi',keskegiatan:'Kegiatan',wabs:'Absensi',wnilai:'Nilai',wlvg:'Pelanggaran'};
 function mbnMore(f){
   const o=typeof f==='boolean'?f:!document.body.classList.contains('mbn-open');
   document.body.classList.toggle('mbn-open',o);
@@ -2528,7 +2530,7 @@ const NAVK={
   keslanggar:'kea',kespelanggaran:'kea',kespoin:'kea',
   kesprest:'ksw',keskegiatan:'ksw',
   saradu:'sar',sarpinjam:'sar',saraduadm:'sar',sarpinjamadm:'sar',sarinven:'sar',
-  nilai:'nil',nilaimgr:'nil',
+  nilai:'nil',nilaimgr:'nil',wkrdm:'nil',
   pengaturan:'set',pengkur:'set',user:'set',siswa:'set',kop:'set',log:'set'
 };
 let NVO=[],NVL='';
@@ -2647,6 +2649,7 @@ function go(k){
   if(k==='absmapel'){AML=null;AMR=null;AMK=null;S.amd='';}
   if(k==='abseskul'){AXS=null;AXL=null;AXR=null;}
   if(k==='tahfidz')thReset();
+  if(k==='wkrdm'){WKR=null;WKRB=false;S.wkt='';}
   if(k==='izin'||k==='izinver'||k==='izinset'){IZL=null;S.iztab='';}
   if(k==='keslanggar'||k==='kespelanggaran'||k==='kesprest'||k==='kespoin'||k==='keskegiatan'){KSPL=null;KPLS=null;KJLS=null;KJWK='';KEGLS=null;S.kltab='';S.kjed='';}
   if(k==='saradu'||k==='sarpinjam'||k==='saraduadm'||k==='sarpinjamadm'||k==='sarinven'){SALS=null;SPLS=null;SILS=null;S.sat='';S.spt='';}
@@ -2706,7 +2709,7 @@ function gsCall(action,token,p){
   return fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:action,token:token||null,p:p||{}})})
     .then(res=>{if(!res.ok)throw new Error('Koneksi gagal ('+res.status+')');lpBump(70);return res.json();}).then(d=>{lpBump(90);return d;});
 }
-const SVW={};"fotoSimpan pidCfgSave ruangUrut ruangSave ruangPinReset ruangDel jadwalRuangSave jadwalRuangDel soalPaketSave soalPaketProyektor soalPaketKelas soalPaketMateri soalPaketDel soalPaketMassal soalUjianBuat soalUjianAtur soalUjianBatas soalFormStatus soalFormNilai saveLaporan kirimUsulan paJenisSave paJenisDel savePA delPA soJenisSave soJenisDel soUSave soUDel soUGabung absMapelSave absEkskulSave absEkskulSaveMaster absEkskulAnggota absEkskulDel tahSave tahMateriSave tahMateriDel izinAjukan izinBatal izinVerif izinSetujui bkSesiSave bkSesiDel bkPerjanjianSave bkPerjanjianDel sarItemSave sarItemDel sarAduan sarAduanBatal sarAduanProses sarAduanSelesai sarPinjam sarPinjamBatal sarPinjamAksi sarPinjamSerah sarPinjamKembali kesJenisSave kesJenisDel kesLanggar kesLanggarBatal kesLanggarProses kesLanggarSelesai kesPrestSave kesPrestDel kesKegSave kesKegDel ubahAkun returnDraft setPeriode addPeriode deletePeriode toggleKunci saveJadwal saveAbsensi saveTugas toggleTugas saveKop delKop setKopUtama saveCfg saveNt delNt saveUser resetUsername resetUsernameMassal resetSandiMassal resetSandi delUser importGuru saveTemplate delTemplate saveNilai saveJenisNilai saveMapel importMapel delMapel jadwalCfgSave jadwalMapelSave importSiswa saveSiswa delSiswa delKelas".split(' ').forEach(x=>{SVW[x]=1;});
+const SVW={};"wkSimpan fotoSimpan pidCfgSave ruangUrut ruangSave ruangPinReset ruangDel jadwalRuangSave jadwalRuangDel soalPaketSave soalPaketProyektor soalPaketKelas soalPaketMateri soalPaketDel soalPaketMassal soalUjianBuat soalUjianAtur soalUjianBatas soalFormStatus soalFormNilai saveLaporan kirimUsulan paJenisSave paJenisDel savePA delPA soJenisSave soJenisDel soUSave soUDel soUGabung absMapelSave absEkskulSave absEkskulSaveMaster absEkskulAnggota absEkskulDel tahSave tahMateriSave tahMateriDel izinAjukan izinBatal izinVerif izinSetujui bkSesiSave bkSesiDel bkPerjanjianSave bkPerjanjianDel sarItemSave sarItemDel sarAduan sarAduanBatal sarAduanProses sarAduanSelesai sarPinjam sarPinjamBatal sarPinjamAksi sarPinjamSerah sarPinjamKembali kesJenisSave kesJenisDel kesLanggar kesLanggarBatal kesLanggarProses kesLanggarSelesai kesPrestSave kesPrestDel kesKegSave kesKegDel ubahAkun returnDraft setPeriode addPeriode deletePeriode toggleKunci saveJadwal saveAbsensi saveTugas toggleTugas saveKop delKop setKopUtama saveCfg saveNt delNt saveUser resetUsername resetUsernameMassal resetSandiMassal resetSandi delUser importGuru saveTemplate delTemplate saveNilai saveJenisNilai saveMapel importMapel delMapel jadwalCfgSave jadwalMapelSave importSiswa saveSiswa delSiswa delKelas".split(' ').forEach(x=>{SVW[x]=1;});
 const SVP={v:0,t:0,n:0,h:0};
 const svLabel=a=>a==='soalUjianBuat'?'Membuat ujian\u2026':a==='soalUjianAtur'?'Menyimpan durasi\u2026':a==='soalUjianBatas'?'Menyimpan pembatasan\u2026':a==='soalFormNilai'?'Menyimpan nilai ke menu Nilai\u2026':a==='soalFormStatus'?'Mengubah status Form\u2026':a==='soalPaketMassal'?'Memproses paket soal\u2026':a==='pindahRole'?'Beralih ke '+(ROLE_L[S.ar]||'role lain')+'\u2026':/^del|Del$|^deletePeriode$/.test(a)?'Menghapus data\u2026':/^import/.test(a)?'Mengimpor data\u2026':'Menyimpan data\u2026';
 function svEl(){
@@ -5013,7 +5016,7 @@ function vAdmin(){
   if(S.user.mc){setTimeout(autoAkun,80);return`<div class="card"><h2>Keamanan akun</h2><p class="mu mt">Anda wajib mengganti kata sandi bawaan sebelum dapat menggunakan aplikasi. Username bawaan juga dapat Anda ubah.</p><button class="btn pri" style="margin-top:16px" onclick="akunM()">Atur akun sekarang</button></div>`;}
   const al=tabsFor(S.user.r).map(t=>t.k);
   if(al.indexOf(S.tab)<0)S.tab=al[0]||'dbd';
-  return({dbd:vHome,rklap:vDbd,pengaturan:aCfg,absen:aAbsen,jadwal:aJadwal,usulan:aUsulan,tugas:aTugas,user:aUser,kop:aKop,tpl:aTpl,log:aLog,nilai:vNilai,nilaimgr:aNilaiMgr,siswa:aNilaiSw,pengkur:aPengKur,tahfidz:vTahfidz,perangkat:vPerangkat,soal:vSoal,pengmateri:vPengMateri,ujian:vUjian,absmapel:vAbsMapel,abseskul:vAbsEkskul,izinver:vIzinAdmin,izinset:vIzinAdmin,bksesi:vBKSesi,bksp:vBKSP,saraduadm:vSarAduanAdmin,sarpinjamadm:vSarPinjamAdmin,sarinven:vSarInven,kespelanggaran:vKesLanggarAdmin,kesprest:vKesPrest,kespoin:vKesPoin,keskegiatan:vKesKeg}[S.tab]||vHome)();
+  return({dbd:vHome,rklap:vDbd,pengaturan:aCfg,absen:aAbsen,jadwal:aJadwal,usulan:aUsulan,tugas:aTugas,user:aUser,kop:aKop,tpl:aTpl,log:aLog,nilai:vNilai,nilaimgr:aNilaiMgr,siswa:aNilaiSw,pengkur:aPengKur,tahfidz:vTahfidz,perangkat:vPerangkat,soal:vSoal,pengmateri:vPengMateri,ujian:vUjian,absmapel:vAbsMapel,abseskul:vAbsEkskul,izinver:vIzinAdmin,izinset:vIzinAdmin,bksesi:vBKSesi,bksp:vBKSP,saraduadm:vSarAduanAdmin,sarpinjamadm:vSarPinjamAdmin,sarinven:vSarInven,kespelanggaran:vKesLanggarAdmin,kesprest:vKesPrest,wkrdm:vWkRdm,kespoin:vKesPoin,keskegiatan:vKesKeg}[S.tab]||vHome)();
 }
 
 /* ===== Beranda: pengumuman terbaru ===== */
@@ -5262,7 +5265,7 @@ function homeCards(){
   const SC=(l,i,k)=>out.push({l,v:null,s:'',i,k,t:''});
   const lapCards=()=>{const x=lap();C('Laporan lengkap',x.ok,'dari '+x.n+' guru'+(pl?' · '+pl:''),'task','rklap','ok',x.n?Math.round(x.ok/x.n*100):0);C('Belum isi laporan',x.bl,x.sb+' guru baru sebagian','dash','rklap',x.bl?'er':'ok');};
   if(r==='ADMIN'){lapCards();C('Izin perlu diverifikasi',izm,'Menunggu verifikasi','izin','izinver',izm?'wa':'');C('Izin perlu persetujuan',izv,'Menunggu persetujuan','izin','izinset',izv?'wa':'');C('Pelanggaran baru',ksl,'Perlu ditinjau','kes','kespelanggaran',ksl?'er':'');C('Pengaduan sarana',spa,'Menunggu tindak lanjut','sar','saraduadm',spa?'wa':'');C('Peminjaman sarana',spp,'Menunggu proses','sarbox','sarpinjamadm',spp?'wa':'');C('Usulan masuk',usl,'Periode ini','inbox','usulan');}
-  else if(r==='KURIKULUM'){lapCards();C('Izin perlu diverifikasi',izm,'Menunggu verifikasi','izin','izinver',izm?'wa':'');C('Usulan masuk',usl,'Periode ini','inbox','usulan');}
+  else if(r==='KURIKULUM'){SC('Catatan wali kelas','clip','wkrdm');lapCards();C('Izin perlu diverifikasi',izm,'Menunggu verifikasi','izin','izinver',izm?'wa':'');C('Usulan masuk',usl,'Periode ini','inbox','usulan');}
   else if(r==='PIMPINAN'){lapCards();C('Izin perlu persetujuan',izv,'Menunggu persetujuan','izin','izinset',izv?'wa':'');C('Usulan masuk',usl,'Periode ini','inbox','usulan');}
   else if(r==='TU'){C('Izin perlu diverifikasi',izm,'Menunggu verifikasi','izin','izinver',izm?'wa':'');SC('Absen guru','chk','absen');SC('Jadwal absen','cal','jadwal');SC('Daftar siswa','users','siswa');}
   else if(r==='ADMIN_KEAMANAN'){C('Pelanggaran baru',ksl,'Perlu ditinjau','kes','kespelanggaran',ksl?'er':'');SC('Rekap poin siswa','kespo','kespoin');SC('Absensi mapel','checksq','absmapel');}
@@ -5276,7 +5279,7 @@ function homeCards(){
     C('Tugas belum terkirim',Math.max(0,x.tot-x.n),x.tot-x.n>0?'Segera lengkapi':'Semua sudah terkirim','list','dash',x.tot-x.n>0?'er':'ok');
     C('Usulan masuk',usl,'Untuk tugas Anda','inbox','inbox');
     SC('Absensi saya','chk','absen');SC('Ajukan izin','izin','izin');
-    if(hasR(u,'WALIKELAS'))SC('Prestasi siswa','ksp','kesprest');
+    if(hasR(u,'WALIKELAS')){SC('Prestasi siswa','ksp','kesprest');SC('Catatan wali kelas','clip','wkrdm');}
   }
   const ok=new Set(navItems().map(n=>n.k));
   return out.filter(c=>ok.has(c.k));
@@ -8459,7 +8462,7 @@ const kesPoL=p=>p>=100?'Skorsing':p>=50?'Panggilan orang tua':p>=25?'Teguran':'A
 const kesPoBadge=p=>`<span class="badge ${p>=100?'b-er':p>=25?'b-wa':'b-ok'}">${p} poin · ${kesPoL(p)}</span>`;
 const kesPoChip=p=>`<span class="tag">${esc(p)} poin</span>`;
 const canKes=()=>S.user.r==='ADMIN'||S.user.r==='ADMIN_KEAMANAN';
-const kesAdmPrest=()=>S.user.r==='ADMIN'||S.user.r==='ADMIN_KESISWAAN';
+const kesAdmPrest=()=>S.user.r==='ADMIN'||S.user.r==='KURIKULUM'||S.user.r==='ADMIN_KESISWAAN';
 const waliKelasSaya=()=>{const g=G.find(x=>x.id===S.user.id);return (g&&g.wk)||'';};
 const kesBolehPrest=()=>kesAdmPrest()||!!waliKelasSaya();
 function kesJenisLoad(cb){
@@ -8679,11 +8682,11 @@ function kesPrestSimpan(id){
   if(!sw)return toast('Pilih siswa','er');
   if(!jd)return toast('Isi nama kegiatan / prestasi','er');
   if(!t)return toast('Pilih tanggal prestasi','er');
-  rpc('kesPrestSave',{id:id||'',siswaId:sw,jenis:pj,tingkat:tg,judul:jd,juara:jr,tanggal:t,ket:ke,pend:UMF.map(f=>f.id),keep:UM_KEEP.slice()}).then(()=>{umClear();closeM();toast(id?'Prestasi diperbarui':'Prestasi siswa tercatat','ok');KPLS=null;kesPrestLoad();}).catch(e=>toast(e.message,'er'));
+  rpc('kesPrestSave',{id:id||'',siswaId:sw,jenis:pj,tingkat:tg,judul:jd,juara:jr,tanggal:t,ket:ke,pend:UMF.map(f=>f.id),keep:UM_KEEP.slice()}).then(()=>{umClear();closeM();toast(id?'Prestasi diperbarui':'Prestasi siswa tercatat','ok');kesPrestAfter();}).catch(e=>toast(e.message,'er'));
 }
 function kesPrestDelF(id){
   confirmM('Hapus catatan prestasi','Catatan prestasi ini akan dihapus permanen. Lanjutkan?',
-    ()=>rpc('kesPrestDel',{id}).then(()=>{toast('Catatan prestasi dihapus','ok');KPLS=null;kesPrestLoad();}).catch(e=>toast(e.message,'er')));
+    ()=>rpc('kesPrestDel',{id}).then(()=>{toast('Catatan prestasi dihapus','ok');kesPrestAfter();}).catch(e=>toast(e.message,'er')));
 }
 
 function vKesPoin(){
@@ -9979,9 +9982,9 @@ const wBulanList=d=>{
 };
 const wAvg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*100)/100:null;
 function vWali(){
-  const al=['dash','wjdw','wnilai','wabs','wlvg','wprs','wthf'];
+  const al=['dash','wjdw','wnilai','wabs','wlvg','wprs','wcat','wthf'];
   if(al.indexOf(S.tab)<0)S.tab='dash';
-  return({dash:wDash,wjdw:wJadwal,wnilai:wNilai,wabs:wAbs,wlvg:wLvg,wprs:wPrs,wthf:wThf}[S.tab]||wDash)();
+  return({dash:wDash,wjdw:wJadwal,wnilai:wNilai,wabs:wAbs,wlvg:wLvg,wprs:wPrs,wcat:wCat,wthf:wThf}[S.tab]||wDash)();
 }
 /* Jadwal pelajaran wali murid: tampilan sama seperti jadwal mapel admin, tetapi hanya-baca */
 function wJdData(d){
@@ -10139,6 +10142,135 @@ function wThf(){
       :`<div class="mu mt">Belum ada setoran yang dicatat.</div>`)+`</div>`).join('')}</div>`
     :`<div class="card"><p class="mu">Belum ada materi tahfidz untuk kelas ini.</p></div>`);
 }
+/* ===== Catatan Wali Kelas (RDM): absen semester, catatan, sikap sosial & spiritual, prestasi ===== */
+let WKR=null,WKRB=false;
+const WK_CL=[['b','Perkembangan belajar'],['s','Sikap'],['d','Kedisiplinan'],['a','Apresiasi'],['m','Motivasi']];
+const wkWali=()=>S.user.r==='GURU'||S.user.r==='WALIKELAS';
+const wkGab=c=>WK_CL.filter(t=>c[t[0]]).map(t=>t[1]+': '+c[t[0]]).join(' ');
+const wkAbIsi=x=>x.ab.s!==''||x.ab.i!==''||x.ab.a!=='';
+const wkCtIsi=x=>!!(x.ct.b||x.ct.s||x.ct.d||x.ct.a||x.ct.m);
+function wkrLoad(){
+  if(WKRB)return;
+  WKRB=true;render(true);
+  rpc('wkList',{sem:S.wks||'',kelas:S.wkk||''}).then(r=>{
+    WKR=r.info||{err:'Data tidak tersedia'};
+    if(WKR.sem){S.wks=WKR.sem;S.wkk=WKR.kelas;KPLS=(WKR.pr||[]).slice();KPLSB=false;}
+    WKRB=false;render(true);
+  }).catch(e=>{WKRB=false;WKR={err:e.message};render(true);});
+}
+function vWkRdm(){
+  const wali=wkWali();
+  const head=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Catatan wali kelas</h2><div class="mu">Bahan pengisian Rapor Digital Madrasah (RDM)</div></div></div>`;
+  const muat=head+`<div class="card mu">${lbar('Memuat…')}</div>`;
+  if(wali&&!waliKelasSaya())return head+`<div class="card mu">Menu ini hanya untuk wali kelas.</div>`;
+  if(!wali&&!S.wkk){const ks=kelasUnik();if(!ks.length)return head+`<div class="card mu">Belum ada data siswa.</div>`;S.wkk=ks[0];}
+  if(WKR===null&&!WKRB){wkrLoad();return muat;}
+  if(WKRB)return muat;
+  if(WKR.err)return head+`<div class="card mu">${esc(WKR.err)}<div class="mt"><button class="btn ghost sm" onclick="WKR=null;render(true)">Coba lagi</button></div></div>`;
+  const d=WKR,tab=S.wkt||'absen',ed=!!d.edit,r=d.ringkas||{siswa:0,absen:0,catatan:0,sikap:0,prestasi:0};
+  const flt=`<div class="row" style="margin:12px 0 4px;gap:8px;flex-wrap:wrap"><select class="in" aria-label="Semester" onchange="S.wks=this.value;WKR=null;render(true)">${(d.sems||[]).map(s=>`<option value="${esc(s)}" ${s===d.sem?'selected':''}>Semester ${esc(s)}</option>`).join('')}</select>`+
+    (wali?`<span class="tag">${esc(kbLabel(d.kelas))}</span>`:`<select class="in" aria-label="Kelas" onchange="S.wkk=this.value;WKR=null;render(true)">${kelasUnik().map(k=>`<option value="${esc(k)}" ${k===d.kelas?'selected':''}>${esc(kbLabel(k))}</option>`).join('')}</select>`)+
+    `</div><div class="mu" style="margin-bottom:8px">Periode ${esc(tglS(d.dari))} – ${esc(tglS(d.sampai))}${ed?'':' · Hanya dapat dilihat'}</div>`;
+  const st=(l,v)=>`<div class="stat ${r.siswa&&v>=r.siswa?'ok':'wa'}"><b>${v}/${r.siswa}</b><span>${l}</span></div>`;
+  const stats=`<div class="stats">${st('Absen terisi',r.absen)}${st('Catatan terisi',r.catatan)}${st('Sikap lengkap',r.sikap)}<div class="stat ok"><b>${r.prestasi}</b><span>Siswa berprestasi</span></div></div>`;
+  const tabs=`<div class="dnav dtabs" style="margin:12px 0">`+[['absen','Absen semester'],['catatan','Catatan wali kelas'],['sikap','Sikap sosial & spiritual'],['prestasi','Prestasi ('+(d.pr||[]).length+')']]
+    .map(t=>`<button class="btn ${tab===t[0]?'pri':'ghost'}" onclick="S.wkt='${t[0]}';render(true)">${esc(t[1])}</button>`).join('')+`</div>`;
+  let body;
+  if(tab==='prestasi')body=wkTabPrestasi(d,ed);
+  else if(!(d.siswa||[]).length)body=`<div class="card mu">Belum ada siswa di kelas ini.</div>`;
+  else body=tab==='catatan'?wkTabCatatan(d,ed):tab==='sikap'?wkTabSikap(d,ed):wkTabAbsen(d,ed);
+  return head+flt+stats+tabs+body;
+}
+function wkTabAbsen(d,ed){
+  const inp=(x,k,l)=>`<input type="number" inputmode="numeric" min="0" max="366" class="in" style="width:76px" aria-label="${l} ${esc(x.n)}" value="${esc(x.ab[k])}" ${ed?'':'disabled'} oninput="wkSetAb('${esc(x.id)}','${k}',this.value)">`;
+  const bar=ed?`<div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 12px"><button class="btn ghost" onclick="wkAbsenIsi()">Isi dari absensi harian</button><button class="btn pri" onclick="wkAbsenSimpan()">Simpan rekap absen</button></div>`:'';
+  const note=`<div class="mu" style="margin-bottom:10px">Jumlah hari tidak hadir selama satu semester. "Isi dari absensi harian" hanya memberi usulan dari absensi mapel; periksa dan ubah bila perlu sebelum disimpan.</div>`;
+  if(isMob())return bar+note+`<div class="mcl">${d.siswa.map(x=>`<div class="mcard"><div class="mc-h"><div><b>${esc(x.n)}</b></div></div><div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px"><label>Sakit${inp(x,'s','Sakit')}</label><label>Izin${inp(x,'i','Izin')}</label><label>Alpa${inp(x,'a','Alpa')}</label></div></div>`).join('')}</div>`;
+  return bar+note+`<div class="card tw"><table><thead><tr><th>No<th>Nama siswa<th>Sakit<th>Izin<th>Alpa</thead><tbody>`+
+    d.siswa.map((x,i)=>`<tr><td>${i+1}<td><b>${esc(x.n)}</b><td>${inp(x,'s','Sakit')}<td>${inp(x,'i','Izin')}<td>${inp(x,'a','Alpa')}</tr>`).join('')+`</tbody></table></div>`;
+}
+function wkSetAb(id,k,v){const x=WKR&&WKR.siswa.find(s=>s.id===id);if(x)x.ab[k]=String(v).replace(/\D/g,'').slice(0,3);}
+function wkAbsenIsi(){
+  rpc('wkAbsenHitung',{sem:WKR.sem,kelas:WKR.kelas}).then(r=>{
+    const i=r.info||{},m=i.rows||{};let n=0;
+    WKR.siswa.forEach(x=>{const v=m[x.id];if(v){x.ab={s:String(v.s),i:String(v.i),a:String(v.a)};n++;}});
+    if(!n)return toast('Belum ada data absensi harian pada semester ini','er');
+    toast('Terisi dari '+i.hari+' hari absensi ('+n+' siswa). Periksa lalu klik Simpan.','ok');render(true);
+  }).catch(e=>toast(e.message,'er'));
+}
+function wkAbsenSimpan(){
+  const rows=WKR.siswa.map(x=>({id:x.id,s:x.ab.s,i:x.ab.i,a:x.ab.a}));
+  rpc('wkSimpan',{bagian:'absen',sem:WKR.sem,kelas:WKR.kelas,rows}).then(()=>{toast('Rekap absen tersimpan','ok');WKR.ringkas.absen=WKR.siswa.filter(wkAbIsi).length;render(true);}).catch(e=>toast(e.message,'er'));
+}
+function wkTabCatatan(d,ed){
+  const aksi=x=>ed?ib('',`wkCatM('${esc(x.id)}')`,'edit','Isi / ubah catatan'):`<button class="btn ghost sm" onclick="wkCatM('${esc(x.id)}')">Lihat</button>`;
+  const tag=x=>wkCtIsi(x)?'<span class="tag">Terisi</span>':'<span class="mu">Belum</span>';
+  if(isMob())return `<div class="mcl">${d.siswa.map(x=>`<div class="mcard"><div class="mc-h"><div><b>${esc(x.n)}</b> ${tag(x)}${wkCtIsi(x)?`<div class="mc-sub">${esc(trunc(wkGab(x.ct),110))}</div>`:''}</div></div><div class="mc-f" style="justify-content:flex-end">${aksi(x)}</div></div>`).join('')}</div>`;
+  return `<div class="card tw"><table><thead><tr><th>No<th>Nama siswa<th>Catatan<th>Status<th>Aksi</thead><tbody>`+
+    d.siswa.map((x,i)=>`<tr><td>${i+1}<td><b>${esc(x.n)}</b><td>${wkCtIsi(x)?esc(trunc(wkGab(x.ct),120)):'<span class="mu">—</span>'}<td>${tag(x)}<td class="nw">${aksi(x)}</tr>`).join('')+`</tbody></table></div>`;
+}
+function wkCatM(id){
+  const x=WKR.siswa.find(s=>s.id===id);if(!x)return;const ed=!!WKR.edit;
+  modal('Catatan wali kelas — '+x.n,
+    WK_CL.map(t=>`<label for="wkc-${t[0]}">${esc(t[1])}</label><textarea id="wkc-${t[0]}" class="in" rows="2" maxlength="500" ${ed?'':'disabled'}>${esc(x.ct[t[0]])}</textarea>`).join('')+
+    `<div class="mu mt">Semua isian opsional, maksimal 500 karakter masing-masing.</div>`,
+    ed?[CANCEL,{t:'Salin teks',c:'ghost',f:()=>wkSalin()},{t:'Simpan',c:'pri',f:()=>wkCatSimpan(id)}]:[{t:'Tutup',c:'ghost',f:()=>closeM()}]);
+}
+function wkCatVal(){const c={};WK_CL.forEach(t=>{const e=$('wkc-'+t[0]);c[t[0]]=e?e.value.trim():'';});return c;}
+function wkSalin(){
+  const t=wkGab(wkCatVal()).replace(/ (Perkembangan belajar|Sikap|Kedisiplinan|Apresiasi|Motivasi): /g,'\n$1: ');
+  if(!t)return toast('Belum ada catatan untuk disalin','er');
+  try{navigator.clipboard.writeText(t).then(()=>toast('Teks catatan disalin','ok'),()=>toast('Gagal menyalin teks','er'));}catch(e){toast('Gagal menyalin teks','er');}
+}
+function wkCatSimpan(id){
+  const x=WKR.siswa.find(s=>s.id===id);if(!x)return;const c=wkCatVal();
+  rpc('wkSimpan',{bagian:'catatan',sem:WKR.sem,kelas:WKR.kelas,rows:[{id,b:c.b,s:c.s,d:c.d,a:c.a,m:c.m}]})
+    .then(()=>{x.ct=c;WKR.ringkas.catatan=WKR.siswa.filter(wkCtIsi).length;closeM();toast('Catatan wali kelas tersimpan','ok');render(true);}).catch(e=>toast(e.message,'er'));
+}
+function wkTabSikap(d,ed){
+  const pk=p=>p?`<span class="tag">${esc(p)}</span>`:'<span class="mu">Belum</span>';
+  const aksi=x=>ed?ib('',`wkSikapM('${esc(x.id)}')`,'edit','Isi / ubah sikap'):`<button class="btn ghost sm" onclick="wkSikapM('${esc(x.id)}')">Lihat</button>`;
+  if(isMob())return `<div class="mcl">${d.siswa.map(x=>`<div class="mcard"><div class="mc-h"><div><b>${esc(x.n)}</b><div class="mc-sub">Spiritual: ${pk(x.sk.sp.p)}</div><div class="mc-sub">Sosial: ${pk(x.sk.so.p)}</div></div></div><div class="mc-f" style="justify-content:flex-end">${aksi(x)}</div></div>`).join('')}</div>`;
+  return `<div class="card tw"><table><thead><tr><th>No<th>Nama siswa<th>Sikap spiritual<th>Sikap sosial<th>Aksi</thead><tbody>`+
+    d.siswa.map((x,i)=>`<tr><td>${i+1}<td><b>${esc(x.n)}</b><td>${pk(x.sk.sp.p)}<td>${pk(x.sk.so.p)}<td class="nw">${aksi(x)}</tr>`).join('')+`</tbody></table></div>`;
+}
+function wkSikapM(id){
+  const x=WKR.siswa.find(s=>s.id===id);if(!x)return;const ed=!!WKR.edit,P=WKR.predikat||[];
+  const sel=(i,v)=>`<select id="${i}" class="in" ${ed?'':'disabled'}><option value="">— Pilih predikat —</option>${P.map(p=>`<option ${v===p?'selected':''}>${esc(p)}</option>`).join('')}</select>`;
+  const ta=(i,v)=>`<textarea id="${i}" class="in" rows="2" maxlength="500" ${ed?'':'disabled'} placeholder="Deskripsi capaian sikap (opsional)">${esc(v)}</textarea>`;
+  modal('Sikap spiritual & sosial — '+x.n,
+    `<label for="wks-sp">Sikap spiritual</label>${sel('wks-sp',x.sk.sp.p)}${ta('wks-spd',x.sk.sp.d)}`+
+    `<label for="wks-so">Sikap sosial</label>${sel('wks-so',x.sk.so.p)}${ta('wks-sod',x.sk.so.d)}`,
+    ed?[CANCEL,{t:'Simpan',c:'pri',f:()=>wkSikapSimpan(id)}]:[{t:'Tutup',c:'ghost',f:()=>closeM()}]);
+}
+function wkSikapSimpan(id){
+  const x=WKR.siswa.find(s=>s.id===id);if(!x)return;const g=i=>($(i)||{}).value||'';
+  const v={sp:{p:g('wks-sp'),d:g('wks-spd').trim()},so:{p:g('wks-so'),d:g('wks-sod').trim()}};
+  rpc('wkSimpan',{bagian:'sikap',sem:WKR.sem,kelas:WKR.kelas,rows:[{id,sp:v.sp.p,spd:v.sp.d,so:v.so.p,sod:v.so.d}]})
+    .then(()=>{x.sk=v;WKR.ringkas.sikap=WKR.siswa.filter(y=>y.sk.sp.p&&y.sk.so.p).length;closeM();toast('Sikap siswa tersimpan','ok');render(true);}).catch(e=>toast(e.message,'er'));
+}
+function wkTabPrestasi(d,ed){
+  const pr=d.pr||[];
+  const head=ed?`<div class="row" style="margin-bottom:12px"><button class="btn pri" onclick="kesPrestM()">+ Catat prestasi</button></div>`:'';
+  const btns=x=>ed&&(S.user.r==='ADMIN'||S.user.r==='KURIKULUM'||x.ol===S.user.n)?`${ib('',`kesPrestM('${esc(x.id)}')`,'edit','Ubah')} ${ib('del',`kesPrestDelF('${esc(x.id)}')`,'trash','Hapus')}`:`<button class="btn ghost sm" onclick="kesPrestDet('${esc(x.id)}')">Detail</button>`;
+  if(!pr.length)return head+`<div class="card mu">Belum ada prestasi siswa pada semester ini.${ed?' Klik "+ Catat prestasi" untuk menambahkan.':''}</div>`;
+  return head+`<div class="mcl">${pr.map(x=>kesPrestCard(x,btns)).join('')}</div>`;
+}
+function kesPrestAfter(){
+  if((S.user.r==='GURU'?S.view:S.tab)==='wkrdm'){WKR=null;render(true);}
+  else{KPLS=null;kesPrestLoad();}
+}
+/* Portal wali murid: catatan wali kelas per semester */
+function wCat(){
+  const d=WD||{sw:{},wkr:[]},list=d.wkr||[];
+  const head=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Catatan wali kelas ${esc((d.sw&&d.sw.n)||'')}</h2></div></div>`;
+  if(!list.length)return head+`<div class="card"><p class="mu">Belum ada catatan wali kelas untuk anak Anda.</p></div>`;
+  const abs=a=>(a.s===''&&a.i===''&&a.a==='')?'':`<div class="stats mt"><div class="stat"><b>${esc(a.s||'0')}</b><span>Sakit (hari)</span></div><div class="stat"><b>${esc(a.i||'0')}</b><span>Izin (hari)</span></div><div class="stat ${(+a.a||0)?'er':'ok'}"><b>${esc(a.a||'0')}</b><span>Alpa (hari)</span></div></div>`;
+  const sk=(l,v)=>v.p?kv(l,`<span class="tag">${esc(v.p)}</span>${v.d?`<div class="mbody mt">${esc(v.d)}</div>`:''}`):'';
+  return head+list.map(x=>`<div class="card mt"><div class="bt" style="flex-wrap:wrap"><h3>Semester ${esc(x.sem)}</h3>${x.wk?`<span class="mu">Wali kelas: ${esc(x.wk)}</span>`:''}</div>`+
+    abs(x.ab)+sk('Sikap spiritual',x.sk.sp)+sk('Sikap sosial',x.sk.so)+
+    WK_CL.filter(t=>x.ct[t[0]]).map(t=>kv(t[1],`<div class="mbody">${esc(x.ct[t[0]]).replace(/\n/g,'<br>')}</div>`)).join('')+`</div>`).join('');
+}
 function wPrs(){
   const d=WD||{sw:{},kpr:[]};
   const list=d.kpr||[];
@@ -10162,6 +10294,7 @@ function render(keep){
         :S.view==='izin'?vIzin()
         :S.view==='keslanggar'?vKesLanggarGuru()
         :S.view==='kesprest'?vKesPrest()
+        :S.view==='wkrdm'?vWkRdm()
         :S.view==='saradu'?vSarAduanGuru()
         :S.view==='sarpinjam'?vSarPinjamGuru()
         :S.view==='absmapel'?vAbsMapel()
