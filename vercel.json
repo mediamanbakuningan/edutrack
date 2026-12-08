@@ -1,32 +1,110 @@
 {
   "functions": {
-    "api/page.js": { "includeFiles": "app.html" },
-    "api/logo.js": { "includeFiles": "app.html" }
+    "api/page.js": {
+      "includeFiles": "app.html"
+    },
+    "api/logo.js": {
+      "includeFiles": "app.html"
+    }
   },
   "rewrites": [
-    { "source": "/", "destination": "/api/page" },
-    { "source": "/index.html", "destination": "/api/page" },
-    { "source": "/:semester/:jenis/:mapel/:kelas", "destination": "/api/page" }
+    {
+      "source": "/",
+      "destination": "/api/page"
+    },
+    {
+      "source": "/index.html",
+      "destination": "/api/page"
+    },
+    {
+      "source": "/SPMB",
+      "destination": "/api/page"
+    },
+    {
+      "source": "/spmb",
+      "destination": "/api/page"
+    },
+    {
+      "source": "/:semester/:jenis/:mapel/:kelas",
+      "destination": "/api/page"
+    }
   ],
   "headers": [
-    { "source": "/(.*)", "headers": [
-      { "key": "X-Content-Type-Options", "value": "nosniff" },
-      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
-    ]},
-    { "source": "/", "headers": [
-      { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
-    ]},
-    { "source": "/index.html", "headers": [
-      { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
-    ]},
-    { "source": "/:semester/:jenis/:mapel/:kelas", "headers": [
-      { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
-    ]},
-    { "source": "/sw.js", "headers": [
-      { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
-    ]},
-    { "source": "/manifest.json", "headers": [
-      { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
-    ]}
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/SPMB",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/spmb",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/:semester/:jenis/:mapel/:kelas",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/manifest.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    }
   ]
 }
