@@ -2115,14 +2115,14 @@ const hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const JENIS=['MENGAJAR','NON-MENGAJAR'],TIPE=['text','textarea','number','select','poin'];
 const TUJUAN=['Pimpinan Yayasan','Pimpinan Ponpes','Direktur Muallimin','Wadir Wustho','Wadir Ulya'];
 const JLABEL=j=>j==='MENGAJAR'?'Mengajar':'Non-mengajar';
-const ROLE_L={GURU:'Guru',ADMIN:'Admin Operator',KURIKULUM:'Admin Kurikulum',TU:'Admin Tata Usaha',PIMPINAN:'Pimpinan',WALIKELAS:'Wali Kelas',ADMIN_EKSKUL:'Admin Ekstrakurikuler',ADMIN_KEAMANAN:'Admin Keamanan',ADMIN_BK:'Admin Bimbingan Konseling',ADMIN_SARPRAS:'Admin Sarana Prasarana',ADMIN_KESISWAAN:'Admin Kesiswaan',WALIMURID:'Wali Murid'};
-const PWD={GURU:'123456',PIMPINAN:'123456',KURIKULUM:'123456',TU:'123456',WALIKELAS:'123456',ADMIN_EKSKUL:'123456',ADMIN_KEAMANAN:'123456',ADMIN_BK:'123456',ADMIN_SARPRAS:'123456',ADMIN_KESISWAAN:'123456'};
+const ROLE_L={GURU:'Guru',ADMIN:'Admin Operator',KURIKULUM:'Admin Kurikulum',TU:'Admin Tata Usaha',PIMPINAN:'Pimpinan',WALIKELAS:'Wali Kelas',ADMIN_EKSKUL:'Admin Ekstrakurikuler',ADMIN_KEAMANAN:'Admin Keamanan',ADMIN_BK:'Admin Bimbingan Konseling',ADMIN_SARPRAS:'Admin Sarana Prasarana',ADMIN_KESISWAAN:'Admin Kesiswaan',TENDIK:'Tenaga Kependidikan',PANITIA_SPMB:'Panitia SPMB',WALIMURID:'Wali Murid'};
+const PWD={GURU:'123456',PIMPINAN:'123456',KURIKULUM:'123456',TU:'123456',WALIKELAS:'123456',ADMIN_EKSKUL:'123456',ADMIN_KEAMANAN:'123456',ADMIN_BK:'123456',ADMIN_SARPRAS:'123456',ADMIN_KESISWAAN:'123456',TENDIK:'123456',PANITIA_SPMB:'123456'};
 const canAbs=r=>r==='ADMIN'||r==='TU';
-const tabAwal=r=>r==='WALIMURID'?'dash':'dbd';
-const viewAwal=r=>r==='WALIMURID'?'dash':'dbd';
+const tabAwal=r=>r==='WALIMURID'?'dash':r==='PANITIA_SPMB'?'spmbd':'dbd';
+const viewAwal=r=>r==='WALIMURID'?'dash':r==='PANITIA_SPMB'?'spmbd':'dbd';
 function tabsFor(r){
   const KIN='Laporan kinerja',ABS='Absensi',NIL='Penilaian siswa',SET='Pengaturan',KEA='Keamanan',o=[];
-  o.push({k:'dbd',l:'Beranda',i:'home',g:'Beranda'});
+  if(r!=='PANITIA_SPMB')o.push({k:'dbd',l:'Beranda',i:'home',g:'Beranda'});
   if(r==='GURU'&&rkKeys(r).length)o.push({k:'rklap',l:'Rekap Laporan',i:'dash',g:'Rekap Laporan'});
   if(r==='ADMIN'||r==='KURIKULUM'||r==='PIMPINAN')o.push({k:'usulan',l:'Kritik/Saran/Usulan',i:'inbox',g:KIN});
   if(r==='ADMIN'||r==='KURIKULUM')o.push({k:'tugas',l:'Master tugas',i:'list',g:KIN},{k:'tpl',l:'Template isian',i:'tpl',g:KIN});
@@ -2137,6 +2137,8 @@ function tabsFor(r){
   if(r==='ADMIN'||r==='ADMIN_KEAMANAN'||r==='PIMPINAN')o.push({k:'kespelanggaran',l:'Pelanggaran siswa',i:'kes',g:KEA,b:(r!=='PIMPINAN'&&KSN&&KSN.l)||0},{k:'kespoin',l:'Rekap poin siswa',i:'kespo',g:KEA});
   if(r==='ADMIN'||r==='ADMIN_KESISWAAN'||r==='PIMPINAN')o.push({k:'kesprest',l:'Prestasi siswa',i:'ksp',g:'Kesiswaan'},{k:'keskegiatan',l:'Kegiatan siswa',i:'keg',g:'Kesiswaan'});
   if(r==='ADMIN'||r==='ADMIN_SARPRAS'||r==='PIMPINAN')o.push({k:'saraduadm',l:'Pengaduan sarana',i:'sar',g:'Sarana prasarana',b:(r!=='PIMPINAN'&&SPN&&SPN.a)||0},{k:'sarpinjamadm',l:'Peminjaman sarana',i:'box',g:'Sarana prasarana',b:(r!=='PIMPINAN'&&SPN&&SPN.p)||0},{k:'sarinven',l:'Inventaris sarana',i:'list',g:'Sarana prasarana'});
+  if(r==='ADMIN')o.push({k:'spmbd',l:'Data pendaftar SPMB',i:'spmb',g:'SPMB',b:(SPMN&&SPMN.b)||0});
+  if(r==='PANITIA_SPMB')o.push({k:'spmbd',l:'Data pendaftar',i:'spmb',g:'SPMB',b:(SPMN&&SPMN.b)||0},{k:'spmbcfg',l:'Pengaturan SPMB',i:'gear',g:'SPMB'});
   if(r==='ADMIN'||r==='KURIKULUM'||r==='PIMPINAN')o.push({k:'nilai',l:'Nilai siswa',i:'edit',g:NIL});
   if(r==='ADMIN'||r==='KURIKULUM'||r==='TU')o.push({k:'nilaimgr',l:'Kelola penilaian',i:'list',g:NIL});
   if(r==='KURIKULUM')o.push({k:'pengkur',l:'Pengaturan',i:'gear',g:SET});
@@ -2145,19 +2147,20 @@ function tabsFor(r){
   if(r==='ADMIN')o.push({k:'pengaturan',l:'Pengaturan aplikasi',i:'gear',g:SET},{k:'user',l:'Master user',i:'user',g:SET},{k:'siswa',l:'Daftar siswa',i:'users',g:SET},{k:'kop',l:'Pengaturan kop',i:'tpl',g:SET},{k:'log',l:'Log aktivitas',i:'log',g:SET});
   return o;
 }
-const roleBadge=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean).map(r=>`<span class="badge ${r==='GURU'?'b-ok':r==='PIMPINAN'||r==='WALIKELAS'?'b-wa':'b-er'}">${ROLE_L[r]||r}</span>`).join(' ');
+const roleBadge=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean).map(r=>`<span class="badge ${r==='GURU'?'b-ok':r==='PIMPINAN'||r==='WALIKELAS'||r==='TENDIK'||r==='PANITIA_SPMB'?'b-wa':'b-er'}">${ROLE_L[r]||r}</span>`).join(' ');
 const rsOf=g=>g.rs&&g.rs.length?g.rs:[g.r];
 const hasR=(g,r)=>rsOf(g).indexOf(r)>=0;
-const ROLE_PICK=['GURU','PIMPINAN','KURIKULUM','TU','WALIKELAS','ADMIN_EKSKUL','ADMIN_KEAMANAN','ADMIN_BK','ADMIN_SARPRAS','ADMIN_KESISWAAN'];
+const ROLE_PICK=['GURU','PIMPINAN','KURIKULUM','TU','WALIKELAS','ADMIN_EKSKUL','ADMIN_KEAMANAN','ADMIN_BK','ADMIN_SARPRAS','ADMIN_KESISWAAN','TENDIK','PANITIA_SPMB'];
 const sdBadge=g=>g.sd==='diganti'?'<span class="badge b-ok">Sudah diganti</span>':g.sd==='admin'?'<span class="badge b-er">Ditetapkan admin</span>':'<span class="badge b-wa">Default</span>';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 let P=[],G=[],TPL={},TJ={},T=[],TN=[],L={},KC={},U=[],LG=[],JD={},AB={},MP=[],SW=[],NS='',NL={},NLK='',NJ=null,TOKEN=null,pend=0;
 let PF=[],KEEP=[];
 let BKSL=null,BKSLB=false,SPGL=null,SPGLB=false;
 let SPA=[],SPP=[],SPN=null,SALS=null,SALSB=false,SPLS=null,SPLSB=false,SILS=null,SILSB=false;
+let SPMN=null,SPL=null,SPLB=false,SPE='',SPMF=[],SPM_KEEP=[],SPMF_BUSY=0,SPMCFG=null,SPMCFGB=false;
 let KSL=[],KSN=null,KSPL=null,KSPLB=false,KPLS=null,KPLSB=false,KJLS=null,KJLSB=false,KJWK='';
 let KEGLS=null,KEGLSB=false;
-let S={user:null,ar:'',view:'dash',tab:'dash',vp:'',tugasId:null,q:'',fs:'',fu:'',ad:'',sa:false,qt:'',qk:'',openT:'',nm:'',nk:'',nf:'',nt:'mp',njv:'',pm:'',pk:'',pj:'',pg:'',sm:'',sk:'',xm:'',xk:'',up:'',suq:'',suj:'',am:'',ami:'',ak:'',at:'isi',amd:'',arm:'',ae:'',aet:'isi',aed:'',aerm:'',akc:'',akb:'',iztab:'',sat:'',spt:'',srkat:'',kltab:'',kpf:'',kpq:'',kegj:'',wb:'',ws:''};
+let S={user:null,ar:'',view:'dash',tab:'dash',vp:'',tugasId:null,q:'',fs:'',fu:'',ad:'',sa:false,qt:'',qk:'',openT:'',nm:'',nk:'',nf:'',nt:'mp',njv:'',pm:'',pk:'',pj:'',pg:'',sm:'',sk:'',xm:'',xk:'',up:'',suq:'',suj:'',am:'',ami:'',ak:'',at:'isi',amd:'',arm:'',ae:'',aet:'isi',aed:'',aerm:'',akc:'',akb:'',iztab:'',sat:'',spt:'',srkat:'',kltab:'',kpf:'',kpq:'',kegj:'',wb:'',ws:'',spq:'',sps:'',spj:'',spy:''};
 let WD=null;
 try{S.ar=localStorage.getItem('er-ar')||'';}catch(_){}
 S.lm='staf';
@@ -2225,7 +2228,8 @@ const ICO={
   ext:'fa-arrow-up-right-from-square',
   plus:'fa-plus',
   power:'fa-power-off',
-  gear:'fa-gear'
+  gear:'fa-gear',
+  spmb:'fa-user-graduate'
 };
 function togPw(){
   const i=$('p'),b=$('pwb');if(!i||!b)return;
@@ -2257,6 +2261,17 @@ function navItems(){
       {k:'wprs',l:'Prestasi',i:'ksp',on:S.tab==='wprs'},
       {k:'wcat',l:'Catatan wali kelas',i:'clip',on:S.tab==='wcat'},
       {k:'wthf',l:'Tahfidz',i:'book',on:S.tab==='wthf'}
+    ];
+  }
+  if(u.r==='TENDIK'){
+    const n=U.filter(x=>x.p===S.vp).length,v=S.view;
+    return[
+      {k:'dbd',l:'Beranda',i:'home',on:v==='dbd'},
+      {k:'dash',l:'Tugas saya',i:'task',on:v==='dash'||v==='form'},
+      {k:'rklap',l:'Rekap Laporan',i:'dash',on:v==='rklap'},
+      {k:'absen',l:'Absensi saya',i:'chk',on:v==='absen'},
+      {k:'izin',l:'Ajukan izin',i:'izin',on:v==='izin'},
+      {k:'usulan',l:'Kirim Kritik/Saran/Usulan',i:'send',on:v==='usulan'}
     ];
   }
   if(u.r==='GURU'){
@@ -2518,6 +2533,7 @@ const NAVP={
   ksw:{l:'Kesiswaan',i:'ksp'},
   sar:{l:'Sarana prasarana',i:'sar'},
   nil:{l:'Penilaian siswa',i:'edit'},
+  spmb:{l:'SPMB',i:'spmb'},
   set:{l:'Pengaturan',i:'gear'}
 };
 const NAVK={
@@ -2529,6 +2545,7 @@ const NAVK={
   keslanggar:'kea',kespelanggaran:'kea',kespoin:'kea',
   kesprest:'ksw',keskegiatan:'ksw',
   saradu:'sar',sarpinjam:'sar',saraduadm:'sar',sarpinjamadm:'sar',sarinven:'sar',
+  spmbd:'spmb',spmbcfg:'spmb',
   nilai:'nil',nilaimgr:'nil',
   pengaturan:'set',pengkur:'set',user:'set',siswa:'set',kop:'set',log:'set'
 };
@@ -2653,7 +2670,9 @@ function go(k){
   if(k==='keslanggar'||k==='kespelanggaran'||k==='kesprest'||k==='kespoin'||k==='keskegiatan'){KSPL=null;KPLS=null;KJLS=null;KJWK='';KEGLS=null;S.kltab='';S.kjed='';}
   if(k==='saradu'||k==='sarpinjam'||k==='saraduadm'||k==='sarpinjamadm'||k==='sarinven'){SALS=null;SPLS=null;SILS=null;S.sat='';S.spt='';}
   if(k==='bksesi'||k==='bksp'){BKSL=null;SPGL=null;}
-  if(S.user.r==='GURU')S.view=k;else S.tab=k;
+  if(k==='spmbd'){SPL=null;SPE='';SPMF=[];SPM_KEEP=[];}
+  if(k==='spmbcfg'){SPMCFG=null;}
+  if(S.user.r==='GURU'||S.user.r==='TENDIK')S.view=k;else S.tab=k;
   closeSb();render();
   if(k==='nilai')nilLoad();
 }
@@ -2671,6 +2690,7 @@ function apply(s){
   WD=s.WD||null;
   P=s.P||[]; G=s.G||[]; TPL=s.TPL||{}; Object.keys(TPL).forEach(k=>(TPL[k]||[]).forEach(f=>f.required=true)); TJ=s.TJ||{}; T=s.T||[]; L=s.L||{}; KC=s.KC||{}; U=s.U||[]; IZ=s.IZ||[]; IZN=s.IZN||null; SPA=s.SPA||[]; SPP=s.SPP||[]; SPN=s.SPN||null; KSL=s.KSL||[]; KSN=s.KSN||null; LG=s.LG||[]; JD=s.JD||{}; AB=s.AB||{};
   MP=s.MP||[]; SW=s.SW||[]; NS=s.NS||''; NJ=s.NJ&&(Array.isArray(s.NJ)?s.NJ.length:(s.NJ.W||s.NJ.U))?s.NJ:null;
+  SPMN=s.SPMN||null;
   KOPS=Array.isArray(s.KOPS)?s.KOPS:[];
   NT=Array.isArray(s.NT)?s.NT:[];NTA=Array.isArray(s.NTA)?s.NTA:[];if(s.CFG)applyCfg(s.CFG);
   TN=Array.isArray(s.TN)?s.TN.slice().sort((a,b)=>a.localeCompare(b)):[...new Set(T.map(t=>t.n))].sort((a,b)=>a.localeCompare(b));
@@ -2708,7 +2728,7 @@ function gsCall(action,token,p){
   return fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:action,token:token||null,p:p||{}})})
     .then(res=>{if(!res.ok)throw new Error('Koneksi gagal ('+res.status+')');lpBump(70);return res.json();}).then(d=>{lpBump(90);return d;});
 }
-const SVW={};"wkSimpan fotoSimpan pidCfgSave ruangUrut ruangSave ruangPinReset ruangDel jadwalRuangSave jadwalRuangDel soalPaketSave soalPaketProyektor soalPaketKelas soalPaketMateri soalPaketDel soalPaketMassal soalUjianBuat soalUjianAtur soalUjianBatas soalFormStatus soalFormNilai saveLaporan kirimUsulan paJenisSave paJenisDel savePA delPA soJenisSave soJenisDel soUSave soUDel soUGabung absMapelSave absEkskulSave absEkskulSaveMaster absEkskulAnggota absEkskulDel tahSave tahMateriSave tahMateriDel izinAjukan izinBatal izinVerif izinSetujui bkSesiSave bkSesiDel bkPerjanjianSave bkPerjanjianDel sarItemSave sarItemDel sarAduan sarAduanBatal sarAduanProses sarAduanSelesai sarPinjam sarPinjamBatal sarPinjamAksi sarPinjamSerah sarPinjamKembali kesJenisSave kesJenisDel kesLanggar kesLanggarBatal kesLanggarProses kesLanggarSelesai kesPrestSave kesPrestDel kesKegSave kesKegDel ubahAkun returnDraft setPeriode addPeriode deletePeriode toggleKunci saveJadwal saveAbsensi saveTugas toggleTugas saveKop delKop setKopUtama saveCfg saveNt delNt saveUser resetUsername resetUsernameMassal resetSandiMassal resetSandi delUser importGuru saveTemplate delTemplate saveNilai saveJenisNilai saveMapel importMapel delMapel jadwalCfgSave jadwalMapelSave importSiswa saveSiswa delSiswa delKelas".split(' ').forEach(x=>{SVW[x]=1;});
+const SVW={};"wkSimpan fotoSimpan pidCfgSave ruangUrut ruangSave ruangPinReset ruangDel jadwalRuangSave jadwalRuangDel soalPaketSave soalPaketProyektor soalPaketKelas soalPaketMateri soalPaketDel soalPaketMassal soalUjianBuat soalUjianAtur soalUjianBatas soalFormStatus soalFormNilai saveLaporan kirimUsulan paJenisSave paJenisDel savePA delPA soJenisSave soJenisDel soUSave soUDel soUGabung absMapelSave absEkskulSave absEkskulSaveMaster absEkskulAnggota absEkskulDel tahSave tahMateriSave tahMateriDel izinAjukan izinBatal izinVerif izinSetujui bkSesiSave bkSesiDel bkPerjanjianSave bkPerjanjianDel sarItemSave sarItemDel sarAduan sarAduanBatal sarAduanProses sarAduanSelesai sarPinjam sarPinjamBatal sarPinjamAksi sarPinjamSerah sarPinjamKembali kesJenisSave kesJenisDel kesLanggar kesLanggarBatal kesLanggarProses kesLanggarSelesai kesPrestSave kesPrestDel kesKegSave kesKegDel ubahAkun returnDraft setPeriode addPeriode deletePeriode toggleKunci saveJadwal saveAbsensi saveTugas toggleTugas saveKop delKop setKopUtama saveCfg saveNt delNt saveUser resetUsername resetUsernameMassal resetSandiMassal resetSandi delUser importGuru saveTemplate delTemplate saveNilai saveJenisNilai saveMapel importMapel delMapel jadwalCfgSave jadwalMapelSave importSiswa saveSiswa delSiswa delKelas spmbSave spmbStatus spmbDel spmbCfgSave".split(' ').forEach(x=>{SVW[x]=1;});
 const SVP={v:0,t:0,n:0,h:0};
 const svLabel=a=>a==='soalUjianBuat'?'Membuat ujian\u2026':a==='soalUjianAtur'?'Menyimpan durasi\u2026':a==='soalUjianBatas'?'Menyimpan pembatasan\u2026':a==='soalFormNilai'?'Menyimpan nilai ke menu Nilai\u2026':a==='soalFormStatus'?'Mengubah status Form\u2026':a==='soalPaketMassal'?'Memproses paket soal\u2026':a==='pindahRole'?'Beralih ke '+(ROLE_L[S.ar]||'role lain')+'\u2026':/^del|Del$|^deletePeriode$/.test(a)?'Menghapus data\u2026':/^import/.test(a)?'Mengimpor data\u2026':'Menyimpan data\u2026';
 function svEl(){
@@ -2811,7 +2831,7 @@ function tujuanFilterSel(){
     (other.length?`<optgroup label="Lainnya">${other.map(x=>`<option value="${esc(x)}" ${S.fu===x?'selected':''}>${esc(x)}</option>`).join('')}</optgroup>`:'')+
   `</select>`;
 }
-const penerimaTugas=nama=>G.filter(g=>hasR(g,'GURU')&&T.some(t=>t.n===nama&&t.g.includes(g.id))).map(g=>g.n);
+const penerimaTugas=nama=>G.filter(g=>(hasR(g,'GURU')||hasR(g,'TENDIK'))&&T.some(t=>t.n===nama&&t.g.includes(g.id))).map(g=>g.n);
 
 function needX(){if(typeof XLSX==='undefined'){toast('Pustaka Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.','er');return true;}return false;}
 function readX(inp,cb){if(needX())return;const f=inp.files[0];inp.value='';if(!f)return;if(f.size>2e6)return toast('Ukuran file maksimal 2 MB','er');
@@ -3494,7 +3514,7 @@ const paCanUp=()=>S.user.r==='GURU'||S.user.r==='ADMIN';
 const suCanUp=()=>paCanUp()||S.user.r==='KURIKULUM';
 const upGuruSel=(id,sel)=>`<label for="${id}">Atas nama guru *</label><select id="${id}" class="in"><option value="">— Pilih guru —</option>${G.filter(x=>hasR(x,'GURU')).map(x=>`<option value="${esc(x.id)}" ${sel===x.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`;
 const screator=g=>S.user.r==='GURU'?'':(g===S.user.id?'Anda':gname(g));
-function msReset(){thReset();THIB=false;THLB=false;THRB=false;PRK=null;PRKB=false;SRK=null;SRKB=false;S.rkq='';S.rks='';PAL=null;SQL=null;PKL=null;PALB=false;SQLB=false;PKLB=false;PAF=[];PA_KEEP=[];PAF_BUSY=0;AMP=null;AMPB=false;AMPC=[];PJL=null;PJLB=false;PAJN=[];PJED='';SUL=null;SULB=false;SJL=null;SJLB=false;SUD='';SUF=[];SU_KEEP=[];SUF_BUSY=0;SJJED='';S.paq='';S.pae='';S.dt='lap';SQS=null;SQSB=false;RLP=null;RLPB=false;S.rlp='';S.pm='';S.pk='';S.pj='';S.pg='';S.sg='';S.fkp='';S.fks='';S.fjp='';S.fjs='';S.fmp='';S.fms='';S.fgp='';S.fgs='';S.fus='';S.xg='';S.fxm='';S.fku='';GCAT={pa:null,so:null};GCATB={pa:false,so:false};S.sm='';S.sk='';S.suq='';S.suj='';absReset();S.am='';S.ami='';S.ak='';S.at='isi';S.amd='';S.arm='';S.ae='';S.aet='isi';S.aed='';S.aerm='';S.akc='';S.akb='';JDML=null;JDG={};JDMLB=false;S.nt='';IZ=[];IZN=null;IZL=null;IZLB=false;S.iztab='';BKSL=null;BKSLB=false;SPGL=null;SPGLB=false;SPA=[];SPP=[];SPN=null;SALS=null;SALSB=false;SPLS=null;SPLSB=false;SILS=null;SILSB=false;S.sat='';S.spt='';S.srkat='';KSL=[];KSN=null;KSPL=null;KSPLB=false;KPLS=null;KPLSB=false;KJLS=null;KJLSB=false;KJWK='';KEGLS=null;KEGLSB=false;S.kltab='';S.kpf='';S.kpq='';S.kegj='';AKP=null;AKPB=false;AKPM='';AKSP=null;AKSPB=false;AKSPM='';AKSPK='';AN={};ANB='';ANE='';}
+function msReset(){thReset();THIB=false;THLB=false;THRB=false;PRK=null;PRKB=false;SRK=null;SRKB=false;S.rkq='';S.rks='';PAL=null;SQL=null;PKL=null;PALB=false;SQLB=false;PKLB=false;PAF=[];PA_KEEP=[];PAF_BUSY=0;AMP=null;AMPB=false;AMPC=[];PJL=null;PJLB=false;PAJN=[];PJED='';SUL=null;SULB=false;SJL=null;SJLB=false;SUD='';SUF=[];SU_KEEP=[];SUF_BUSY=0;SJJED='';S.paq='';S.pae='';S.dt='lap';SQS=null;SQSB=false;RLP=null;RLPB=false;S.rlp='';S.pm='';S.pk='';S.pj='';S.pg='';S.sg='';S.fkp='';S.fks='';S.fjp='';S.fjs='';S.fmp='';S.fms='';S.fgp='';S.fgs='';S.fus='';S.xg='';S.fxm='';S.fku='';GCAT={pa:null,so:null};GCATB={pa:false,so:false};S.sm='';S.sk='';S.suq='';S.suj='';absReset();S.am='';S.ami='';S.ak='';S.at='isi';S.amd='';S.arm='';S.ae='';S.aet='isi';S.aed='';S.aerm='';S.akc='';S.akb='';JDML=null;JDG={};JDMLB=false;S.nt='';IZ=[];IZN=null;IZL=null;IZLB=false;S.iztab='';BKSL=null;BKSLB=false;SPGL=null;SPGLB=false;SPA=[];SPP=[];SPN=null;SALS=null;SALSB=false;SPLS=null;SPLSB=false;SILS=null;SILSB=false;S.sat='';S.spt='';S.srkat='';KSL=[];KSN=null;KSPL=null;KSPLB=false;KPLS=null;KPLSB=false;KJLS=null;KJLSB=false;KJWK='';KEGLS=null;KEGLSB=false;S.kltab='';S.kpf='';S.kpq='';S.kegj='';AKP=null;AKPB=false;AKPM='';AKSP=null;AKSPB=false;AKSPM='';AKSPK='';AN={};ANB='';ANE='';SPL=null;SPLB=false;SPE='';SPMF=[];SPM_KEEP=[];SPMF_BUSY=0;SPMCFG=null;S.spq='';S.sps='';S.spj='';S.spy='';}
 
 function ampLoad(){
   if(AMP||AMPB)return;
@@ -5015,7 +5035,7 @@ function vAdmin(){
   if(S.user.mc){setTimeout(autoAkun,80);return`<div class="card"><h2>Keamanan akun</h2><p class="mu mt">Anda wajib mengganti kata sandi bawaan sebelum dapat menggunakan aplikasi. Username bawaan juga dapat Anda ubah.</p><button class="btn pri" style="margin-top:16px" onclick="akunM()">Atur akun sekarang</button></div>`;}
   const al=tabsFor(S.user.r).map(t=>t.k);
   if(al.indexOf(S.tab)<0)S.tab=al[0]||'dbd';
-  return({dbd:vHome,rklap:vDbd,pengaturan:aCfg,absen:aAbsen,jadwal:aJadwal,usulan:aUsulan,tugas:aTugas,user:aUser,kop:aKop,tpl:aTpl,log:aLog,nilai:vNilai,nilaimgr:aNilaiMgr,siswa:aNilaiSw,pengkur:aPengKur,tahfidz:vTahfidz,perangkat:vPerangkat,soal:vSoal,pengmateri:vPengMateri,ujian:vUjian,absmapel:vAbsMapel,abseskul:vAbsEkskul,izinver:vIzinAdmin,izinset:vIzinAdmin,bksesi:vBKSesi,bksp:vBKSP,saraduadm:vSarAduanAdmin,sarpinjamadm:vSarPinjamAdmin,sarinven:vSarInven,kespelanggaran:vKesLanggarAdmin,kesprest:vKesPrest,wkrdm:vWkRdm,kespoin:vKesPoin,keskegiatan:vKesKeg}[S.tab]||vHome)();
+  return({dbd:vHome,rklap:vDbd,pengaturan:aCfg,absen:aAbsen,jadwal:aJadwal,usulan:aUsulan,tugas:aTugas,user:aUser,kop:aKop,tpl:aTpl,log:aLog,nilai:vNilai,nilaimgr:aNilaiMgr,siswa:aNilaiSw,pengkur:aPengKur,tahfidz:vTahfidz,perangkat:vPerangkat,soal:vSoal,pengmateri:vPengMateri,ujian:vUjian,absmapel:vAbsMapel,abseskul:vAbsEkskul,izinver:vIzinAdmin,izinset:vIzinAdmin,bksesi:vBKSesi,bksp:vBKSP,saraduadm:vSarAduanAdmin,sarpinjamadm:vSarPinjamAdmin,sarinven:vSarInven,kespelanggaran:vKesLanggarAdmin,kesprest:vKesPrest,wkrdm:vWkRdm,kespoin:vKesPoin,keskegiatan:vKesKeg,spmbd:vSpmb,spmbcfg:vSpmbCfg}[S.tab]||vHome)();
 }
 
 /* ===== Beranda: pengumuman terbaru ===== */
@@ -5339,6 +5359,7 @@ const RK_ROLE={
   PIMPINAN:['lap','pa','so','ab','ak','rk','rs','rg','ai'],
   TU:['ab','ak'],
   GURU:['lap','pa','so'],
+  TENDIK:['lap'],
   ADMIN_KEAMANAN:['ak','rk','rs'],
   ADMIN_KESISWAAN:['rk','rs']
 };
@@ -7352,8 +7373,8 @@ function usulanDet(i){
 }
 
 function aTugas(){
-  const gList=G.filter(x=>hasR(x,'GURU'));
-  return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Master tugas (per guru)</h2></div><input class="in" style="max-width:260px" placeholder="Cari guru" aria-label="Cari guru" value="${esc(S.qt)}" oninput="filterTugas(this.value)"></div>`+
+  const gList=G.filter(x=>hasR(x,'GURU')||hasR(x,'TENDIK'));
+  return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Master tugas (per guru)</h2><p class="mu">Tugas dapat diberikan kepada Guru maupun Tenaga Kependidikan (TENDIK).</p></div><input class="in" style="max-width:260px" placeholder="Cari guru" aria-label="Cari guru" value="${esc(S.qt)}" oninput="filterTugas(this.value)"></div>`+
     `<div id="tg-list">${gList.length?gList.map(g=>guruCardHTML(g)).join(''):'<div class="card mu">Belum ada guru. Tambahkan guru di menu "Master user" terlebih dahulu.</div>'}</div>`+
     `<p id="tg-empty" class="mu" hidden>Tidak ada guru yang cocok dengan pencarian.</p>`;
 }
@@ -7673,6 +7694,346 @@ function kModal(){
       :[{key:'uraian',label:'Uraian pelaksanaan',type:'textarea',required:true}];
     closeM();S.openT=n;run('saveTemplate',{c:n,j,fields},'Template ditambahkan');
   }}]);
+}
+
+/* ================== SPMB: Sistem Penerimaan Murid Baru ==================
+   Modul khusus role PANITIA_SPMB & ADMIN OPERATOR. Form publik pendaftaran
+   ada di tautan /SPMB (lihat blok spmbPub* di bawah). */
+const SPMB_JENJANG=[['MI','Madrasah Ibtidaiyyah (MI)'],['MTS','Madrasah Tsanawiyah (MTs)'],['SMAIT','SMA Islam Terpadu (SMA-IT)']];
+const SPMB_ST_L={BARU:'Baru',DITERIMA:'Diterima',CADANGAN:'Cadangan','TIDAK LULUS':'Tidak Lulus'};
+const SPMB_ST_B={BARU:'b-wa',DITERIMA:'b-ok',CADANGAN:'b-ok','TIDAK LULUS':'b-er'};
+const SPMB_FLD_TIPE=['text','textarea','number','select','date','poin'];
+const SPMB_EXT=['pdf','doc','docx','xls','xlsx','ppt','pptx','jpg','jpeg','png','txt'];
+const spmbJenjangL=k=>{const j=SPMB_JENJANG.find(x=>x[0]===k);return j?j[1]:(k||'-');};
+const spmbGelL=n=>['Satu','Dua','Tiga'][(+n||1)-1]||'-';
+const spmbStBadge=s=>`<span class="badge ${SPMB_ST_B[s]||'b-wa'}">${esc(SPMB_ST_L[s]||s||'-')}</span>`;
+const spmbLink=()=>{try{const u=new URL(location.href);u.search='';u.hash='';u.pathname='/SPMB';return u.href;}catch(e){return location.origin+'/SPMB';}};
+function spmbCopyLink(){
+  const l=spmbLink();
+  const done=()=>toast('Tautan pendaftaran disalin: '+l,'ok');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(l).then(done).catch(()=>{prompt('Salin tautan pendaftaran:',l);});
+  else prompt('Salin tautan pendaftaran:',l);
+}
+function spmbLoad(){
+  if(SPLB)return;SPLB=true;render(true);
+  rpc('spmbList',{tahun:S.spy||''}).then(r=>{const x=r.info||{};SPL=x;SPLB=false;if(x.th)S.spy=x.th;render(true);})
+    .catch(e=>{SPLB=false;SPL={rs:[],ths:[],th:''};toast(e.message,'er');render(true);});
+}
+function spmbCfgLoad(){
+  if(SPMCFG||SPMCFGB)return;SPMCFGB=true;
+  rpc('spmbCfgGet',{}).then(r=>{SPMCFG=r.info||null;SPMCFGB=false;render(true);})
+    .catch(e=>{SPMCFGB=false;toast(e.message,'er');});
+}
+const spmbCan=()=>S.user&&(S.user.r==='ADMIN'||S.user.r==='PANITIA_SPMB');
+const spmbListFiltered=()=>{
+  const rs=(SPL&&SPL.rs)||[],q=String(S.spq||'').trim().toLowerCase();
+  return rs.filter(r=>(!S.sps||r.st===S.sps)&&(!S.spj||r.jg===S.spj)&&
+    (!q||[r.nm,r.nisn,r.no,r.sk,r.wa,r.ib,r.ay].join(' ').toLowerCase().indexOf(q)>=0));
+};
+const spmbFind=id=>((SPL&&SPL.rs)||[]).find(r=>r.id===id);
+
+/* ===== Tab Data pendaftar ===== */
+function vSpmb(){
+  if(!spmbCan())return`<div class="card mu" style="margin-top:12px">Modul SPMB hanya dapat diakses Panitia SPMB dan Admin Operator.</div>`;
+  if(SPE)return spmbFormHTML();
+  if(SPL===null&&!SPLB)spmbLoad();
+  if(SPL===null)return`<div class="card mu" style="margin-top:12px">${lbar('Memuat data pendaftar…')}</div>`;
+  const rs=spmbListFiltered(),all=(SPL.rs)||[];
+  const c=s=>all.filter(r=>r.st===s).length;
+  const ths=(SPL.ths||[]);
+  const selTh=ths.length?`<select class="in" style="width:auto" aria-label="Tahun ajaran" onchange="S.spy=this.value;SPE='';spmbLoad()">${ths.map(t=>`<option value="${esc(t)}" ${t===S.spy?'selected':''}>${esc(SPL.th===t&&SPL.tahunLabel?t+' ('+SPL.tahunLabel+')':t)}</option>`).join('')}</select>`:'';
+  const head=`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>SPMB · Data pendaftar</h2><p class="mu">Tahun ajaran ${esc(SPL.tahunLabel||S.spy||'-')} · Gelombang aktif: ${SPL.gel?esc(SPL.gel.label):'<b style="color:var(--wa)">tidak ada (di luar rentang tanggal)</b>'}${SPL.aktif===false?' · <b style="color:var(--wa)">pendaftaran online ditutup</b>':''}</p></div>`+
+    `<div class="row" style="flex-wrap:wrap"><button class="btn ghost" onclick="spmbCopyLink()">${ico('copy')} Link publik</button><button class="btn ghost" onclick="spmbExport()">${ico('archive')} Export Excel</button><button class="btn pri" onclick="spmbBaru()">${ico('plus')} Tambah pendaftar</button></div></div>`;
+  const tip=SPL.aktif===false?`<div class="note" style="color:var(--wa)">Pendaftaran online sedang <b>ditutup</b>. Aktifkan kembali di menu Pengaturan SPMB.</div>`:'';
+  const stats=`<div class="stats">${[['Total pendaftar',all.length,''],['Baru',c('BARU'),'wa'],['Diterima',c('DITERIMA'),'ok'],['Cadangan',c('CADANGAN'),''],['Tidak lulus',c('TIDAK LULUS'),'er']].map(([l,v,k])=>`<div class="stat ${k}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+  const fil=`<div class="row" style="margin:12px 0;flex-wrap:wrap;gap:8px">${selTh}`+
+    `<input class="in" style="max-width:220px" placeholder="Cari nama / NISN / no. daftar / WA" aria-label="Cari pendaftar" value="${esc(S.spq||'')}" oninput="S.spq=this.value;spmbRefreshList()">`+
+    `<select class="in" style="width:auto" aria-label="Filter status" onchange="S.sps=this.value;render(true)"><option value="">Semua status</option>${Object.keys(SPMB_ST_L).map(s=>`<option value="${s}" ${S.sps===s?'selected':''}>${SPMB_ST_L[s]}</option>`).join('')}</select>`+
+    `<select class="in" style="width:auto" aria-label="Filter jenjang" onchange="S.spj=this.value;render(true)"><option value="">Semua jenjang</option>${SPMB_JENJANG.map(j=>`<option value="${j[0]}" ${S.spj===j[0]?'selected':''}>${j[1]}</option>`).join('')}</select></div>`;
+  const dtn=r=>esc(String([r.nm,r.nisn,r.no,r.sk,r.wa,r.ib,r.ay].join(' ')).toLowerCase());
+  let list;
+  if(!rs.length)list=`<div class="card mu">${all.length?'Tidak ada pendaftar yang cocok dengan filter.':'Belum ada pendaftar pada tahun ajaran ini. Bagikan link publik atau klik "Tambah pendaftar".'}</div>`;
+  else if(isMob()){
+    list=`<div class="mcl" id="spmb-list">${rs.map(r=>`<div data-n="${dtn(r)}">`+mcard(`spmbDet('${esc(r.id)}')`,
+      `<div class="mc-h"><div><b>${esc(r.nm)}</b> ${spmbStBadge(r.st)}<div class="mc-sub">${esc(r.no)} · ${esc(spmbJenjangL(r.jg))} · Gel. ${esc(spmbGelL(r.gl))}</div><div class="mc-sub">${esc(r.jn)} · ${esc(r.jl)}${r.sk?' · '+esc(r.sk):''}</div></div><div class="mc-more" style="text-align:right;margin-top:8px">Detail</div></div>`)+`</div>`).join('')}</div>`;
+  }else{
+    list=`<div class="card tw"><table class="tu"><thead><tr><th>No. daftar<th>Nama calon murid<th class="ctr">Jenjang<th class="ctr">Gel.<th>Sekolah asal<th class="ctr">Jalur<th>WhatsApp<th class="ctr">Status<th class="ctr hm">Dok.<th class="hm">Diperbarui</thead><tbody id="spmb-list">`+
+      rs.map(r=>`<tr data-n="${dtn(r)}" onclick="spmbDet('${esc(r.id)}')" style="cursor:pointer"><td><b>${esc(r.no)}</b><td>${esc(r.nm)}<td class="ctr">${esc(r.jg)}<td class="ctr">${esc(spmbGelL(r.gl))}<td>${esc(r.sk||'-')}<td class="ctr">${esc(r.jl)}<td>${esc(r.wa||'-')}<td class="ctr">${spmbStBadge(r.st)}<td class="ctr hm">${(r.f||[]).length}<td class="hm">${timeShow(r.u)}`).join('')+
+      `</tbody></table></div>`;
+  }
+  return head+tip+stats+fil+list;
+}
+const spmbRefreshList=()=>{
+  const q=String(S.spq||'').trim().toLowerCase();
+  document.querySelectorAll('#spmb-list [data-n]').forEach(d=>{const ok=d.dataset.n.indexOf(q)>=0;d.hidden=!ok;});
+};
+function spmbDet(id){
+  const r=spmbFind(id);if(!r)return;
+  const dok=(r.f||[]).map(f=>`<div class="att-i">${ico('clip')}<span class="att-n" title="${esc(f.n)}">${esc(f.n)}</span><span class="mu nw">${fmtSize(f.s)}</span><button type="button" class="btn ghost sm" onclick="spmbDl('${esc(r.id)}','${esc(f.id)}')">Unduh</button></div>`).join('');
+  const d=r.d||{};
+  const dataHTML=(SPMCFG&&SPMCFG.fields||[]).map(f=>{
+    const v=d[f.key];
+    const val=f.type==='poin'?(Array.isArray(v)?v:[]).join('\n'):(v===undefined||v===''?'':String(v));
+    if(val==='')return '';
+    return kv(f.label+(f.type==='poin'?'':''),`<div class="mbody">${esc(val).replace(/\n/g,'<br>')}</div>`);
+  }).join('')||'<p class="mu">Isian template belum diisi panitia.</p>';
+  modal('Pendaftar '+ (r.no||''),
+    kv('Nama lengkap',`<b>${esc(r.nm)}</b>`+(r.pg?' <span class="mu">('+esc(r.pg)+')</span>':''))+
+    kv('NISN',esc(r.nisn||'-'))+kv('Jenjang tujuan',esc(spmbJenjangL(r.jg)))+
+    kv('Jenis & jalur',esc(r.jn)+' · '+esc(r.jl))+kv('Gelombang',esc(spmbGelL(r.gl)))+
+    kv('Asal sekolah',esc(r.sk||'-')+(r.ss?' <span class="tag">'+esc(r.ss)+'</span>':''))+
+    (r.ask?kv('Alamat sekolah asal','<div class="mbody">'+esc(r.ask)+'</div>'):'')+
+    kv('Nama ibu / ayah',esc(r.ib||'-')+' / '+esc(r.ay||'-'))+
+    kv('WhatsApp',r.wa?`<a href="https://wa.me/${esc(String(r.wa).replace(/[^0-9]/g,'').replace(/^0/,'62'))}" target="_blank" rel="noopener">${esc(r.wa)}</a>`:'-')+
+    (r.al?kv('Alamat calon murid','<div class="mbody">'+esc(r.al)+'</div>'):'')+
+    kv('Status',spmbStBadge(r.st))+(r.ct?kv('Catatan seleksi','<div class="mbody">'+esc(r.ct)+'</div>'):'')+
+    kv('Sumber',esc(r.sb==='PUBLIK'?'Formulir online':'Input '+esc(r.ol||'panitia')))+kv('Terakhir diubah',timeShow(r.u))+
+    `<h4 class="mt">Isian template</h4>${dataHTML}`+
+    `<h4 class="mt">Dokumen (${(r.f||[]).length})</h4>${dok||'<p class="mu">Belum ada dokumen.</p>'}`,
+    [{t:'Tutup',c:'ghost',f:()=>closeM()},
+     {t:'Seleksi',c:'ghost',f:()=>{closeM();spmbStM(id);}},
+     {t:'Ubah',c:'pri',f:()=>{closeM();spmbEdit(id);}}]);
+}
+function spmbStM(id){
+  const r=spmbFind(id);if(!r)return;
+  const opts=Object.keys(SPMB_ST_L).map(s=>`<label style="display:flex;gap:8px;align-items:center;font-weight:500;margin:6px 0"><input type="radio" name="spst" value="${s}" ${r.st===s?'checked':''}> ${SPMB_ST_L[s]}</label>`).join('');
+  modal('Seleksi: '+r.nm,
+    `<p class="mu" style="margin:0 0 8px">Status saat ini: <b>${esc(SPMB_ST_L[r.st]||r.st)}</b>. Status <b>Diterima</b> hanya bisa dipilih bila seluruh isian wajib &amp; dokumen wajib sudah lengkap.</p>`+
+    `<label>Status seleksi</label>${opts}`+
+    `<label for="sp-ct">Catatan (opsional)</label><textarea id="sp-ct" class="in" rows="2" placeholder="Contoh: lulus tes seleksi gelombang satu">${esc(r.ct||'')}</textarea>`,
+    [CANCEL,{t:'Simpan status',c:'pri',f:()=>{
+      const el=document.querySelector('input[name="spst"]:checked');
+      if(!el)return toast('Pilih status','er');
+      rpc('spmbStatus',{id,st:el.value,ct:$('sp-ct').value.trim()},'Status seleksi diperbarui').then(()=>{spmbLoad();}).catch(e=>toast(e.message,'er'));
+    }}]);
+}
+function spmbDl(pid,fid){
+  rpc('spmbDokGet',{id:pid,fileId:fid}).then(r=>{
+    const m=r.info||{};
+    const b64=m.d||'',bin=atob(b64),arr=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+    const url=URL.createObjectURL(new Blob([arr],{type:m.t||'application/octet-stream'}));
+    const a=document.createElement('a');a.href=url;a.download=m.n||'dokumen';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+  }).catch(e=>toast(e.message,'er'));
+}
+function spmbDel(id){
+  const r=spmbFind(id);if(!r)return;
+  confirmM('Hapus data pendaftar','Data "'+r.nm+'" ('+r.no+') dan seluruh dokumennya akan dihapus permanen (berkas dibuang ke trash Google Drive). Lanjutkan?',
+    ()=>rpc('spmbDel',{id},'Data pendaftar dihapus').then(()=>{if(SPE===id)SPE='';spmbLoad();}).catch(e=>toast(e.message,'er')));
+}
+
+/* ===== Form input/ubah pendaftar (panitia) ===== */
+function spmbCfgEnsure(){if(!SPMCFG&&!SPMCFGB)spmbCfgLoad();}
+function spmbBaru(){SPE='*';SPMF=[];SPM_KEEP=[];spmbCfgEnsure();render();}
+function spmbEdit(id){const r=spmbFind(id);if(!r)return;SPE=id;SPMF=[];SPM_KEEP=(r.f||[]).map(f=>f.id);spmbCfgEnsure();render();}
+function spmbBack(){SPE='';SPMF=[];SPM_KEEP=[];render();}
+function spmbFormHTML(){
+  if(SPMCFG===null)return`<div class="card mu" style="margin-top:12px">${lbar('Memuat formulir…')}</div>`;
+  const ex=SPE&&SPE!=='*'?spmbFind(SPE):null;
+  const cfg=SPMCFG;
+  const g=cfg.gel&&cfg.gel.length?cfg.gel:[{n:1,label:'Gelombang Satu'},{n:2,label:'Gelombang Dua'},{n:3,label:'Gelombang Tiga'}];
+  const pub=ex||{jn:'Murid Baru',jl:'Reguler',jg:'MI',gl:(SPL&&SPL.gel&&SPL.gel.n)||1,nm:'',pg:'',nisn:'',sk:'',ss:'',ask:'',wa:'',ib:'',ay:'',al:''};
+  const f=(id,lbl,val,req,ph,type)=>`<label for="${id}">${esc(lbl)}${req?' *':''}</label><input id="${id}" class="in" type="${type||'text'}" value="${esc(val||'')}" ${ph?`placeholder="${esc(ph)}"`:''}>`;
+  const pubHTML=`<div class="card"><div class="bt" style="flex-wrap:wrap"><div><h3>Data pendaftaran</h3></div>${ex?spmbStBadge(ex.st):''}</div>`+
+    (ex?`<p class="mu">No. daftar <b>${esc(ex.no)}</b> · ${ex.sb==='PUBLIK'?'dari formulir online':'input manual'} · terakhir diubah ${timeShow(ex.u)}</p>`:'')+
+    `<div class="row" style="gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:170px"><label for="sp-jn">Jenis pendaftaran *</label><select id="sp-jn" class="in">${['Murid Baru','Mutasi'].map(j=>`<option ${pub.jn===j?'selected':''}>${j}</option>`).join('')}</select></div>`+
+    `<div style="flex:1;min-width:170px"><label for="sp-jl">Jalur pendaftaran *</label><select id="sp-jl" class="in">${['Reguler','Prestasi','Afirmasi'].map(j=>`<option ${pub.jl===j?'selected':''}>${j}</option>`).join('')}</select></div></div>`+
+    `<div class="row" style="gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:170px"><label for="sp-jg">Jenjang tujuan *</label><select id="sp-jg" class="in">${SPMB_JENJANG.map(j=>`<option value="${j[0]}" ${pub.jg===j[0]?'selected':''}>${j[1]}</option>`).join('')}</select></div>`+
+    `<div style="flex:1;min-width:170px"><label for="sp-gl">Gelombang *</label><select id="sp-gl" class="in">${g.map(x=>`<option value="${x.n}" ${+pub.gl===+x.n?'selected':''}>${esc(x.label)}</option>`).join('')}</select></div></div>`+
+    `<div class="row" style="gap:10px;flex-wrap:wrap"><div style="flex:2;min-width:220px">${f('sp-sk','Nama sekolah asal',pub.sk,false,'Contoh: SDN 1 Jakarta')}</div>`+
+    `<div style="flex:1;min-width:140px"><label for="sp-ss">Status sekolah asal</label><select id="sp-ss" class="in"><option value="" ${!pub.ss?'selected':''}>— Pilih —</option>${['Negeri','Swasta'].map(s=>`<option ${pub.ss===s?'selected':''}>${s}</option>`).join('')}</select></div></div>`+
+    f('sp-ask','Alamat sekolah asal',pub.ask)+
+    f('sp-nisn','Nomor NISN',pub.nisn,false,'Tulis bila sudah punya NISN')+
+    `</div>`;
+  const muridHTML=`<div class="card mt"><h3>Data calon murid &amp; orang tua</h3>`+
+    f('sp-nm','Nama lengkap',pub.nm,true)+f('sp-pg','Nama panggilan',pub.pg)+
+    f('sp-wa','Nomor WhatsApp ibu/ayah',pub.wa,true,'08xxxxxxxxxx')+
+    f('sp-ib','Nama ibu',pub.ib)+f('sp-ay','Nama ayah',pub.ay)+
+    `<label for="sp-al">Alamat calon murid</label><textarea id="sp-al" class="in" rows="2">${esc(pub.al||'')}</textarea></div>`;
+  let secs=[],secHTML='';
+  (cfg.fields||[]).forEach(fl=>{if(secs.indexOf(fl.sec)<0)secs.push(fl.sec);});
+  const data=ex?(ex.d||{}):{};
+  if((cfg.fields||[]).length){
+    secHTML=secs.map(sec=>{
+      const body=cfg.fields.filter(fl=>fl.sec===sec).map(fl=>{
+        const v=data[fl.key];
+        if(fl.type==='poin'){
+          const arr=Array.isArray(v)?v:[];
+          return`<label>${esc(fl.label)}${fl.required?' *':''}</label><div id="sl-${esc(fl.key)}">${(arr.length?arr:['']).map(x=>`<div class="dr"><input class="in" data-l="${esc(fl.key)}" value="${esc(x)}" placeholder="Tulis satu poin"><button type="button" class="btn ghost sm" aria-label="Hapus poin" onclick="this.parentNode.remove()">✕</button></div>`).join('')}</div><button type="button" class="btn ghost sm" onclick="spmbPoinAdd('${esc(fl.key)}')">+ Tambah poin</button>`;
+        }
+        if(fl.type==='textarea')return`<label>${esc(fl.label)}${fl.required?' *':''}</label><textarea data-k="${esc(fl.key)}" class="in" rows="2">${esc(v===undefined||v===null?'':String(v))}</textarea>`;
+        if(fl.type==='select'){
+          const opts=(fl.options||[]).slice(),x=v===undefined?'':String(v);
+          if(x!==''&&opts.indexOf(x)<0)opts.unshift(x);
+          return`<label>${esc(fl.label)}${fl.required?' *':''}</label><select data-k="${esc(fl.key)}" class="in"><option value="" ${x===''?'selected':''}>— Pilih —</option>${opts.map(o=>`<option ${x===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+        }
+        return`<label>${esc(fl.label)}${fl.required?' *':''}</label><input data-k="${esc(fl.key)}" class="in" type="${fl.type==='number'?'number':fl.type==='date'?'date':'text'}" value="${esc(v===undefined||v===null?'':String(v))}">`;
+      }).join('');
+      return`<div class="card mt"><h3>${esc(sec)}</h3>${body}</div>`;
+    }).join('');
+  }else secHTML=`<div class="card mt"><h3>Isian template</h3><p class="mu">Belum ada isian template. Atur di menu Pengaturan SPMB.</p></div>`;
+  const dokBySlot={};
+  const keepMeta=(ex?ex.f:[]).filter(f2=>SPM_KEEP.indexOf(f2.id)>=0);
+  keepMeta.forEach(f2=>{(dokBySlot[f2.slot||'lainnya']=dokBySlot[f2.slot||'lainnya']||[]).push(f2);});
+  const dokHTML=`<div class="card mt"><h3>Dokumen persyaratan</h3><p class="mu">Format didukung: PDF, Word, Excel, JPG, PNG (maks. 4 MB per berkas, total 16 MB).</p>`+
+    (cfg.dok||[]).map(dk=>{
+      const lama=(dokBySlot[dk.key]||[]).map(f2=>`<div class="att-i">${ico('clip')}<span class="att-n" title="${esc(f2.n)}">${esc(f2.n)}</span><span class="mu nw">${fmtSize(f2.s)}</span><button type="button" class="btn ghost sm" onclick="spmbDl('${esc(ex?ex.id:'')}','${esc(f2.id)}')">Unduh</button><button type="button" class="btn ghost sm" aria-label="Hapus berkas saat disimpan" onclick="spmbKeepDel('${esc(f2.id)}')">✕</button></div>`).join('');
+      const baru=SPMF.filter(x=>x.slot===dk.key).map((x)=>`<div class="att-i">${ico('clip')}<span class="att-n" title="${esc(x.n)}">${esc(x.n)}</span><span class="mu nw">${fmtSize(x.s)}</span>${attSt(x)}<button type="button" class="btn ghost sm" aria-label="Batalkan" onclick="spmbDelNew('${esc(x.key)}')">✕</button></div>`).join('');
+      return`<div class="mt"><b>${esc(dk.label)}</b>${dk.required?' <span style="color:var(--er)">*</span>':''}<div class="mt">${lama}${baru||''}${!(lama||baru)?'<p class="mu">Belum ada berkas.</p>':''}</div><div class="row" style="margin-top:6px"><button type="button" class="btn ghost sm" onclick="$('spf-${esc(dk.key)}').click()">+ Pilih berkas</button><input id="spf-${esc(dk.key)}" type="file" hidden accept="${SPMB_EXT.map(e=>'.'+e).join(',')}" onchange="spmbAddDocs(this,'${esc(dk.key)}')"></div></div>`;
+    }).join('')+`</div>`;
+  return`<button type="button" class="btn ghost ib" onclick="spmbBack()" title="Kembali" aria-label="Kembali">${ico('back')}</button>`+
+    `<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>${ex?'Ubah data pendaftar':'Tambah pendaftar baru'}</h2></div></div>`+
+    `<form onsubmit="event.preventDefault();spmbSimpan()">`+pubHTML+muridHTML+secHTML+dokHTML+
+    `<div class="row" style="margin:16px 0"><button type="submit" class="btn pri">${ex?'Simpan perubahan':'Simpan pendaftar'}</button><button type="button" class="btn ghost" onclick="spmbBack()">Batal</button></div></form>`;
+}
+function spmbPoinAdd(k){const e=$('sl-'+k);if(e)e.insertAdjacentHTML('beforeend',`<div class="dr"><input class="in" data-l="${esc(k)}" value="" placeholder="Tulis satu poin"><button type="button" class="btn ghost sm" aria-label="Hapus poin" onclick="this.parentNode.remove()">✕</button></div>`);}
+function spmbKeepDel(id){SPM_KEEP=SPM_KEEP.filter(x=>x!==id);render(true);}
+function spmbDelNew(key){const i=SPMF.findIndex(x=>x.key===key);if(i<0)return;const it=SPMF[i];it.x=true;if(it.st==='ok'&&it.id)rpc('spmbBatal',{fileId:it.id}).catch(()=>{});SPMF.splice(i,1);render(true);}
+async function spmbAddDocs(inp,slot){
+  const fs=[...inp.files];inp.value='';
+  if(!fs.length)return;
+  SPMF_BUSY++;render(true);
+  try{
+    for(const f of fs){
+      if(SPMB_EXT.indexOf(attExt(f.name))<0){toast('Jenis berkas "'+f.name+'" tidak diizinkan','er');continue;}
+      if(f.size>4*1024*1024){toast('Berkas "'+f.name+'" terlalu besar (maks. 4 MB)','er');continue;}
+      const tot=SPM_KEEP.length+SPMF.filter(x=>!x.x).length;
+      if(tot+1>8){toast('Maksimal 8 dokumen per pendaftar','er');break;}
+      const p=await imgShrink(f),d=await toB64(p),it={key:'k'+Date.now()+Math.floor(Math.random()*999),slot:slot,n:p.name,s:p.size,st:'up'};
+      SPMF.push(it);render(true);
+      rpc('spmbUpload',{n:it.n,d,slot}).then(r=>{
+        const m=r.info||{};
+        if(it.x){rpc('spmbBatal',{fileId:m.id}).catch(()=>{});return;}
+        it.id=m.id;it.st='ok';render(true);
+      }).catch(e=>{if(it.x)return;it.st='err';it.e=e.message;render(true);toast('Gagal mengunggah "'+it.n+'": '+e.message,'er');});
+    }
+  }catch(e){toast(e.message,'er');}
+  finally{SPMF_BUSY--;render(true);}
+}
+function spmbSimpan(){
+  const cfg=SPMCFG||{fields:[],dok:[]};
+  const gv=(id)=>{const e=$(id);return e?e.value.trim():'';};
+  const nama=gv('sp-nm');
+  if(nama.length<3)return toast('Nama lengkap calon murid wajib diisi','er');
+  if(gv('sp-wa').replace(/[^0-9]/g,'').length<8)return toast('Nomor WhatsApp tidak valid','er');
+  const data={};
+  (cfg.fields||[]).forEach(fl=>{
+    if(fl.type==='poin')data[fl.key]=[...document.querySelectorAll('form [data-l="'+fl.key+'"]')].map(e=>e.value.trim()).filter(Boolean);
+    else{const e=document.querySelector('form [data-k="'+fl.key+'"]');data[fl.key]=e?e.value.trim():'';}
+  });
+  const kurang=(cfg.fields||[]).filter(fl=>fl.required&&(fl.type==='poin'?!data[fl.key].length:!String(data[fl.key]).trim()));
+  if(kurang.length)return toast('Isian wajib belum lengkap: '+kurang[0].label,'er');
+  if(SPMF_BUSY||SPMF.some(x=>x.st==='up'))return toast('Tunggu sebentar, dokumen masih diunggah','er');
+  if(SPMF.some(x=>x.st==='err'))return toast('Ada dokumen yang gagal diunggah. Hapus lalu pilih ulang berkasnya.','er');
+  const pay={id:SPE&&SPE!=='*'?SPE:'',jenis:gv('sp-jn'),jalur:gv('sp-jl'),jenjang:gv('sp-jg'),gelombang:gv('sp-gl'),
+    nama:nama,panggilan:gv('sp-pg'),nisn:gv('sp-nisn'),sekolah:gv('sp-sk'),statusSekolah:gv('sp-ss'),alamatSekolah:gv('sp-ask'),
+    wa:gv('sp-wa'),ibu:gv('sp-ib'),ayah:gv('sp-ay'),alamat:gv('sp-al'),
+    data:data,pend:SPMF.map(x=>x.id).filter(Boolean),keep:SPM_KEEP.slice()};
+  rpc('spmbSave',pay,SPE&&SPE!=='*'?'Data pendaftar diperbarui':'Pendaftar tersimpan').then(()=>{SPE='';SPMF=[];SPM_KEEP=[];spmbLoad();}).catch(e=>toast(e.message,'er'));
+}
+
+/* ===== Export Excel daftar pendaftar ===== */
+function spmbExport(){
+  if(needX())return;
+  const rs=spmbListFiltered();
+  if(!rs.length)return toast('Tidak ada data untuk diekspor','er');
+  if(!SPMCFG){spmbCfgLoad();return toast('Menyiapkan template isian… klik Export lagi sesaat lagi');}
+  const cfg=SPMCFG;
+  const fields=(cfg&&cfg.fields)||[];
+  const head=['No. Daftar','Tahun','Jenis','Jalur','Jenjang','Gelombang','Nama Lengkap','Nama Panggilan','NISN','Sekolah Asal','Status Sekolah','Alamat Sekolah Asal','Nama Ibu','Nama Ayah','WhatsApp','Alamat','Status Seleksi','Catatan','Sumber','Terakhir Diubah']
+    .concat(fields.map(f=>f.label));
+  const rows=rs.map(r=>{
+    const d=r.d||{};
+    return [r.no,r.th,r.jn,r.jl,spmbJenjangL(r.jg),spmbGelL(r.gl),r.nm,r.pg,r.nisn,r.sk,r.ss,r.ask,r.ib,r.ay,"'"+String(r.wa||''),r.al,SPMB_ST_L[r.st]||r.st,r.ct||'',r.sb||'',String(r.u||'').replace('T',' ')]
+      .concat(fields.map(f=>f.type==='poin'?(Array.isArray(d[f.key])?d[f.key].join('; '):(d[f.key]||'')):(d[f.key]===undefined||d[f.key]===null?'':String(d[f.key]))));
+  });
+  const ws=XLSX.utils.aoa_to_sheet([head].concat(rows));
+  ws['!cols']=head.map((h,i)=>({wch:i===6?30:i===16?14:Math.min(28,Math.max(10,String(h).length+2))}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Pendaftar SPMB');
+  XLSX.writeFile(wb,'spmb-pendaftar-'+(S.spy||'semua')+'.xlsx');
+  toast('Data pendaftar diekspor ke Excel','ok');
+}
+
+/* ===== Pengaturan SPMB ===== */
+function vSpmbCfg(){
+  if(!spmbCan())return`<div class="card mu" style="margin-top:12px">Modul SPMB hanya dapat diakses Panitia SPMB dan Admin Operator.</div>`;
+  if(SPMCFG===null&&!SPMCFGB)spmbCfgLoad();
+  if(SPMCFG===null)return`<div class="card mu" style="margin-top:12px">${lbar('Memuat pengaturan…')}</div>`;
+  const c=SPMCFG;
+  const gelHTML=(c.gel||[]).map((g,i)=>`<div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:8px"><input class="in" style="flex:2;min-width:160px" aria-label="Nama gelombang" value="${esc(g.label)}" onchange="spmbCfgIn('gel',${i},'label',this.value)">`+
+    `<label class="mu nw" style="margin:0">Mulai</label><input type="date" class="in" style="width:auto" aria-label="Tanggal mulai" value="${esc(g.mulai||'')}" onchange="spmbCfgIn('gel',${i},'mulai',this.value)">`+
+    `<label class="mu nw" style="margin:0">Selesai</label><input type="date" class="in" style="width:auto" aria-label="Tanggal selesai" value="${esc(g.selesai||'')}" onchange="spmbCfgIn('gel',${i},'selesai',this.value)"></div>`).join('');
+  const dokHTML=(c.dok||[]).map((d,i)=>`<div class="frow"><input class="in" aria-label="Nama dokumen" value="${esc(d.label)}" onchange="spmbCfgIn('dok',${i},'label',this.value)">`+
+    `<label style="display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap;font-weight:500"><input type="checkbox" ${d.required?'checked':''} onchange="spmbCfgIn('dok',${i},'required',this.checked?'1':'0')"> Wajib</label>`+
+    ib('del',`spmbCfgDel('dok',${i})`,'trash','Hapus dokumen')+'</div>').join('');
+  const secs=[];(c.fields||[]).forEach(f=>{if(secs.indexOf(f.sec)<0)secs.push(f.sec);});
+  const fldHTML=secs.map(sec=>{
+    const idxs=[];(c.fields||[]).forEach((f,i)=>{if(f.sec===sec)idxs.push(i);});
+    return`<details class="card gd" open><summary><div class="sl"><b>${esc(sec)}</b><span class="mu nw">${idxs.length} isian</span></div></summary><div class="gb">`+
+      idxs.map(i=>{const f=c.fields[i];return`<div class="frow ${f.type==='select'?'o':''}">`+
+        `<input class="in" value="${esc(f.label)}" aria-label="Label isian" onchange="spmbCfgIn('fld',${i},'label',this.value)">`+
+        `<select class="in" aria-label="Tipe isian" onchange="spmbCfgIn('fld',${i},'type',this.value)">${SPMB_FLD_TIPE.map(t=>`<option ${f.type===t?'selected':''}>${t}</option>`).join('')}</select>`+
+        (f.type==='select'?`<input class="in" value="${esc((f.options||[]).join(', '))}" placeholder="Pilihan, pisah koma" aria-label="Opsi pilihan" onchange="spmbCfgIn('fld',${i},'options',this.value)">`:'')+
+        `<label style="display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap;font-weight:500"><input type="checkbox" ${f.required?'checked':''} onchange="spmbCfgIn('fld',${i},'required',this.checked?'1':'0')"> Wajib</label>`+
+        ib('del',`spmbCfgDel('fld',${i})`,'trash','Hapus isian')+'</div>';}).join('')+
+      `<div class="row mt"><button class="btn ghost sm" onclick="spmbCfgFldAdd('${esc(sec)}')">+ Tambah isian</button><button class="btn ghost sm" onclick="spmbCfgSecRename('${esc(sec)}')">Ganti nama bagian</button></div></div></details>`;
+  }).join('');
+  return`<div class="bt" style="flex-wrap:wrap;margin:12px 0"><div><h2>Pengaturan SPMB</h2><p class="mu">Isian template, dokumen persyaratan, gelombang &amp; tahun ajaran dikelola di sini.</p></div><button class="btn pri" onclick="spmbCfgSaveAll()">Simpan pengaturan</button></div>`+
+    `<div class="card"><h3>Status pendaftaran online</h3>`+
+    `<label style="display:flex;gap:8px;align-items:center;font-weight:500;margin-top:10px"><input type="checkbox" ${c.aktif?'checked':''} onchange="SPMCFG.aktif=this.checked"> Aktifkan formulir pendaftaran online di tautan publik</label>`+
+    `<label for="sc-th">Tahun ajaran (4 angka, mis. 2026)</label><input id="sc-th" class="in" style="max-width:160px" value="${esc(c.tahun)}" onchange="SPMCFG.tahun=this.value.trim()">`+
+    `<label for="sc-tl">Label tahun ajaran</label><input id="sc-tl" class="in" style="max-width:260px" value="${esc(c.tahunLabel)}" onchange="SPMCFG.tahunLabel=this.value.trim()">`+
+    `<label for="sc-inf">Informasi / pengumuman pada formulir online (opsional)</label><textarea id="sc-inf" class="in" rows="2" placeholder="Contoh: Pendaftaran gelombang satu 5 Januari - 28 Februari 2026">${esc(c.info||'')}</textarea>`+
+    `<div class="row mt"><button class="btn ghost sm" onclick="spmbCopyLink()">${ico('copy')} Tautan publik: ${esc(spmbLink())}</button></div></div>`+
+    `<div class="card mt"><h3>Gelombang pendaftaran</h3><p class="mu">Gelombang pendaftar online <b>terpilih otomatis</b> berdasarkan tanggal hari ini. Pendaftaran ditutup bila tanggal hari ini di luar semua rentang.</p>${gelHTML}</div>`+
+    `<div class="card mt"><h3>Dokumen persyaratan (unggahan formulir online)</h3>${dokHTML||'<p class="mu mt">Belum ada dokumen.</p>'}<div class="mt"><button class="btn ghost sm" onclick="spmbCfgDokAdd()">+ Tambah jenis dokumen</button></div></div>`+
+    `<div class="card mt"><h3>Isian template pendaftaran (form panitia)</h3><p class="mu">Isian ini muncul di form input panitia dan di export Excel. Wajib = harus diisi sebelum status pendaftar bisa diubah menjadi <b>Diterima</b>.</p>`+
+    (fldHTML||'<p class="mu mt">Belum ada isian.</p>')+
+    `<div class="row mt"><button class="btn ghost sm" onclick="spmbCfgSecAdd()">+ Tambah bagian baru</button></div></div>`;
+}
+function spmbCfgIn(kind,i,p,v){
+  if(!SPMCFG)return;
+  let f=null;
+  if(kind==='gel')f=SPMCFG.gel[i];
+  else if(kind==='dok')f=SPMCFG.dok[i];
+  else f=SPMCFG.fields[i];
+  if(!f)return;
+  if(p==='options')f.options=String(v).split(',').map(x=>x.trim()).filter(Boolean);
+  else if(p==='required')f.required=v==='1';
+  else f[p]=v;
+}
+function spmbCfgDel(kind,i){
+  if(!SPMCFG)return;
+  if(kind==='dok')SPMCFG.dok.splice(i,1);
+  else SPMCFG.fields.splice(i,1);
+  render(true);
+}
+function spmbCfgDokAdd(){if(!SPMCFG)return;SPMCFG.dok.push({key:'d'+Date.now().toString(36),label:'Dokumen baru',required:false});render(true);}
+function spmbCfgFldAdd(sec){if(!SPMCFG)return;SPMCFG.fields.push({key:'f'+Date.now().toString(36),label:'Isian baru',type:'text',required:false,sec:sec});render(true);}
+function spmbCfgSecAdd(){
+  modal('Tambah bagian isian','<label for="sc-sec">Nama bagian</label><input id="sc-sec" class="in" placeholder="Contoh: Data Kesehatan">',
+    [CANCEL,{t:'Tambah',c:'pri',f:()=>{
+      const n=$('sc-sec').value.trim();if(!n)return toast('Nama bagian kosong','er');
+      if(!SPMCFG)return;SPMCFG.fields.push({key:'f'+Date.now().toString(36),label:'Isian baru',type:'text',required:false,sec:n});
+      closeM();render(true);
+    }}]);
+}
+function spmbCfgSecRename(sec){
+  modal('Ganti nama bagian',`<label for="sc-sec2">Nama bagian (mengubah semua isian pada bagian "${esc(sec)}")</label><input id="sc-sec2" class="in" value="${esc(sec)}">`,
+    [CANCEL,{t:'Simpan',c:'pri',f:()=>{
+      const n=$('sc-sec2').value.trim();if(!n)return toast('Nama bagian kosong','er');
+      if(!SPMCFG)return;SPMCFG.fields.forEach(f=>{if(f.sec===sec)f.sec=n;});
+      closeM();render(true);
+    }}]);
+}
+function spmbCfgSaveAll(){
+  if(!SPMCFG)return;
+  const c=SPMCFG;
+  if(!/^[0-9]{4}$/.test(String(c.tahun||'').trim()))return toast('Tahun ajaran harus 4 angka (contoh: 2026)','er');
+  if(!(c.fields||[]).length)return toast('Minimal satu isian template diperlukan','er');
+  if(!(c.dok||[]).length)return toast('Minimal satu jenis dokumen diperlukan','er');
+  rpc('spmbCfgSave',{cfg:c},'Pengaturan SPMB tersimpan').then(()=>{SPMCFG=null;SPL=null;}).catch(e=>toast(e.message,'er'));
 }
 
 const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
@@ -10421,8 +10782,8 @@ function render(keep){
   if(TBAR&&TBAR.parentNode!==document.body)document.body.appendChild(TBAR);
   if(!S.user)a.innerHTML=vLogin();
   else{
-    const _ab=!S.user.mc&&(S.user.r==='GURU'?S.view:S.tab)==='aboutme';
-    a.innerHTML=navTabs()+(_ab?vAbout():S.user.r==='GURU'
+    const _ab=!S.user.mc&&((S.user.r==='GURU'||S.user.r==='TENDIK'?S.view:S.tab)==='aboutme');
+    a.innerHTML=navTabs()+(_ab?vAbout():S.user.r==='GURU'||S.user.r==='TENDIK'
       ?(S.view==='form'?(T.find(x=>x.id===S.tugasId)?vForm():vGuru())
         :S.view==='usulan'?vUsulan()
         :S.view==='absen'?vAbsenGuru()
@@ -10446,7 +10807,7 @@ function render(keep){
       :S.user.r==='WALIMURID'?vWali()
       :vAdmin());
     heroIns();heroAv();abFit();
-    if(S.user.r!=='GURU'&&S.user.r!=='WALIMURID'&&(S.tab==='rklap'||(S.tab==='dbd'&&homeRk()))&&dbdCur()==='lap')rows();
+    if(S.user.r!=='GURU'&&S.user.r!=='TENDIK'&&S.user.r!=='WALIMURID'&&(S.tab==='rklap'||(S.tab==='dbd'&&homeRk()))&&dbdCur()==='lap')rows();
   }
   renderSb();
   dtabFocus();
@@ -10476,7 +10837,7 @@ function appBack(){
   if(m&&m.classList.contains('show')){closeM();return true;}
   if(document.body.classList.contains('mbn-open')){mbnMore(false);return true;}
   if(document.body.classList.contains('sb-open')){closeSb();return true;}
-  const r=S.user.r,key=r==='GURU'?S.view:S.tab;
+  const r=S.user.r,key=(r==='GURU'||r==='TENDIK')?S.view:S.tab;
   if(key==='perangkat'){
     if(S.pj){S.pj='';render(true);return true;}
     if(S.pm&&S.pk){ampuBack('perangkat');return true;}
@@ -10519,13 +10880,190 @@ try{
   const mmq=matchMedia(MOBMQ),mh=()=>{if(S.user&&S.view!=='form'&&!nlChanged().length)render(true);};
   if(mmq.addEventListener)mmq.addEventListener('change',mh);else if(mmq.addListener)mmq.addListener(mh);
 }catch(_){}
+/* ================== Formulir publik SPMB (tautan /SPMB, tanpa login) ==================
+   Alur: spmbInfo (tiket sesi) -> unggah dokumen slot per slot (spmbUp) -> spmbDaftar.
+   Gelombang pendaftaran dipilih otomatis oleh server berdasarkan rentang tanggal di Pengaturan SPMB. */
+const SPMB_API=(a,p)=>gsCall(a,null,p);
+let PZ=null;
+function spmbAda(){
+  try{
+    if(new URLSearchParams(location.search).has('spmb'))return true;
+    return /^\/spmb\/?$/i.test(location.pathname);
+  }catch(e){return false;}
+}
+function spmbCss(){
+  if($('spmb-css'))return;
+  const st=document.createElement('style');st.id='spmb-css';
+  st.textContent='.spmb-mode #tbar,.spmb-mode #mbn{display:none!important}'+
+  '.spmb-mode #app{max-width:680px;margin:0 auto;padding:14px 12px calc(48px + env(safe-area-inset-bottom,0px))}'+
+  '.spmb-wrap{display:flex;flex-direction:column;gap:12px}'+
+  '.spmb-hero{display:flex;align-items:center;gap:14px;padding:18px;border-radius:20px;color:#fff;background:linear-gradient(135deg,var(--pr,#1e56e0),#0b2a7a);box-shadow:0 14px 30px -14px rgba(20,60,160,.55)}'+
+  '.spmb-hero .lg{background:rgba(255,255,255,.14);border-radius:14px}'+
+  '.spmb-hero h1{font-size:1.12rem;line-height:1.3;margin:0 0 2px}'+
+  '.spmb-sub{font-size:.8rem;opacity:.92;line-height:1.4}'+
+  '.spmb-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.2);font-size:.74rem;font-weight:700;margin-top:6px}'+
+  '.spmb-chip.off{background:rgba(255,255,255,.14)}'+
+  '.spmb-card h2{margin:0 0 4px}.spmb-card h3{margin:0 0 6px}'+
+  '.spmb-doc{border:1px dashed var(--bd);border-radius:14px;padding:12px;margin-top:10px}'+
+  '.spmb-doc .spmb-doc-h{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}'+
+  '.spmb-done{text-align:center;padding:26px 14px}'+
+  '.spmb-done .spmb-no{font-size:1.9rem;font-weight:800;letter-spacing:.04em;color:var(--pr,#1e56e0);margin:8px 0}'+
+  '.spmb-load{display:flex;justify-content:center;padding:34px 0}';
+  document.head.appendChild(st);
+}
+function spmbBoot(){
+  document.body.classList.add('spmb-mode');
+  spmbCss();
+  const a=$('app');
+  if(a)a.innerHTML=`<div class="spmb-wrap"><div class="card spmb-card"><div class="spmb-load" role="status" aria-live="polite"><div class="lring" aria-hidden="true"></div></div></div></div>`;
+  SPMB_API('spmbInfo',{}).then(r=>{
+    if(!r||!r.ok)return spmbRenderErr((r&&r.error)||'Gagal memuat formulir pendaftaran');
+    PZ={info:r.data||{},docs:{},sending:false,done:null};
+    spmbRender();
+  }).catch(e=>spmbRenderErr(e&&e.message||'Koneksi gagal'));
+}
+function spmbRenderErr(m){
+  const a=$('app');
+  if(a)a.innerHTML=`<div class="spmb-wrap"><div class="card spmb-card"><h2>Penerimaan Murid Baru</h2><div class="note" style="color:var(--er)">${esc(m)}</div><button class="btn pri" style="margin-top:14px" onclick="location.reload()">Muat ulang halaman</button></div></div>`;
+}
+function spmbHeroHTML(){
+  const d=PZ.info,app=d.app||{},gel=d.gel;
+  const tutup=!d.aktif||!gel;
+  return`<div class="spmb-hero"><span class="lg" aria-hidden="true">${app.logo?`<img src="${esc(app.logo)}" alt="" style="width:44px;height:44px;border-radius:12px;display:block">`:'<svg viewBox="0 0 40 40" style="width:44px;height:44px;display:block"><rect width="40" height="40" rx="11" fill="rgba(255,255,255,.2)"/><rect x="9" y="22" width="5.5" height="9" rx="2.2" fill="#fff" opacity=".6"/><rect x="17.2" y="16" width="5.5" height="15" rx="2.2" fill="#fff" opacity=".8"/><rect x="25.5" y="9" width="5.5" height="22" rx="2.2" fill="#fff"/></svg>'}</span>`+
+    `<div style="min-width:0"><h1>${esc(d.tahunLabel?('Penerimaan Murid Baru '+d.tahunLabel):'Penerimaan Murid Baru')}</h1>`+
+    `<div class="spmb-sub">${esc(app.sek||app.nama||'')} ${d.info?'· '+esc(d.info):''}</div>`+
+    `<span class="spmb-chip${tutup?' off':''}">${d.aktif?(gel?ico('checksq')+' Gelombang '+esc(gel.label)+' sedang dibuka':ico('checksq')+' Pendaftaran ditutup sementara (di luar rentang gelombang)'):ico('checksq')+' Pendaftaran online sedang ditutup'}</span></div></div>`;
+}
+function spmbDocHTML(dk){
+  const list=PZ.docs[dk.key]||[];
+  const items=list.map(x=>`<div class="att-i">${ico('clip')}<span class="att-n" title="${esc(x.n)}">${esc(x.n)}</span><span class="mu nw">${fmtSize(x.s)}</span>${x.st==='up'?'<span class="mu nw">mengunggah…</span>':x.st==='err'?`<span class="mu nw" style="color:var(--er)">gagal</span>`:'<span class="mu nw" style="color:var(--ok)">siap</span>'}${x.st==='ok'?`<button type="button" class="btn ghost sm" aria-label="Hapus berkas" onclick="spmbDocDel('${esc(dk.key)}','${esc(x.key)}')">✕</button>`:''}</div>`).join('');
+  const penuh=list.length>=2;
+  return`<div class="spmb-doc"><div class="spmb-doc-h"><b>${esc(dk.label)}</b>${dk.required?'<span style="color:var(--er);font-weight:700">Wajib</span>':'<span class="mu">Opsional</span>'}</div>`+
+    `<div class="mt">${items||'<p class="mu" style="margin:4px 0">Belum ada berkas.</p>'}</div>`+
+    (penuh?'<p class="mu" style="margin:6px 0 0">Maksimal 2 berkas untuk dokumen ini.</p>':
+    `<div class="row" style="margin:8px 0 0"><button type="button" class="btn ghost sm" onclick="$('spd-${esc(dk.key)}').click()">+ Pilih berkas (PDF/JPG/PNG, maks 4 MB)</button><input id="spd-${esc(dk.key)}" type="file" hidden accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="spmbDocAdd(this,'${esc(dk.key)}')"></div>`)+
+    `</div>`;
+}
+function spmbRender(){
+  const d=PZ.info,a=$('app');
+  if(!a)return;
+  if(PZ.done){
+    const x=PZ.done;
+    a.innerHTML=`<div class="spmb-wrap"><div class="card spmb-card spmb-done">${ico('checksq')}<h2 style="margin-top:10px">Pendaftaran berhasil</h2>`+
+      `<p class="mu">Terima kasih, data calon murid berikut telah kami terima.</p>`+
+      `<div class="spmb-no">${esc(x.no)}</div>`+
+      `<p class="mu" style="margin:0">${esc(x.nama)} · ${esc(x.jenjang)} · ${esc(x.gelLabel)}<br>Tahun ajaran ${esc(x.tahunLabel||'')}</p>`+
+      `<div class="note mt" style="text-align:left">Simpan / tangkap layar <b>nomor pendaftaran</b> di atas. Panitia SPMB akan menghubungi Anda melalui nomor WhatsApp yang tercantum pada formulir untuk tahapan selanjutnya (verifikasi berkas &amp; seleksi).</div>`+
+      `<button class="btn ghost" style="margin-top:12px" onclick="location.reload()">Daftarkan calon murid lain</button></div></div>`;
+    window.scrollTo(0,0);
+    return;
+  }
+  const tutup=!d.aktif||!d.gel;
+  const dok=(d.dok||[]).map(spmbDocHTML).join('');
+  const body=tutup
+    ?`<div class="card spmb-card"><div class="note" style="color:var(--wa)">Pendaftaran online sedang <b>ditutup</b>. ${d.gel?'':'Tidak ada gelombang pendaftaran yang aktif hari ini. '}Silakan pantau kembali sesuai jadwal gelombang, atau hubungi panitia SPMB.</div></div>`
+    :`<div class="card spmb-card"><h3>1 · Jenis pendaftaran</h3>`+
+    `<label for="spf-jn">Jenis pendaftaran *</label><select id="spf-jn" class="in">${(d.jenis||[]).map(j=>`<option>${esc(j)}</option>`).join('')}</select>`+
+    `<label for="spf-jl">Jalur pendaftaran *</label><select id="spf-jl" class="in">${(d.jalur||[]).map(j=>`<option>${esc(j)}</option>`).join('')}</select>`+
+    `<label for="spf-jg">Jenjang tujuan *</label><select id="spf-jg" class="in">${(d.jenjang||[]).map(j=>`<option value="${esc(j[0])}">${esc(j[1])}</option>`).join('')}</select>`+
+    `<p class="mu mt" style="margin-bottom:0">Gelombang pendaftaran terisi otomatis: <b>${esc(d.gel.label)}</b>.</p></div>`+
+    `<div class="card spmb-card"><h3>2 · Sekolah asal</h3>`+
+    `<label for="spf-sk">Nama sekolah asal</label><input id="spf-sk" class="in" placeholder="Contoh: SDN 1 Jakarta">`+
+    `<label for="spf-ss">Status sekolah asal *</label><select id="spf-ss" class="in"><option value="">— Pilih —</option><option>Negeri</option><option>Swasta</option></select>`+
+    `<label for="spf-ask">Alamat sekolah asal</label><textarea id="spf-ask" class="in" rows="2"></textarea>`+
+    `<label for="spf-nisn">Nomor NISN</label><input id="spf-nisn" class="in" inputmode="numeric" placeholder="Tulis bila sudah punya NISN"></div>`+
+    `<div class="card spmb-card"><h3>3 · Data calon murid &amp; orang tua</h3>`+
+    `<label for="spf-nm">Nama lengkap *</label><input id="spf-nm" class="in" placeholder="Sesuai akta kelahiran">`+
+    `<label for="spf-pg">Nama panggilan</label><input id="spf-pg" class="in">`+
+    `<label for="spf-al">Alamat calon murid *</label><textarea id="spf-al" class="in" rows="2"></textarea>`+
+    `<label for="spf-ib">Nama ibu *</label><input id="spf-ib" class="in">`+
+    `<label for="spf-ay">Nama ayah *</label><input id="spf-ay" class="in">`+
+    `<label for="spf-wa">Nomor WhatsApp ibu/ayah *</label><input id="spf-wa" class="in" inputmode="tel" placeholder="08xxxxxxxxxx">`+
+    `<p class="mu mt" style="margin-bottom:0">Isi minimal nama ibu atau nama ayah bila salah satu tidak ada.</p></div>`+
+    `<div class="card spmb-card" id="spf-dokcard"><h3>4 · Unggah dokumen persyaratan</h3>${dok||'<p class="mu">Tidak ada dokumen yang diwajibkan.</p>'}</div>`+
+    `<div class="card spmb-card"><button id="spf-go" class="btn pri w" onclick="spmbKirim()">Kirim Pendaftaran</button>`+
+    `<p class="mu mt" style="margin-bottom:0">Dengan mengirim formulir ini, Anda menyatakan data dan berkas yang diunggah adalah benar. Panitia akan memverifikasi berkas melalui WhatsApp.</p></div>`;
+  a.innerHTML=`<div class="spmb-wrap">${spmbHeroHTML()}${body}</div>`;
+  window.scrollTo(0,0);
+}
+function spmbDocRefresh(){
+  if(!PZ)return;
+  const el=$('spf-dokcard');
+  if(!el)return;
+  el.innerHTML=`<h3>4 · Unggah dokumen persyaratan</h3>${(PZ.info.dok||[]).map(spmbDocHTML).join('')||'<p class="mu">Tidak ada dokumen yang diwajibkan.</p>'}`;
+}
+function spmbDocAdd(inp,slot){
+  const fs=[...inp.files];inp.value='';
+  if(!fs.length||!PZ)return;
+  PZ.docs[slot]=PZ.docs[slot]||[];
+  (async()=>{
+    for(const f of fs){
+      if(SPMB_EXT.indexOf(attExt(f.name))<0){toast('Jenis berkas "'+f.name+'" tidak diizinkan (gunakan PDF/JPG/PNG)','er');continue;}
+      if(f.size>4*1024*1024){toast('Berkas "'+f.name+'" terlalu besar (maks. 4 MB)','er');continue;}
+      if(PZ.docs[slot].length>=2){toast('Maksimal 2 berkas untuk dokumen ini','er');break;}
+      const tot=Object.keys(PZ.docs).reduce((a,k)=>a+PZ.docs[k].filter(x=>!x.x).length,0);
+      if(tot+1>8){toast('Maksimal 8 berkas seluruhnya','er');break;}
+      const p=await imgShrink(f),b64=await toB64(p);
+      const it={key:'k'+Date.now()+Math.floor(Math.random()*999),n:p.name,s:p.size,st:'up'};
+      PZ.docs[slot].push(it);spmbDocRefresh();
+      SPMB_API('spmbUp',{tiket:PZ.info.tiket,slot:slot,n:it.n,d:b64}).then(r=>{
+        const m=(r&&r.ok&&r.info)||null;
+        if(!m)throw new Error((r&&r.error)||'Gagal mengunggah');
+        if(it.x)return;
+        it.id=m.id;it.st='ok';spmbDocRefresh();
+      }).catch(e=>{
+        if(it.x)return;
+        it.st='err';it.e=e.message;
+        PZ.docs[slot]=PZ.docs[slot].filter(x=>x!==it);
+        toast('Gagal mengunggah "'+it.n+'": '+e.message,'er');spmbDocRefresh();
+      });
+    }
+  })().catch(e=>toast(e.message,'er'));
+}
+function spmbDocDel(slot,key){
+  if(!PZ)return;
+  const i=(PZ.docs[slot]||[]).findIndex(x=>x.key===key);
+  if(i<0)return;
+  const it=PZ.docs[slot][i];
+  it.x=true;
+  if(it.id)SPMB_API('spmbBatalPub',{tiket:PZ.info.tiket,fileId:it.id}).catch(()=>{});
+  PZ.docs[slot].splice(i,1);spmbDocRefresh();
+}
+function spmbKirim(){
+  if(!PZ||PZ.sending)return;
+  const gv=id=>{const e=$(id);return e?e.value.trim():'';};
+  const jenis=gv('spf-jn'),jalur=gv('spf-jl'),jenjang=gv('spf-jg'),nama=gv('spf-nm'),wa=gv('spf-wa');
+  const ibu=gv('spf-ib'),ayah=gv('spf-ay'),ss=gv('spf-ss');
+  if(!nama||nama.length<3)return toast('Isi nama lengkap calon murid','er');
+  if(!ss)return toast('Pilih status sekolah asal','er');
+  if(!ibu&&!ayah)return toast('Isi nama ibu atau nama ayah','er');
+  if(wa.replace(/[^0-9]/g,'').length<8)return toast('Nomor WhatsApp tidak valid (contoh: 081234567890)','er');
+  const ids=[],kurang=[];
+  (PZ.info.dok||[]).forEach(dk=>{
+    const list=PZ.docs[dk.key]||[];
+    list.forEach(x=>{if(x.id)ids.push(x.id);});
+    if(dk.required&&!list.some(x=>x.st==='ok'))kurang.push(dk.label);
+  });
+  if(kurang.length)return toast('Dokumen wajib belum diunggah: '+kurang.join(', '),'er');
+  if(PZ.docs&&Object.keys(PZ.docs).some(k=>(PZ.docs[k]||[]).some(x=>x.st==='up')))return toast('Tunggu sebentar, dokumen masih diunggah','er');
+  const b=$('spf-go');if(b){b.disabled=true;b.textContent='Mengirim…';}
+  PZ.sending=true;
+  SPMB_API('spmbDaftar',{tiket:PZ.info.tiket,jenis:jenis,jalur:jalur,jenjang:jenjang,nama:nama,
+    panggilan:gv('spf-pg'),nisn:gv('spf-nisn'),sekolah:gv('spf-sk'),statusSekolah:ss,alamatSekolah:gv('spf-ask'),
+    wa:wa,ibu:ibu,ayah:ayah,alamat:gv('spf-al'),ids:ids}).then(r=>{
+    PZ.sending=false;
+    if(!r||!r.ok){if(b){b.disabled=false;b.textContent='Kirim Pendaftaran';}return toast((r&&r.error)||'Gagal mengirim pendaftaran','er');}
+    PZ.done=r.data||{};spmbRender();
+  }).catch(e=>{PZ.sending=false;if(b){b.disabled=false;b.textContent='Kirim Pendaftaran';}toast((e&&e.message)||'Koneksi gagal','er');});
+}
+
 function bootErr(m){
   const a=$('app');
   if(a&&a.querySelector('.splash'))a.innerHTML=`<div class="card" style="margin-top:40px"><h3>Gagal memuat aplikasi</h3><p class="mu mt">${esc(m||'Terjadi kesalahan')}</p><div class="row mt"><button class="btn pri" onclick="location.reload()">Muat ulang</button><button class="btn ghost" onclick="try{localStorage.clear();sessionStorage.clear()}catch(_){};location.reload()">Reset sesi &amp; muat ulang</button></div></div>`;
 }
 window.addEventListener('error',e=>bootErr(e.message));
 window.addEventListener('unhandledrejection',e=>bootErr(e.reason&&e.reason.message||String(e.reason)));
-if(ujAda()){ujBoot();}else{
+if(spmbAda()){spmbBoot();}else if(ujAda()){ujBoot();}else{
 TOKEN=tokGet();
 try{const cc=JSON.parse(localStorage.getItem('er-cfg')||'null');if(cc)applyCfg(cc);}catch(_){}
 if(!TOKEN){
