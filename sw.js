@@ -1,9 +1,8 @@
 /*
- * EduTrack Service Worker (v2) - optimasi koneksi lambat & mode offline.
- * Ganti dari v1 lama: versi dinaikkan ke edutrack-v2 agar cache edutrack-v1
- * otomatis dihapus saat SW baru aktif. Naikkan SW_VER lagi (mis. edutrack-v3)
- * setiap kali app.html di-deploy ulang, lalu upload berkas ini di root domain
- * yang sama dengan app.html (mis. di Vercel).
+ * EduTrack Service Worker (v4) - optimasi koneksi lambat & mode offline.
+ * v4: form siswa & guru bergaya wizard. Naikkan SW_VER lagi
+ * (mis. edutrack-v5) pada setiap deploy berikutnya, lalu upload berkas ini
+ * di root domain yang sama dengan app.html (mis. di Vercel).
  *
  * Strategi:
  * - Halaman & aset domain sendiri: cache dulu (buka instan), segarkan di latar.
@@ -14,7 +13,7 @@
  *   Respons opaque (pustaka dimuat via <script src>) ikut disimpan.
  * - Permintaan ke Google Apps Script TIDAK pernah disentuh SW (data selalu segar).
  */
-const SW_VER = 'edutrack-v2';
+const SW_VER = 'edutrack-v4';
 const SHELL = SW_VER + '-shell'; // halaman & aset domain sendiri
 const CDN = SW_VER + '-cdn';     // pustaka cdnjs & font Google
 
