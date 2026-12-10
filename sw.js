@@ -13,7 +13,7 @@
  *   Respons opaque (pustaka dimuat via <script src>) ikut disimpan.
  * - Permintaan ke Google Apps Script TIDAK pernah disentuh SW (data selalu segar).
  */
-const SW_VER = 'edutrack-v9';
+const SW_VER = 'edutrack-v10';
 const SHELL = SW_VER + '-shell'; // halaman & aset domain sendiri
 const CDN = SW_VER + '-cdn';     // pustaka cdnjs & font Google
 
